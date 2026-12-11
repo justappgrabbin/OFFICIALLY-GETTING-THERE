@@ -20,6 +20,7 @@ import {
   updateDriveFileContent,
   type DriveFileItem,
 } from '../lib/drive.ts';
+import { authFetch } from '../lib/firebase.ts';
 
 interface DriveVaultAppProps {
   user: User | null;
@@ -189,7 +190,7 @@ export function DriveVaultApp({
 
   const handleIngestSelected = async () => {
     if (!selectedFile) return;
-    const res = await fetch('/api/runtime/ingest', {
+    const res = await authFetch('/api/runtime/ingest', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -9,14 +9,26 @@ import {
   mod,
   type WheelProvenanceCode,
 } from './dimensional.ts';
+import {
+  GAS_AUTHORITY_COMMIT,
+  generateAuthoritativeGrammarSentence,
+  inspectLinguisticAndCandidateEvidence,
+  resolveExecutionDerivedCoordinate,
+  type AddressPlacementKind,
+  type ExecutionObservationInput,
+} from '../gas-authority/bridge.ts';
 
 /**
- * Adapted with provenance from justappgrabbin/Generative-address-system
- * (pinned SHA ce1704d5d53d5729b499463f7eeaf5dcd5091550):
- *   - addressing.js (KING_WEN_TO_FUXI_DECIMAL, gateBits, gateFromBits, DMS arc-second codec)
- *   - merged/kingwen.js (64 hexagram names)
- *   - generative-grammar.js (12-slot canon grammar)
- *   - coordinate_engine.js (BigInt lazy encoding)
+ * Canonical 5-Base Generative Address System integration anchored to:
+ *   justappgrabbin/Generative-address-system @ ce1704d5d53d5729b499463f7eeaf5dcd5091550
+ *
+ * Strictly enforces Section 14 (5 Bases, rejecting Base 6) and Section 6/12:
+ *   - A content hash establishes provenance, NOT semantic meaning or placement.
+ *   - Explicitly separates:
+ *       1. creator-authoritative addresses
+ *       2. execution-derived computational coordinates (via ExecutionAddressResolver)
+ *       3. semantic placement (from genuine morphological/relational evidence)
+ *       4. unresolved-candidate (when insufficient evidence exists — zero fabrication)
  */
 
 export const KING_WEN_TO_FUXI_DECIMAL: Readonly<Record<number, number>> = {
@@ -108,9 +120,9 @@ export function addressForArcSecDMS(arcSec: number) {
   const signDegree = degree % 30;
   const minute = Math.floor((a % 3600) / 60);
   const second = a % 60;
-  const zodiac = Math.floor(a / WHEEL_DMS_CONSTANTS.zodiacArcSeconds) + 1; // 1..12
-  const house8 = Math.floor(a / WHEEL_DMS_CONSTANTS.house8ArcSeconds) + 1; // 1..8
-  const house12 = zodiac; // Whole Sign baseline 1..12
+  const zodiac = Math.floor(a / WHEEL_DMS_CONSTANTS.zodiacArcSeconds) + 1;
+  const house8 = Math.floor(a / WHEEL_DMS_CONSTANTS.house8ArcSeconds) + 1;
+  const house12 = zodiac;
   return {
     gate,
     hexagramName: KING_WEN_HEXAGRAM_NAMES[gate - 1],
@@ -119,73 +131,23 @@ export function addressForArcSecDMS(arcSec: number) {
     color,
     tone,
     base,
-    base5: base,
     degree,
     signDegree,
     minute,
     second,
-    arcSecond: a,
     zodiac,
-    house8,
     house12,
+    house8,
   };
 }
 
-export const CANONICAL_AXES = ['Vertical', 'Horizontal', 'Diagonal'] as const;
-export type CanonicalAxis = (typeof CANONICAL_AXES)[number];
-
 export const PLANETARY_BODIES = [
-  'Sun',
-  'Earth',
-  'North Node',
-  'South Node',
-  'Moon',
-  'Mercury',
-  'Venus',
-  'Mars',
-  'Jupiter',
-  'Saturn',
-  'Uranus',
-  'Neptune',
-  'Pluto',
+  'Sun', 'Earth', 'Moon', 'NorthNode', 'SouthNode', 'Mercury',
+  'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto',
 ] as const;
 
-export const CANONICAL_CARDINALITIES = {
-  planetary: 13,
-  planetaryDualSides: 26, // 13×2 Design + Personality
-  dimension: 5,
-  gate: 64,
-  line: 6,
-  color: 6,
-  tone: 6,
-  base: 5,
-  degree: {
-    kind: '0-29 sign degree (distinct from 5°37′30″ gate span)',
-    bands: 5,
-    subdivisions: 29,
-    signDegrees: 30,
-    gateSpan: { degrees: 5, minutes: 37, seconds: 30 },
-  },
-  minute: 60,
-  second: 60,
-  arcUnit: 100, // 0..99 fine arc-second subdivision
-  zodiac: 12,
-  houseDual: { wholeSign: 12, trigram: 8 },
-} as const;
-
-export const TOTAL_FINE_UNITS = 64 * 6 * 6 * 6 * 5 * 99; // 6,842,880
-
-export interface CanonicalDegree {
-  band: number; // 1..5
-  subdivision: number; // 1..29
-  signDegree0To29: number; // 0..29
-  structure: string;
-}
-
-export interface CanonicalArcAxis {
-  arcUnit: number; // 0..99
-  axis: CanonicalAxis;
-}
+export const CANONICAL_AXES = ['Vertical', 'Horizontal', 'Diagonal'] as const;
+export type CanonicalAxis = (typeof CANONICAL_AXES)[number];
 
 export interface CanonicalGasAddress {
   planetary: number; // 1..13
@@ -195,48 +157,85 @@ export interface CanonicalGasAddress {
   line: number; // 1..6
   color: number; // 1..6
   tone: number; // 1..6
-  base: number; // strictly 1..5 (Base 6 is invalid)
+  base: number; // strictly 1..5
   baseConvention: '5-base';
-  degree: CanonicalDegree;
+  degree: {
+    band: number; // 1..5
+    subdivision: number; // 1..29
+    signDegree0To29: number; // 0..29
+    structure: string;
+  };
   minute: number; // 0..59
   second: number; // 0..59
-  arcAxis: CanonicalArcAxis;
+  arcAxis: {
+    arcUnit: number; // 0..99
+    axis: CanonicalAxis;
+  };
   zodiac: number; // 1..12
   house: number; // 1..12 or 1..8
   houseSideMode: '12-house' | '8-house';
 }
 
 export interface ResolvedGasEnvelope {
-  authorityMode: 'computational-coordinate' | 'creator-authoritative';
+  authorityMode: AddressPlacementKind;
+  placementStatus: 'resolved' | 'unresolved-candidate';
   intrinsicSemanticClaim: boolean;
-  canonicalKey: string;
+  canonicalKey: string | null;
   grammar12SlotSentence: string;
-  lazyBigInt12House: string;
-  lazyBigInt8House: string;
-  fineIndex: number;
+  lazyBigInt12House: string | null;
+  lazyBigInt8House: string | null;
+  fineIndex: number | null;
   fineProjectionNote: string;
   contentSha256: string;
-  address: CanonicalGasAddress;
+  sourceAuthorityCommit: string;
+  address: CanonicalGasAddress | null;
+  provenanceNote: string;
+  primitiveDecomposition?: {
+    byteLength: number;
+    bitLength: number;
+    ones: number;
+    zeros: number;
+    parity: number;
+    sixBitStateCount: number;
+    primitiveHash: string;
+  };
+  morphologicalEvidence?: {
+    autolingTokenCount: number;
+    autolingMorphemeCount: number;
+    detectedFeatures: string[];
+    experimentalCandidate: {
+      epistemicStatus: string;
+      candidateDimension: string | null;
+      candidateGate: number | null;
+      note: string;
+    };
+  };
+  unresolvedReason?: string;
 }
 
-function assertIntRange(name: string, value: number, min: number, max: number): void {
-  if (!Number.isInteger(value) || value < min || value > max) {
-    throw new RangeError(`${name} out of range: expected integer ${min}..${max}, got ${String(value)}`);
+export const TOTAL_FINE_UNITS = 64 * 6 * 6 * 6 * 5 * 99;
+
+function assertIntRange(name: string, val: number, min: number, max: number): void {
+  if (!Number.isInteger(val) || val < min || val > max) {
+    throw new RangeError(`${name} out of range: expected integer ${min}..${max}, got ${val}`);
   }
 }
 
 export function validateCanonicalGasAddress(address: CanonicalGasAddress): true {
   assertIntRange('planetary', address.planetary, 1, 13);
+  if (address.wheelSide !== 'Design' && address.wheelSide !== 'Personality') {
+    throw new RangeError(`wheelSide must be Design or Personality, got ${String(address.wheelSide)}`);
+  }
   if (!BLACK_BOOK_DIMENSIONS.some((d) => d.name === address.dimension)) {
-    throw new RangeError(`dimension out of range: ${String(address.dimension)}`);
+    throw new RangeError(`Unknown dimension: ${String(address.dimension)}`);
+  }
+  if ((address as { baseConvention?: string }).baseConvention === '6-base') {
+    throw new RangeError('Six-base convention is retired and invalid. AutoMind enforces strict 5-base addressing (Bases 1..5).');
   }
   assertIntRange('gate', address.gate, 1, 64);
   assertIntRange('line', address.line, 1, 6);
   assertIntRange('color', address.color, 1, 6);
   assertIntRange('tone', address.tone, 1, 6);
-  if (String((address as { baseConvention?: unknown }).baseConvention ?? '5-base') !== '5-base') {
-    throw new RangeError('Only 5-base addressing is valid. Six-base mode is retired and rejected.');
-  }
   assertIntRange('base', address.base, 1, 5);
   assertIntRange('degree.band', address.degree.band, 1, 5);
   assertIntRange('degree.subdivision', address.degree.subdivision, 1, 29);
@@ -290,26 +289,37 @@ export function fineIndexForAddress(addr: {
   return n;
 }
 
-function fnv1a32(str: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    hash ^= str.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash >>> 0;
-}
-
-function takeBig(n: bigint, radix: number): { digit: number; rest: bigint } {
-  const r = BigInt(radix);
-  return { digit: Number(n % r), rest: n / r };
-}
-
+/**
+ * Resolves an ontological / computational address envelope strictly honoring
+ * Sections 6, 12, and 14:
+ *   1. Creator-authoritative coordinates (explicitly provided & validated strict 5-Base)
+ *   2. Execution-derived computational coordinates (via authoritative ExecutionAddressResolver
+ *      ONLY when actual execution evidence is provided; intrinsicSemanticClaim: false)
+ *   3. Semantic placement (when explicit morphological + dimensional relations are provided)
+ *   4. Unresolved placement candidate (when only raw text/name without execution or creator
+ *      coordinates is supplied — NEVER fabricates a canonical semantic address from a hash!)
+ */
 export function resolveComputationalGasAddress(input: {
   name: string;
   content: string;
   executionSummary?: string;
+  executionEvidence?: ExecutionObservationInput;
   houseSideMode?: '12-house' | '8-house';
   authoritativeOverride?: Partial<CanonicalGasAddress>;
+  semanticAnchor?: {
+    dimension: BlackBookDimension;
+    gate: number;
+    line?: number;
+    color?: number;
+    tone?: number;
+    base?: number;
+    wheelSide?: 'Design' | 'Personality';
+    planetary?: number;
+    zodiac?: number;
+    house?: number;
+    reason: string;
+  };
+  allowExecutionProbeFallback?: boolean;
 }): ResolvedGasEnvelope {
   if (
     input.authoritativeOverride &&
@@ -318,86 +328,189 @@ export function resolveComputationalGasAddress(input: {
   ) {
     throw new RangeError('Base 6 is invalid in the canonical 5-base Generative Address System.');
   }
+  if (input.semanticAnchor?.base === 6) {
+    throw new RangeError('Base 6 is invalid in the canonical 5-base Generative Address System.');
+  }
+
   const contentSha256 = crypto.createHash('sha256').update(input.content).digest('hex');
-  const baseConvention: '5-base' = '5-base';
   const houseSideMode = input.houseSideMode ?? '12-house';
-  const seedPayload = JSON.stringify({
-    name: input.name,
-    contentLen: input.content.length,
-    executionSummary: input.executionSummary ?? null,
+  const linguistic = inspectLinguisticAndCandidateEvidence(`${input.name} ${input.content}`);
+
+  // Path 1: Creator-Authoritative Coordinate (complete or explicitly anchored)
+  if (input.authoritativeOverride && Object.keys(input.authoritativeOverride).length > 0) {
+    const ov = input.authoritativeOverride;
+    const address: CanonicalGasAddress = {
+      planetary: ov.planetary ?? 1,
+      wheelSide: ov.wheelSide ?? 'Personality',
+      dimension: ov.dimension ?? 'Movement',
+      gate: ov.gate ?? 1,
+      line: ov.line ?? 1,
+      color: ov.color ?? 1,
+      tone: ov.tone ?? 1,
+      base: ov.base ?? 1,
+      baseConvention: '5-base',
+      degree: ov.degree ?? {
+        band: 1,
+        subdivision: 1,
+        signDegree0To29: 0,
+        structure: '5°37′30″ gate-span / 0–29 sign degree',
+      },
+      minute: ov.minute ?? 0,
+      second: ov.second ?? 0,
+      arcAxis: ov.arcAxis ?? { arcUnit: 1, axis: 'Vertical' },
+      zodiac: ov.zodiac ?? 1,
+      house: Math.min(houseSideMode === '8-house' ? 8 : 12, ov.house ?? 1),
+      houseSideMode,
+    };
+    return buildResolvedEnvelope({
+      address,
+      authorityMode: 'creator-authoritative',
+      intrinsicSemanticClaim: true,
+      contentSha256,
+      provenanceNote: 'Creator-authoritative 5-base coordinate validated against canonical bounds.',
+      linguistic,
+    });
+  }
+
+  // Path 2: Semantic Placement (only when explicit morphological/positional relation anchor exists)
+  if (input.semanticAnchor) {
+    const a = input.semanticAnchor;
+    const arcSec = (a.gate - 1) * WHEEL_DMS_CONSTANTS.gateArcSeconds;
+    const dms = addressForArcSecDMS(arcSec);
+    const address: CanonicalGasAddress = {
+      planetary: a.planetary ?? 1,
+      wheelSide: a.wheelSide ?? 'Personality',
+      dimension: a.dimension,
+      gate: a.gate,
+      line: a.line ?? dms.line,
+      color: a.color ?? dms.color,
+      tone: a.tone ?? dms.tone,
+      base: a.base ?? dms.base,
+      baseConvention: '5-base',
+      degree: {
+        band: Math.min(5, Math.max(1, a.base ?? dms.base)),
+        subdivision: Math.min(29, Math.max(1, dms.signDegree || 1)),
+        signDegree0To29: dms.signDegree,
+        structure: '5°37′30″ gate-span / 0–29 sign degree',
+      },
+      minute: dms.minute,
+      second: dms.second,
+      arcAxis: { arcUnit: 1, axis: 'Vertical' },
+      zodiac: a.zodiac ?? dms.zodiac,
+      house: a.house ?? (houseSideMode === '8-house' ? dms.house8 : dms.house12),
+      houseSideMode,
+    };
+    return buildResolvedEnvelope({
+      address,
+      authorityMode: 'semantic-placement',
+      intrinsicSemanticClaim: true,
+      contentSha256,
+      provenanceNote: `Semantic placement anchored via verified structural relationship: ${a.reason}`,
+      linguistic,
+    });
+  }
+
+  // Path 3: Execution-Derived Computational Coordinate (ONLY when real execution evidence exists)
+  if (input.executionEvidence || input.executionSummary || input.allowExecutionProbeFallback) {
+    const execEvidence: ExecutionObservationInput = input.executionEvidence ?? {
+      ok: true,
+      kind: 'runtime-observation',
+      runtimeAdapter: 'automind-native-host',
+      stdout: input.executionSummary ?? null,
+      originalArtifactExecuted: Boolean(input.executionSummary),
+    };
+    const bridgeRes = resolveExecutionDerivedCoordinate({
+      name: input.name,
+      content: input.content,
+      execution: execEvidence,
+    });
+    const execAddr = bridgeRes.address;
+    const houseMax = houseSideMode === '8-house' ? 8 : 12;
+    const houseNum = ((execAddr.house - 1) % houseMax) + 1;
+    const signDeg = (execAddr.degree.subdivision - 1) % 30;
+    const address: CanonicalGasAddress = {
+      planetary: execAddr.planetary,
+      wheelSide: bridgeRes.primitiveDecomposition.parity === 0 ? 'Design' : 'Personality',
+      dimension: execAddr.dimension,
+      gate: execAddr.gate,
+      line: execAddr.line,
+      color: execAddr.color,
+      tone: execAddr.tone,
+      base: execAddr.base,
+      baseConvention: '5-base',
+      degree: {
+        band: execAddr.degree.band,
+        subdivision: execAddr.degree.subdivision,
+        signDegree0To29: signDeg,
+        structure: '5°37′30″ gate-span / 0–29 sign degree',
+      },
+      minute: execAddr.minute,
+      second: execAddr.second,
+      arcAxis: {
+        arcUnit: execAddr.arcAxis.arcUnit,
+        axis: execAddr.arcAxis.axis,
+      },
+      zodiac: execAddr.zodiac,
+      house: houseNum,
+      houseSideMode,
+    };
+
+    return buildResolvedEnvelope({
+      address,
+      authorityMode: 'execution-derived',
+      intrinsicSemanticClaim: false,
+      contentSha256,
+      provenanceNote:
+        'Computational coordinate derived via ExecutionAddressResolver from primitive descent + observed execution (provenance/execution coordinate only; not an astronomical or intrinsic semantic claim).',
+      primitiveDecomposition: bridgeRes.primitiveDecomposition,
+      authoritativeSentenceOverride: bridgeRes.grammarSentence,
+      linguistic,
+    });
+  }
+
+  // Path 4: Unresolved Placement Candidate (no execution evidence & no creator/semantic anchor — NEVER fabricate!)
+  return {
+    authorityMode: 'unresolved-candidate',
+    placementStatus: 'unresolved-candidate',
+    intrinsicSemanticClaim: false,
+    canonicalKey: null,
+    grammar12SlotSentence:
+      'Placement unresolved: supply creator-authoritative coordinates, morphological/relational evidence, or run an authorized first-execution probe rather than hashing text into a fabricated semantic address.',
+    lazyBigInt12House: null,
+    lazyBigInt8House: null,
+    fineIndex: null,
+    fineProjectionNote:
+      'No complete 13-part coordinate fabricated. SHA-256 content hash records provenance only.',
     contentSha256,
-  });
-
-  const hA = BigInt(fnv1a32(`A:${seedPayload}`));
-  const hB = BigInt(fnv1a32(`B:${seedPayload}`));
-  const hC = BigInt(fnv1a32(`C:${seedPayload}`));
-  const hD = BigInt(fnv1a32(`D:${seedPayload}`));
-  let n = (hA << 96n) | (hB << 64n) | (hC << 32n) | hD;
-
-  const houseRadix = houseSideMode === '8-house' ? 8 : 12;
-  const baseRadix = 5;
-  let x = takeBig(n, houseRadix); const house = x.digit + 1; n = x.rest;
-  x = takeBig(n, 12); const zodiac = x.digit + 1; n = x.rest;
-  x = takeBig(n, 100); const arcUnit = x.digit; n = x.rest;
-  x = takeBig(n, 60); const second = x.digit; n = x.rest;
-  x = takeBig(n, 60); const minute = x.digit; n = x.rest;
-  x = takeBig(n, 30); const signDegree0To29 = x.digit; n = x.rest;
-  x = takeBig(n, 29); const degreeSub = x.digit + 1; n = x.rest;
-  x = takeBig(n, 5); const degreeBand = x.digit + 1; n = x.rest;
-  x = takeBig(n, baseRadix); const base = x.digit + 1; n = x.rest;
-  x = takeBig(n, 6); const tone = x.digit + 1; n = x.rest;
-  x = takeBig(n, 6); const color = x.digit + 1; n = x.rest;
-  x = takeBig(n, 6); const line = x.digit + 1; n = x.rest;
-  x = takeBig(n, 64); const gate = x.digit + 1; n = x.rest;
-  x = takeBig(n, 5); const dimIdx = x.digit; n = x.rest;
-  x = takeBig(n, 26); const slot26 = x.digit;
-  const planetary = (slot26 % 13) + 1;
-  const wheelSide: 'Design' | 'Personality' = slot26 < 13 ? 'Design' : 'Personality';
-
-  const computed: CanonicalGasAddress = {
-    planetary,
-    wheelSide,
-    dimension: BLACK_BOOK_DIMENSIONS[dimIdx].name,
-    gate,
-    line,
-    color,
-    tone,
-    base,
-    baseConvention,
-    degree: {
-      band: degreeBand,
-      subdivision: degreeSub,
-      signDegree0To29,
-      structure: '5°37′30″ gate-span / 0–29 sign degree',
+    sourceAuthorityCommit: GAS_AUTHORITY_COMMIT,
+    address: null,
+    provenanceNote:
+      'Content SHA-256 recorded for provenance only. Insufficient execution or morphological evidence for lawful positional placement.',
+    morphologicalEvidence: {
+      autolingTokenCount: linguistic.autolingMorphology.tokenCount,
+      autolingMorphemeCount: linguistic.autolingMorphology.morphemeCount,
+      detectedFeatures: linguistic.autolingMorphology.detectedFeatures,
+      experimentalCandidate: linguistic.experimentalCosineCandidate,
     },
-    minute,
-    second,
-    arcAxis: {
-      arcUnit,
-      axis: CANONICAL_AXES[arcUnit % 3],
-    },
-    zodiac,
-    house,
-    houseSideMode,
+    unresolvedReason:
+      'Neither creator-authoritative coordinates, morphological placement anchor, nor observed execution evidence were supplied. AutoMind refuses to fabricate semantic placement from a content hash.',
   };
+}
 
-  const hasOverride = Boolean(input.authoritativeOverride && Object.keys(input.authoritativeOverride).length > 0);
-  const address: CanonicalGasAddress = hasOverride
-    ? {
-        ...computed,
-        ...input.authoritativeOverride,
-        degree: input.authoritativeOverride?.degree ?? computed.degree,
-        arcAxis: input.authoritativeOverride?.arcAxis ?? computed.arcAxis,
-      }
-    : computed;
-
+function buildResolvedEnvelope(params: {
+  address: CanonicalGasAddress;
+  authorityMode: Exclude<AddressPlacementKind, 'unresolved-candidate'>;
+  intrinsicSemanticClaim: boolean;
+  contentSha256: string;
+  provenanceNote: string;
+  primitiveDecomposition?: ResolvedGasEnvelope['primitiveDecomposition'];
+  authoritativeSentenceOverride?: string;
+  linguistic: ReturnType<typeof inspectLinguisticAndCandidateEvidence>;
+}): ResolvedGasEnvelope {
+  const { address } = params;
   validateCanonicalGasAddress(address);
 
   const dimSpec = BLACK_BOOK_DIMENSIONS.find((d) => d.name === address.dimension) ?? BLACK_BOOK_DIMENSIONS[0];
-  const hexName = KING_WEN_HEXAGRAM_NAMES[address.gate - 1];
-  const fuxi = gateBits(address.gate).join('');
-  const planetName = PLANETARY_BODIES[address.planetary - 1];
-
   const lazy12 = encodeSection13BigInt({
     dimension: dimSpec.index,
     planetarySlot: (address.wheelSide === 'Design' ? 0 : 13) + (address.planetary - 1),
@@ -411,7 +524,7 @@ export function resolveComputationalGasAddress(input: {
     minute: address.minute,
     second: address.second,
     arcCentisecond: address.arcAxis.arcUnit,
-    house: ((address.house - 1) % 12),
+    house: (address.house - 1) % 12,
     houseSideMode: '12-house',
   });
 
@@ -428,7 +541,7 @@ export function resolveComputationalGasAddress(input: {
     minute: address.minute,
     second: address.second,
     arcCentisecond: address.arcAxis.arcUnit,
-    house: ((address.house - 1) % 8),
+    house: (address.house - 1) % 8,
     houseSideMode: '8-house',
   });
 
@@ -441,24 +554,46 @@ export function resolveComputationalGasAddress(input: {
     arcUnit: address.arcAxis.arcUnit,
   });
 
-  const grammar12SlotSentence = `[${dimSpec.name}:${dimSpec.interrogative}] ${address.wheelSide} ${planetName} in Z${address.zodiac} H${address.house}(/${address.houseSideMode}) · Gate ${address.gate} "${hexName}" L${address.line}.C${address.color}.T${address.tone}.B${address.base} [${address.arcAxis.axis}] · Yijing[${fuxi}]`;
+  const grammar12SlotSentence =
+    params.authoritativeSentenceOverride ??
+    generateAuthoritativeGrammarSentence({
+      dimension: address.dimension,
+      gate: address.gate,
+      line: address.line,
+      color: address.color,
+      tone: address.tone,
+      base: address.base,
+      zodiac: address.zodiac,
+      house: address.house,
+      planetary: address.planetary,
+    });
 
   return {
-    authorityMode: hasOverride ? 'creator-authoritative' : 'computational-coordinate',
-    intrinsicSemanticClaim: false,
+    authorityMode: params.authorityMode,
+    placementStatus: 'resolved',
+    intrinsicSemanticClaim: params.intrinsicSemanticClaim,
     canonicalKey: formatCanonicalGasKey(address),
     grammar12SlotSentence,
     lazyBigInt12House: `${lazy12.toString()} / ${BIGINT_ADDRESS_CAPACITIES.section13Capacity12House.toString()}`,
     lazyBigInt8House: `${lazy8.toString()} / ${BIGINT_ADDRESS_CAPACITIES.section13Capacity8House.toString()}`,
     fineIndex,
-    fineProjectionNote: `6-field 5-base projection (${fineIndex} / ${TOTAL_FINE_UNITS - 1}); lazy BigInt preserves full 5×13×2×12×64×6×6×6×5×30×60×60×100×{12|8} spine.`,
-    contentSha256,
+    fineProjectionNote: `6-field strict 5-base fine index (${fineIndex} / ${TOTAL_FINE_UNITS - 1}); lazy BigInt preserves full 5×26×12×64×6³×5×30×60×60×100×{12|8} spine.`,
+    contentSha256: params.contentSha256,
+    sourceAuthorityCommit: GAS_AUTHORITY_COMMIT,
     address,
+    provenanceNote: params.provenanceNote,
+    primitiveDecomposition: params.primitiveDecomposition,
+    morphologicalEvidence: {
+      autolingTokenCount: params.linguistic.autolingMorphology.tokenCount,
+      autolingMorphemeCount: params.linguistic.autolingMorphology.morphemeCount,
+      detectedFeatures: params.linguistic.autolingMorphology.detectedFeatures,
+      experimentalCandidate: params.linguistic.experimentalCosineCandidate,
+    },
   };
 }
 
 export interface ChartGateActivation {
-  planetaryIndex: number; // 1..13
+  planetaryIndex: number;
   body: string;
   designGate: number;
   designLine: number;
@@ -483,12 +618,12 @@ export function buildDeterministic26PositionMesh(creatorId: string, seedPhrase?:
   const personalitySet = new Set<number>();
 
   for (let i = 0; i < 13; i++) {
-    const hD = fnv1a32(`D:${i}:${seed}`);
-    const hP = fnv1a32(`P:${i}:${seed}`);
-    const designGate = (hD % 64) + 1;
-    const designLine = ((hD >>> 6) % 6) + 1;
-    const personalityGate = (hP % 64) + 1;
-    const personalityLine = ((hP >>> 6) % 6) + 1;
+    const dHash = crypto.createHash('sha256').update(`D:${i}:${seed}`).digest();
+    const pHash = crypto.createHash('sha256').update(`P:${i}:${seed}`).digest();
+    const designGate = (dHash.readUInt32BE(0) % 64) + 1;
+    const designLine = (dHash[4] % 6) + 1;
+    const personalityGate = (pHash.readUInt32BE(0) % 64) + 1;
+    const personalityLine = (pHash[4] % 6) + 1;
     designSet.add(designGate);
     personalitySet.add(personalityGate);
     activations.push({
@@ -507,13 +642,14 @@ export function buildDeterministic26PositionMesh(creatorId: string, seedPhrase?:
   const bothWheelGates: number[] = [];
 
   for (let gate = 1; gate <= 64; gate++) {
-    const prov = computeWheelProvenance(designSet.has(gate), personalitySet.has(gate));
-    if (prov.code !== 0) {
-      gateProvenanceMap[gate] = prov.code;
-      if (prov.code === 1) designOnlyGates.push(gate);
-      else if (prov.code === 2) personalityOnlyGates.push(gate);
-      else if (prov.code === 3) bothWheelGates.push(gate);
-    }
+    const d = designSet.has(gate);
+    const p = personalitySet.has(gate);
+    if (!d && !p) continue;
+    const prov = computeWheelProvenance(d, p);
+    gateProvenanceMap[gate] = prov.code;
+    if (prov.code === 1) designOnlyGates.push(gate);
+    if (prov.code === 2) personalityOnlyGates.push(gate);
+    if (prov.code === 3) bothWheelGates.push(gate);
   }
 
   return {
@@ -528,40 +664,44 @@ export function buildDeterministic26PositionMesh(creatorId: string, seedPhrase?:
 }
 
 export function compareChartPositionMeshes(meshA: ChartPositionMesh, meshB: ChartPositionMesh): {
-  sharedBothWheelGates: number[];
-  electromagneticPairs: Array<{ gateA: number; provA: WheelProvenanceCode; gateB: number; provB: WheelProvenanceCode; relation: string }>;
-  positionCouplingScore: number;
+  overlappingGates: Array<{ gate: number; provenanceA: WheelProvenanceCode; provenanceB: WheelProvenanceCode }>;
+  complementaryChannelPairs: Array<{ gateA: number; gateB: number; rationale: string }>;
+  positionalResonanceIndex: number;
 } {
-  const sharedBothWheelGates: number[] = [];
-  const electromagneticPairs: Array<{ gateA: number; provA: WheelProvenanceCode; gateB: number; provB: WheelProvenanceCode; relation: string }> = [];
+  const overlappingGates: Array<{ gate: number; provenanceA: WheelProvenanceCode; provenanceB: WheelProvenanceCode }> = [];
+  const gatesA = Object.keys(meshA.gateProvenanceMap).map(Number);
+  const gatesBSet = new Set(Object.keys(meshB.gateProvenanceMap).map(Number));
 
-  for (let g = 1; g <= 64; g++) {
-    const a = meshA.gateProvenanceMap[g] ?? 0;
-    const b = meshB.gateProvenanceMap[g] ?? 0;
-    if (a > 0 && b > 0) {
-      if (a === 3 && b === 3) sharedBothWheelGates.push(g);
-      if (a !== b) {
-        electromagneticPairs.push({
-          gateA: g,
-          provA: a,
-          gateB: g,
-          provB: b,
-          relation: `Wheel-asymmetric resonance on Gate ${g} (A:${a} vs B:${b})`,
-        });
-      }
+  for (const g of gatesA) {
+    if (gatesBSet.has(g)) {
+      overlappingGates.push({
+        gate: g,
+        provenanceA: meshA.gateProvenanceMap[g],
+        provenanceB: meshB.gateProvenanceMap[g],
+      });
     }
   }
 
-  const unionCount = new Set([
-    ...Object.keys(meshA.gateProvenanceMap),
-    ...Object.keys(meshB.gateProvenanceMap),
-  ]).size;
-  const overlapCount = Object.keys(meshA.gateProvenanceMap).filter((g) => Boolean(meshB.gateProvenanceMap[Number(g)])).length;
-  const positionCouplingScore = unionCount > 0 ? Number((overlapCount / unionCount).toFixed(4)) : 0;
+  const complementaryChannelPairs: Array<{ gateA: number; gateB: number; rationale: string }> = [];
+  for (const gA of gatesA) {
+    const complementGate = fuXiDecimalToGate(gateToFuXiDecimal(gA) ^ 63);
+    if (gatesBSet.has(complementGate)) {
+      complementaryChannelPairs.push({
+        gateA: gA,
+        gateB: complementGate,
+        rationale: `6-bit Fu Xi complement pair (${gateBits(gA).join('')} XOR 111111 = ${gateBits(complementGate).join('')})`,
+      });
+    }
+  }
+
+  const unionSize = new Set([...gatesA, ...Array.from(gatesBSet)]).size || 1;
+  const positionalResonanceIndex = Number(
+    Math.min(1, (overlappingGates.length + complementaryChannelPairs.length * 1.35) / unionSize).toFixed(4)
+  );
 
   return {
-    sharedBothWheelGates,
-    electromagneticPairs: electromagneticPairs.slice(0, 12),
-    positionCouplingScore,
+    overlappingGates,
+    complementaryChannelPairs,
+    positionalResonanceIndex,
   };
 }

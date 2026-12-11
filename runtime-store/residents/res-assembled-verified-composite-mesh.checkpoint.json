@@ -1,0 +1,29 @@
+{
+  "id": "res-assembled-verified-composite-mesh",
+  "name": "verified-composite-mesh",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-assembler",
+  "ontologicalAddress": "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571",
+  "checkpointVersion": 1,
+  "sharedData": {
+    "activeThesis": "Assembled composite microservice 'verified-composite-mesh' (C ∘ A ∘ S ∘ C) mounted as executable resident",
+    "notes": [
+      "Assembled composite microservice 'verified-composite-mesh' (C ∘ A ∘ S ∘ C) mounted as executable resident"
+    ],
+    "modulePath": "/app/applet/runtime-store/services/verified-composite-mesh.composite.mjs",
+    "exportName": "executeComposite",
+    "gasCanonicalKey": "P09/Dim:Movement/G50.3.6.2.2(b5)/Deg05[4-06]/06m09s.29/Horizontal/Z08/H12/12",
+    "morphologyScopeKey": "C ∘ A ∘ S ∘ C",
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "verified-composite-mesh Resident View",
+      "scrollOffset": 0,
+      "filterKey": "executable",
+      "savedAt": "2026-12-11T16:08:20.251Z"
+    }
+  },
+  "savedAt": "2026-12-11T16:08:20.258Z"
+}

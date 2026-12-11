@@ -1,0 +1,11 @@
+{
+  "slug": "audit-signal-filter-158a",
+  "name": "audit-signal-filter",
+  "ontologicalAddress": "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+  "modulePath": "/app/applet/runtime-store/ingested/ing-dbad158a/completed-v1/src/filter.js.bundle.mjs",
+  "exportName": "filterSignal",
+  "description": "Completed & mounted ingested scaffold 'audit-signal-filter'",
+  "constituentDependencies": [],
+  "gasExecutionKey": "P01/Dim:Design/G17.4.5.3.5(b5)/Deg05[3-06]/04m52s.23/Horizontal/Z06/H04/12",
+  "morphologyScopeKey": "audit-signal-filter::C∘A∘S"
+}

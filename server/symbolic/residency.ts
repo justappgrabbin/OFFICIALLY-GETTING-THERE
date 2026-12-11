@@ -3,10 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RUNTIME_ROOT, atomicWriteFile, resolveConfinedPath, sha256Short } from './storage.ts';
 
-export const MEMORY_CEILING_MB = 256;
-export const MEMORY_CEILING_BYTES = MEMORY_CEILING_MB * 1024 * 1024; // 268,435,456 bytes
+export const MEMORY_CEILING_MB = 384;
+export const MEMORY_CEILING_BYTES = MEMORY_CEILING_MB * 1024 * 1024; // 402,653,184 bytes (revised owner ceiling)
 export const RESIDENTS_DIR = path.resolve(RUNTIME_ROOT, 'residents');
+export const EPHEMERAL_DIR = path.resolve(RUNTIME_ROOT, 'ephemeral');
 export const HOST_SETTINGS_FILE = resolveConfinedPath(RUNTIME_ROOT, 'host-settings.json');
+export const USER_SETTINGS_FILE = resolveConfinedPath(RUNTIME_ROOT, 'user-settings.json');
 
 export type HostInterfaceView = 'os' | 'bodygraph' | 'notebook';
 
@@ -43,6 +45,7 @@ export interface LinuxProcMemory {
   ceilingBytes: number;
   headroomBytes: number;
   utilizationPct: number;
+  within384MbHostCeiling: boolean;
   within256MbHostCeiling: boolean;
   measuredAt: string;
 }
@@ -74,6 +77,13 @@ export interface ResidentRecord {
   ontologicalAddress: string;
   status: 'open' | 'closed' | 'recovered-from-checkpoint';
   inMemoryResident: boolean;
+  sourceOrigin?: 'standard' | 'ingested' | 'assembled';
+  modulePath?: string;
+  exportName?: string;
+  packageVersion?: number;
+  gasCanonicalKey?: string | null;
+  morphologyScopeKey?: string | null;
+  ephemeralWorkspaceDir?: string | null;
   sharedData: Record<string, unknown>;
   savedViews: Record<string, ResidentSavedView>;
   activeBufferBytes: number;
@@ -94,8 +104,9 @@ interface LoadedResidentModuleHandle {
   residentId: string;
   phaseSpaceId: string;
   loadedAt: string;
+  ephemeralSessionDir: string;
   runtimeModuleCache: Record<string, unknown>;
-  heapScratchBuffer: Buffer;
+  measuredCacheBytes: number;
 }
 
 function readProcStatusKb(field: 'VmRSS' | 'VmHWM'): number | null {
@@ -206,7 +217,8 @@ export function measureLinuxMemorySnapshot(
     ceilingBytes: MEMORY_CEILING_BYTES,
     headroomBytes,
     utilizationPct,
-    within256MbHostCeiling: effectiveHostBytes <= MEMORY_CEILING_BYTES,
+    within384MbHostCeiling: effectiveHostBytes <= MEMORY_CEILING_BYTES,
+    within256MbHostCeiling: effectiveHostBytes <= 256 * 1024 * 1024,
     measuredAt: new Date().toISOString(),
   };
 }
@@ -216,6 +228,7 @@ export class ResidencyManager {
   private loadedModules: Map<string, LoadedResidentModuleHandle> = new Map();
   private indexFile: string;
   private settings: HostSettings;
+  private userSettings: Map<string, HostSettings> = new Map();
   private standaloneHostRssBytes: number | null = null;
   private baseline: LinuxProcMemory;
   private peak: LinuxProcMemory;
@@ -228,8 +241,12 @@ export class ResidencyManager {
     if (!fs.existsSync(RESIDENTS_DIR)) {
       fs.mkdirSync(RESIDENTS_DIR, { recursive: true });
     }
+    if (!fs.existsSync(EPHEMERAL_DIR)) {
+      fs.mkdirSync(EPHEMERAL_DIR, { recursive: true });
+    }
     this.indexFile = resolveConfinedPath(RESIDENTS_DIR, '_residents.json');
     this.settings = this.loadSettings();
+    this.loadUserSettings();
     this.loadResidents();
     if (process.env.NODE_ENV !== 'production') {
       this.standaloneHostRssBytes = probeStandaloneSymbolicHostRss();
@@ -287,29 +304,80 @@ export class ResidencyManager {
     return defaults;
   }
 
-  getSettings(): HostSettings {
+  private loadUserSettings(): void {
+    if (!fs.existsSync(USER_SETTINGS_FILE)) return;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(USER_SETTINGS_FILE, 'utf8')) as Record<string, HostSettings>;
+      for (const [uid, s] of Object.entries(parsed)) {
+        if (uid && s) {
+          this.userSettings.set(uid, {
+            activeInterfaceView:
+              s.activeInterfaceView === 'bodygraph' || s.activeInterfaceView === 'notebook'
+                ? s.activeInterfaceView
+                : 'os',
+            houseSideMode: s.houseSideMode === '8-house' ? '8-house' : '12-house',
+            timeGateEnforced: typeof s.timeGateEnforced === 'boolean' ? s.timeGateEnforced : true,
+            updatedAt: s.updatedAt ?? new Date().toISOString(),
+            legacyAuditRecords: this.settings.legacyAuditRecords ?? [],
+          });
+        }
+      }
+    } catch {
+      // Ignore malformed file
+    }
+  }
+
+  private persistUserSettings(): void {
+    const obj: Record<string, HostSettings> = {};
+    for (const [uid, s] of this.userSettings.entries()) {
+      obj[uid] = s;
+    }
+    atomicWriteFile(USER_SETTINGS_FILE, JSON.stringify(obj, null, 2));
+  }
+
+  getSettings(userId?: string): HostSettings {
+    if (userId && userId !== 'default' && userId !== 'local-default') {
+      const scoped = this.userSettings.get(userId);
+      if (scoped) {
+        return {
+          ...scoped,
+          legacyAuditRecords: this.settings.legacyAuditRecords ?? [],
+        };
+      }
+      return {
+        ...this.settings,
+        legacyAuditRecords: this.settings.legacyAuditRecords ?? [],
+      };
+    }
     return this.settings;
   }
 
-  updateSettings(patch: Partial<Omit<HostSettings, 'updatedAt'>>): HostSettings {
-    this.settings = {
+  updateSettings(patch: Partial<Omit<HostSettings, 'updatedAt'>>, userId?: string): HostSettings {
+    const base = this.getSettings(userId);
+    const updated: HostSettings = {
       activeInterfaceView:
         patch.activeInterfaceView === 'os' ||
         patch.activeInterfaceView === 'bodygraph' ||
         patch.activeInterfaceView === 'notebook'
           ? patch.activeInterfaceView
-          : this.settings.activeInterfaceView,
+          : base.activeInterfaceView,
       houseSideMode:
         patch.houseSideMode === '8-house' || patch.houseSideMode === '12-house'
           ? patch.houseSideMode
-          : this.settings.houseSideMode,
+          : base.houseSideMode,
       timeGateEnforced:
         typeof patch.timeGateEnforced === 'boolean'
           ? patch.timeGateEnforced
-          : this.settings.timeGateEnforced,
+          : base.timeGateEnforced,
       updatedAt: new Date().toISOString(),
       legacyAuditRecords: this.settings.legacyAuditRecords ?? [],
     };
+    if (userId && userId !== 'default' && userId !== 'local-default') {
+      this.userSettings.set(userId, updated);
+      this.persistUserSettings();
+      return updated;
+    }
+    this.settings = updated;
     atomicWriteFile(HOST_SETTINGS_FILE, JSON.stringify(this.settings, null, 2));
     return this.settings;
   }
@@ -495,8 +563,9 @@ export class ResidencyManager {
               savedAt: new Date().toISOString(),
             },
           },
-          activeBufferBytes: s.id === 'res-resonance-network' ? 131072 : 0,
+          activeBufferBytes: 0,
           openTempHandles: [],
+          sourceOrigin: 'standard',
           checkpointVersion: 1,
           lastCheckpointAt: new Date().toISOString(),
           lastCheckpointHash: sha256Short(`${s.id}:init`, 12),
@@ -511,13 +580,19 @@ export class ResidencyManager {
           ],
         };
         if (record.inMemoryResident) {
+          const ephemeralSessionDir = this.createEphemeralWorkspace(record);
+          const cacheObj = { initialized: true, entries: record.sharedData };
+          const measuredCacheBytes = Buffer.byteLength(JSON.stringify(cacheObj), 'utf8');
           this.loadedModules.set(record.id, {
             residentId: record.id,
             phaseSpaceId: record.phaseSpaceId,
             loadedAt: new Date().toISOString(),
-            runtimeModuleCache: { initialized: true, entries: record.sharedData },
-            heapScratchBuffer: Buffer.alloc(131072, 0x1b),
+            ephemeralSessionDir,
+            runtimeModuleCache: cacheObj,
+            measuredCacheBytes,
           });
+          record.ephemeralWorkspaceDir = ephemeralSessionDir;
+          record.activeBufferBytes = measuredCacheBytes;
         }
         this.residents.set(s.id, record);
         this.saveResidentCheckpoint(record);
@@ -525,6 +600,129 @@ export class ResidencyManager {
       }
     }
     if (changed) this.saveIndex();
+  }
+
+  private createEphemeralWorkspace(record: ResidentRecord): string {
+    const safeId = record.id.replace(/[^a-zA-Z0-9._-]/g, '-');
+    const dir = resolveConfinedPath(EPHEMERAL_DIR, safeId);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    const manifestPath = resolveConfinedPath(dir, 'session-manifest.json');
+    atomicWriteFile(
+      manifestPath,
+      JSON.stringify(
+        {
+          residentId: record.id,
+          name: record.name,
+          phaseSpaceId: record.phaseSpaceId,
+          ontologicalAddress: record.ontologicalAddress,
+          modulePath: record.modulePath ?? null,
+          exportName: record.exportName ?? null,
+          checkpointVersion: record.checkpointVersion,
+          openedAt: new Date().toISOString(),
+        },
+        null,
+        2
+      )
+    );
+    return dir;
+  }
+
+  registerExecutableResident(params: {
+    residentId: string;
+    name: string;
+    sourceOrigin: 'ingested' | 'assembled';
+    phaseSpaceId: string;
+    ontologicalAddress: string;
+    modulePath: string;
+    exportName: string;
+    packageVersion?: number;
+    gasCanonicalKey?: string | null;
+    morphologyScopeKey?: string | null;
+    summaryNote?: string;
+  }): ResidentRecord {
+    const existing = this.residents.get(params.residentId);
+    const now = new Date().toISOString();
+    const record: ResidentRecord = existing
+      ? {
+          ...existing,
+          name: params.name,
+          phaseSpaceId: params.phaseSpaceId,
+          ontologicalAddress: params.ontologicalAddress,
+          sourceOrigin: params.sourceOrigin,
+          modulePath: params.modulePath,
+          exportName: params.exportName,
+          packageVersion: (existing.packageVersion ?? 1) + 1,
+          gasCanonicalKey: params.gasCanonicalKey ?? existing.gasCanonicalKey ?? null,
+          morphologyScopeKey: params.morphologyScopeKey ?? existing.morphologyScopeKey ?? null,
+          sharedData: {
+            ...existing.sharedData,
+            modulePath: params.modulePath,
+            exportName: params.exportName,
+            gasCanonicalKey: params.gasCanonicalKey ?? null,
+            morphologyScopeKey: params.morphologyScopeKey ?? null,
+            lastRegisteredAt: now,
+          },
+        }
+      : {
+          id: params.residentId,
+          name: params.name,
+          category: 'resident-program',
+          phaseSpaceId: params.phaseSpaceId,
+          ontologicalAddress: params.ontologicalAddress,
+          status: 'closed',
+          inMemoryResident: false,
+          sourceOrigin: params.sourceOrigin,
+          modulePath: params.modulePath,
+          exportName: params.exportName,
+          packageVersion: params.packageVersion ?? 1,
+          gasCanonicalKey: params.gasCanonicalKey ?? null,
+          morphologyScopeKey: params.morphologyScopeKey ?? null,
+          ephemeralWorkspaceDir: null,
+          sharedData: {
+            activeThesis:
+              params.summaryNote ??
+              `Executable ${params.sourceOrigin} artifact mounted as durable AutoMind resident`,
+            notes: [
+              params.summaryNote ??
+                `Registered ${params.sourceOrigin} module ${path.basename(params.modulePath)}::${params.exportName}`,
+            ],
+            modulePath: params.modulePath,
+            exportName: params.exportName,
+            gasCanonicalKey: params.gasCanonicalKey ?? null,
+            morphologyScopeKey: params.morphologyScopeKey ?? null,
+            entryCount: 1,
+          },
+          savedViews: {
+            default: {
+              viewId: 'default',
+              label: `${params.name} Resident View`,
+              scrollOffset: 0,
+              filterKey: 'executable',
+              savedAt: now,
+            },
+          },
+          activeBufferBytes: 0,
+          openTempHandles: [],
+          checkpointVersion: 1,
+          lastCheckpointAt: now,
+          lastCheckpointHash: sha256Short(`${params.residentId}:${params.modulePath}:${now}`, 12),
+          lastInterruptedRecoveryNote: null,
+          history: [
+            {
+              action: 'checkpoint',
+              timestamp: now,
+              detail: `Registered executable ${params.sourceOrigin} resident (${path.basename(params.modulePath)}::${params.exportName})`,
+              memoryRssBytes: this.getMemoryTelemetry().current.effectiveHostBytes,
+            },
+          ],
+        };
+
+    this.residents.set(record.id, record);
+    this.saveResidentCheckpoint(record);
+    this.saveIndex();
+    return structuredClone(record);
   }
 
   private loadResidents(): void {
@@ -575,7 +773,7 @@ export class ResidencyManager {
   private activeReservedBufferBytes(): number {
     let total = 0;
     for (const handle of this.loadedModules.values()) {
-      total += handle.heapScratchBuffer.byteLength;
+      total += handle.measuredCacheBytes;
     }
     return total;
   }
@@ -627,8 +825,8 @@ export class ResidencyManager {
       projectedTotalBytes: projected,
       ceilingBytes: MEMORY_CEILING_BYTES,
       reason: allowed
-        ? `Within 256 MiB ceiling (${(projected / (1024 * 1024)).toFixed(2)} MiB projected / 256 MiB max)`
-        : `Admitting ${(requestedBytes / (1024 * 1024)).toFixed(1)} MiB would exceed 256 MiB ceiling (${(projected / (1024 * 1024)).toFixed(2)} MiB > 256 MiB)`,
+        ? `Within ${MEMORY_CEILING_MB} MiB ceiling (${(projected / (1024 * 1024)).toFixed(2)} MiB projected / ${MEMORY_CEILING_MB} MiB max)`
+        : `Admitting ${(requestedBytes / (1024 * 1024)).toFixed(1)} MiB would exceed ${MEMORY_CEILING_MB} MiB ceiling (${(projected / (1024 * 1024)).toFixed(2)} MiB > ${MEMORY_CEILING_MB} MiB)`,
     };
   }
 
@@ -656,8 +854,16 @@ export class ResidencyManager {
     }
 
     if (params.action === 'open') {
-      const allocBytes = Math.min(2 * 1024 * 1024, Math.max(65536, params.requestedBufferBytes ?? 262144));
-      const admission = this.checkAdmission(allocBytes);
+      const requestedBytes = Math.max(0, params.requestedBufferBytes ?? 0);
+      const cachePayload = {
+        residentId: resident.id,
+        modulePath: resident.modulePath ?? null,
+        exportName: resident.exportName ?? null,
+        sharedSnapshot: structuredClone(resident.sharedData),
+        viewsSnapshot: structuredClone(resident.savedViews),
+      };
+      const measuredCacheBytes = Buffer.byteLength(JSON.stringify(cachePayload), 'utf8');
+      const admission = this.checkAdmission(Math.max(requestedBytes, measuredCacheBytes));
       if (!admission.allowed) {
         return {
           ok: false,
@@ -667,29 +873,27 @@ export class ResidencyManager {
           message: admission.reason,
         };
       }
-      const buf = Buffer.alloc(allocBytes, 0x2a);
+      const ephemeralSessionDir = this.createEphemeralWorkspace(resident);
+      const tmpHandle = resolveConfinedPath(ephemeralSessionDir, 'active-session.lock');
+      fs.writeFileSync(tmpHandle, `open:${Date.now()}\n`, 'utf8');
       this.loadedModules.set(resident.id, {
         residentId: resident.id,
         phaseSpaceId: resident.phaseSpaceId,
         loadedAt: new Date().toISOString(),
-        runtimeModuleCache: {
-          residentId: resident.id,
-          sharedSnapshot: structuredClone(resident.sharedData),
-          viewsSnapshot: structuredClone(resident.savedViews),
-        },
-        heapScratchBuffer: buf,
+        ephemeralSessionDir,
+        runtimeModuleCache: cachePayload,
+        measuredCacheBytes,
       });
-      const tmpHandle = resolveConfinedPath(RESIDENTS_DIR, `${resident.id}.active-work.tmp`);
-      fs.writeFileSync(tmpHandle, `open:${Date.now()}\n`, 'utf8');
       resident.status = 'open';
       resident.inMemoryResident = true;
-      resident.activeBufferBytes = allocBytes;
+      resident.ephemeralWorkspaceDir = ephemeralSessionDir;
+      resident.activeBufferBytes = measuredCacheBytes;
       resident.openTempHandles = [tmpHandle];
       const snap = this.getMemoryTelemetry();
       resident.history.unshift({
         action: 'open',
         timestamp: new Date().toISOString(),
-        detail: `Loaded in-memory module cache & ${Math.round(allocBytes / 1024)} KiB working buffer + temp handle`,
+        detail: `Loaded resident state (${measuredCacheBytes} B working cache) and mounted ephemeral workspace`,
         memoryRssBytes: snap.current.effectiveHostBytes,
       });
       this.saveIndex();
@@ -697,7 +901,7 @@ export class ResidencyManager {
         ok: true,
         resident: structuredClone(resident),
         telemetry: snap,
-        message: `Loaded '${resident.name}' into RAM (${Math.round(allocBytes / 1024)} KiB active)`,
+        message: `Loaded '${resident.name}' into active residency (${measuredCacheBytes} B state cache, ephemeral session mounted)`,
       };
     }
 
@@ -806,9 +1010,10 @@ export class ResidencyManager {
       );
       this.saveResidentCheckpoint(resident);
 
-      // True eviction: destroy in-memory module cache, runtime handle, buffer, and temp lock file
+      // True eviction: destroy in-memory module cache, ephemeral workspace directory, and lock handles
       const loadedHandle = this.loadedModules.get(resident.id);
-      const reclaimedBytes = loadedHandle?.heapScratchBuffer.byteLength ?? 0;
+      const reclaimedBytes = loadedHandle?.measuredCacheBytes ?? 0;
+      const ephemeralDirToClean = loadedHandle?.ephemeralSessionDir ?? resident.ephemeralWorkspaceDir ?? null;
       if (loadedHandle) {
         loadedHandle.runtimeModuleCache = {};
         this.loadedModules.delete(resident.id);
@@ -818,11 +1023,15 @@ export class ResidencyManager {
           fs.unlinkSync(h);
         }
       }
+      if (ephemeralDirToClean && fs.existsSync(ephemeralDirToClean)) {
+        fs.rmSync(ephemeralDirToClean, { recursive: true, force: true });
+      }
       resident.openTempHandles = [];
+      resident.ephemeralWorkspaceDir = null;
       resident.activeBufferBytes = 0;
       resident.inMemoryResident = false;
       resident.status = 'closed';
-      if (reclaimedBytes > 0) {
+      if (loadedHandle) {
         this.evictionCount += 1;
       }
 
@@ -835,7 +1044,7 @@ export class ResidencyManager {
       resident.history.unshift({
         action: 'close',
         timestamp: new Date().toISOString(),
-        detail: `Unloaded resident module cache from RAM & reclaimed ${Math.round(reclaimedBytes / 1024)} KiB buffer`,
+        detail: `Unloaded resident state cache (${reclaimedBytes} B) and reclaimed ephemeral workspace on disk`,
         memoryRssBytes: snapCurrent.effectiveHostBytes,
       });
       this.saveIndex();
@@ -843,7 +1052,7 @@ export class ResidencyManager {
         ok: true,
         resident: structuredClone(resident),
         telemetry,
-        message: `Unloaded '${resident.name}' from RAM (${Math.round(reclaimedBytes / 1024)} KiB freed; checkpoint v${resident.checkpointVersion} retained on disk)`,
+        message: `Unloaded '${resident.name}' and reclaimed ephemeral workspace (${reclaimedBytes} B state freed; durable checkpoint v${resident.checkpointVersion} retained)`,
       };
     }
 
@@ -853,18 +1062,6 @@ export class ResidencyManager {
     if (fs.existsSync(partialPath)) {
       fs.unlinkSync(partialPath);
       recoveredFromPartial = true;
-    }
-
-    const allocBytes = Math.min(2 * 1024 * 1024, Math.max(65536, params.requestedBufferBytes ?? 196608));
-    const admission = this.checkAdmission(allocBytes);
-    if (!admission.allowed) {
-      return {
-        ok: false,
-        resident,
-        telemetry: this.getMemoryTelemetry(),
-        admissionDenied: true,
-        message: admission.reason,
-      };
     }
 
     const ckptPath = resolveConfinedPath(RESIDENTS_DIR, `${resident.id}.checkpoint.json`);
@@ -879,21 +1076,43 @@ export class ResidencyManager {
       resident.checkpointVersion = ckpt.checkpointVersion;
     }
 
-    const buf = Buffer.alloc(allocBytes, 0x3c);
+    const reconstructedCache = {
+      reconstructedFromCheckpoint: true,
+      checkpointVersion: resident.checkpointVersion,
+      modulePath: resident.modulePath ?? null,
+      exportName: resident.exportName ?? null,
+      sharedSnapshot: structuredClone(resident.sharedData),
+      viewsSnapshot: structuredClone(resident.savedViews),
+    };
+    const measuredCacheBytes = Buffer.byteLength(JSON.stringify(reconstructedCache), 'utf8');
+    const admission = this.checkAdmission(
+      Math.max(params.requestedBufferBytes ?? 0, measuredCacheBytes)
+    );
+    if (!admission.allowed) {
+      return {
+        ok: false,
+        resident,
+        telemetry: this.getMemoryTelemetry(),
+        admissionDenied: true,
+        message: admission.reason,
+      };
+    }
+
+    const ephemeralSessionDir = this.createEphemeralWorkspace(resident);
+    const tmpHandle = resolveConfinedPath(ephemeralSessionDir, 'active-session.lock');
+    fs.writeFileSync(tmpHandle, `reopen:${Date.now()}\n`, 'utf8');
     this.loadedModules.set(resident.id, {
       residentId: resident.id,
       phaseSpaceId: resident.phaseSpaceId,
       loadedAt: new Date().toISOString(),
-      runtimeModuleCache: {
-        reconstructedFromCheckpoint: true,
-        checkpointVersion: resident.checkpointVersion,
-        sharedSnapshot: structuredClone(resident.sharedData),
-        viewsSnapshot: structuredClone(resident.savedViews),
-      },
-      heapScratchBuffer: buf,
+      ephemeralSessionDir,
+      runtimeModuleCache: reconstructedCache,
+      measuredCacheBytes,
     });
     resident.inMemoryResident = true;
-    resident.activeBufferBytes = allocBytes;
+    resident.ephemeralWorkspaceDir = ephemeralSessionDir;
+    resident.openTempHandles = [tmpHandle];
+    resident.activeBufferBytes = measuredCacheBytes;
     resident.status = recoveredFromPartial ? 'recovered-from-checkpoint' : 'open';
 
     const snapReopen = measureLinuxMemorySnapshot(
@@ -906,8 +1125,8 @@ export class ResidencyManager {
       action: 'reopen',
       timestamp: new Date().toISOString(),
       detail: recoveredFromPartial
-        ? `Discarded corrupt partial tmp & reconstructed in RAM from checkpoint v${resident.checkpointVersion}`
-        : `Reconstructed resident module cache from checkpoint v${resident.checkpointVersion}`,
+        ? `Discarded corrupt partial tmp & reconstructed resident from durable checkpoint v${resident.checkpointVersion}`
+        : `Reconstructed resident from durable checkpoint v${resident.checkpointVersion} (${measuredCacheBytes} B cache)`,
       memoryRssBytes: snapReopen.effectiveHostBytes,
     });
     this.saveIndex();
@@ -916,7 +1135,7 @@ export class ResidencyManager {
       resident: structuredClone(resident),
       telemetry,
       message: recoveredFromPartial
-        ? `Reconstructed '${resident.name}' in RAM from checkpoint crash back to v${resident.checkpointVersion}`
+        ? `Reconstructed '${resident.name}' from checkpoint crash back to v${resident.checkpointVersion}`
         : `Reconstructed '${resident.name}' on demand from checkpoint v${resident.checkpointVersion}`,
     };
   }

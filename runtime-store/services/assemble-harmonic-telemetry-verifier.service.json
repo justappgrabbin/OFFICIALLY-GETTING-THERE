@@ -1,0 +1,14 @@
+{
+  "slug": "assemble-harmonic-telemetry-verifier",
+  "name": "assemble-harmonic-telemetry-verifier",
+  "ontologicalAddress": "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436",
+  "modulePath": "/app/applet/runtime-store/modules/assemble-harmonic-telemetry-verifier.mjs",
+  "exportName": "execute",
+  "description": "Assemble harmonic telemetry verifier",
+  "constituentDependencies": [
+    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e"
+  ]
+}

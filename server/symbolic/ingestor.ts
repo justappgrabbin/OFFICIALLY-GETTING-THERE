@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IngestedProjectRecord } from '../../src/types/runtime.ts';
+import { analyzeConstituentMorphology } from './creissels.ts';
+import { resolveComputationalGasAddress } from './generativeAddress.ts';
 import type { HypergraphStore } from './hypergraph.ts';
 import { analyzeTypeScriptAst, compileProjectBundle, runIsolatedModuleExecution } from './sandbox.ts';
 import {
@@ -11,6 +13,19 @@ import {
   sanitizeSlug,
   sha256Short,
 } from './storage.ts';
+
+export interface IngestedResidentHookPayload {
+  residentId: string;
+  name: string;
+  ontologicalAddress: string;
+  gasCanonicalKey: string | null;
+  modulePath: string;
+  originalDir: string;
+  completedDir: string;
+  exportName: string;
+  version: number;
+  morphologyScopeKey: string;
+}
 
 export interface IngestProjectInput {
   name: string;
@@ -131,9 +146,14 @@ export class ProjectIngestor {
   private hypergraph: HypergraphStore;
   private indexFile: string;
   private projects: IngestedProjectRecord[] = [];
+  private onResidentRegistered?: (payload: IngestedResidentHookPayload) => void;
 
-  constructor(hypergraph: HypergraphStore) {
+  constructor(
+    hypergraph: HypergraphStore,
+    onResidentRegistered?: (payload: IngestedResidentHookPayload) => void
+  ) {
     this.hypergraph = hypergraph;
+    this.onResidentRegistered = onResidentRegistered;
     this.indexFile = resolveConfinedPath(INGESTED_DIR, '_projects.json');
     this.load();
   }
@@ -384,6 +404,27 @@ export class ProjectIngestor {
       }
     }
 
+    // 8b. Native Creissels morphological recognition + authoritative ExecutionAddressResolver placement
+    const morphologyProfile = analyzeConstituentMorphology({
+      name: slug,
+      exports: Array.from(new Set(inferredExports)),
+      dependencies: Array.from(missingDependencies),
+      extensions: ['il', 'is', 'ik'],
+      status: failed === 0 ? 'mounted' : 'failed',
+    });
+    const gasEnvelope = resolveComputationalGasAddress({
+      name: input.name,
+      content: completedFiles.map((f) => `${f.path}\n${f.content}`).join('\n---\n'),
+      executionEvidence: {
+        ok: failed === 0,
+        path: bundleRes.outputFile || entryTs,
+        kind: 'ingested-ts-bundle',
+        runtimeAdapter: 'automind-isolated-node',
+        stdout: testDetails.map((t) => `${t.name}:${t.passed}`).join('; '),
+        originalArtifactExecuted: true,
+      },
+    });
+
     // 9 & 10. Assign ontological address, register in hypergraph, and mount live
     const mountSlug = `${slug}-${id.slice(-4)}`;
     const node = this.hypergraph.registerConstituent({
@@ -406,6 +447,11 @@ export class ProjectIngestor {
         completedDir,
         stubsCompleted: incompleteStubs.length,
         modulesSynthesized: missingDependencies.size,
+        creisselsMorphology: morphologyProfile,
+        gasExecutionKey: gasEnvelope.canonicalKey,
+        gasAuthorityMode: gasEnvelope.authorityMode,
+        gasGrammarSentence: gasEnvelope.grammar12SlotSentence,
+        contentSha256: gasEnvelope.contentSha256,
       },
     });
 
@@ -422,11 +468,26 @@ export class ProjectIngestor {
             exportName: primaryExport,
             description: `Completed & mounted ingested scaffold '${input.name}'`,
             constituentDependencies: [],
+            gasExecutionKey: gasEnvelope.canonicalKey,
+            morphologyScopeKey: morphologyProfile.nonCommutativeScopeKey,
           },
           null,
           2
         )
       );
+
+      this.onResidentRegistered?.({
+        residentId: `res-ing-${id.slice(-8)}`,
+        name: input.name,
+        ontologicalAddress: node.ontologicalAddress,
+        gasCanonicalKey: gasEnvelope.canonicalKey,
+        modulePath: bundleRes.outputFile,
+        originalDir,
+        completedDir,
+        exportName: primaryExport,
+        version: 1,
+        morphologyScopeKey: morphologyProfile.nonCommutativeScopeKey,
+      });
     }
 
     const record: IngestedProjectRecord = {

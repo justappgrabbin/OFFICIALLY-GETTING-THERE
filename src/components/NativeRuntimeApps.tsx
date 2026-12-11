@@ -11,6 +11,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { RuntimeOverviewSnapshot } from '../types/runtime.ts';
+import { authFetch } from '../lib/firebase.ts';
 
 interface ScaffoldItem {
   id: string;
@@ -36,8 +37,8 @@ export function FileIngestorApp({
 
   const loadData = useCallback(async () => {
     const [scafRes, ovRes] = await Promise.all([
-      fetch('/api/runtime/scaffolds'),
-      fetch('/api/runtime/overview'),
+      authFetch('/api/runtime/scaffolds'),
+      authFetch('/api/runtime/overview'),
     ]);
     if (scafRes.ok) {
       const data = (await scafRes.json()) as { scaffolds: ScaffoldItem[] };
@@ -56,7 +57,7 @@ export function FileIngestorApp({
     setIngesting(true);
     setStatusMessage(null);
     try {
-      const res = await fetch('/api/runtime/ingest', {
+      const res = await authFetch('/api/runtime/ingest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, files }),
@@ -246,7 +247,7 @@ export function AutoAssemblerApp() {
   const [lastResult, setLastResult] = useState<{ title: string; summary: string; ok: boolean } | null>(null);
 
   const loadOverview = useCallback(async () => {
-    const res = await fetch('/api/runtime/overview');
+    const res = await authFetch('/api/runtime/overview');
     if (res.ok) {
       setOverview((await res.json()) as RuntimeOverviewSnapshot);
     }
@@ -262,7 +263,7 @@ export function AutoAssemblerApp() {
     setBuilding(true);
     setLastResult(null);
     try {
-      const res = await fetch('/api/runtime/plan', {
+      const res = await authFetch('/api/runtime/plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -293,7 +294,7 @@ export function AutoAssemblerApp() {
   const handleInvokeService = async (slug: string, name: string) => {
     setInvokingSlug(slug);
     try {
-      const res = await fetch(`/api/mounted/${encodeURIComponent(slug)}`, {
+      const res = await authFetch(`/api/mounted/${encodeURIComponent(slug)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sample: 'live-check', timestamp: new Date().toISOString() }),

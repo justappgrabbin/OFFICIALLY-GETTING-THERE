@@ -457,3 +457,147 @@ export function buildSignedTemplateSummary(slot: SignedTemplateSlot) {
     roundTripValid: decoded === slot,
   };
 }
+
+export interface ConstituentMorphologyProfile {
+  constituentName: string;
+  creisselsSlots: Partial<Record<SignedTemplateSlot, string>>;
+  activeAnchorSlot: SignedTemplateSlot;
+  crtPair: [number, number];
+  ownerCenterAnchor: string | null;
+  valencyChain: ValencyOperator[];
+  nonCommutativeScopeKey: string;
+  nounClassConcord: string;
+  concordanceValid: boolean;
+  notes: string[];
+}
+
+/**
+ * Host-level native Bantu morphological analysis for computational constituents
+ * during ingestion, registration, placement, and assembly.
+ * Preserves Creissels (2019) slot structure (-4..+5), Katushemererwe (2013)
+ * non-commutative valency scope (R∘C ≠ C∘R), and owner-assigned center anchors ONLY
+ * (Solar Plexus -4, Throat 0 NOT pass-through, G Center +5 pass-through).
+ */
+export function analyzeConstituentMorphology(input: {
+  name: string;
+  exports?: string[];
+  dependencies?: string[];
+  extensions?: string[];
+  status?: string;
+  nounClass?: string;
+}): ConstituentMorphologyProfile {
+  const slots: Partial<Record<SignedTemplateSlot, string>> = {};
+  const valencyChain: ValencyOperator[] = [];
+  const notes: string[] = [];
+
+  const cleanRoot = input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'root';
+  slots[0] = cleanRoot;
+  slots[4] = 'a';
+
+  if (input.status === 'failed' || input.status === 'unresolved') {
+    slots[-4] = 'ha-neg';
+    notes.push('Negation/boundary slot (-4) occupied because constituent is unresolved or failed verification.');
+  }
+
+  const nounClass = input.nounClass || ((input.exports?.length ?? 0) > 1 ? 'vi-8' : 'ki-7');
+  slots[-3] = nounClass;
+
+  if ((input.dependencies?.length ?? 0) > 0) {
+    slots[-1] = `obj:${input.dependencies!.slice(0, 3).join(',')}`;
+  }
+
+  const extSource = [...(input.extensions ?? [])];
+  const exportText = (input.exports ?? []).join(' ').toLowerCase();
+  if (extSource.includes('is') || /compute|process|price|transform|execute|build/.test(exportText)) {
+    valencyChain.push('C');
+  }
+  if (extSource.includes('il') || /route|target|apply|filter|match/.test(exportText)) {
+    valencyChain.push('A');
+  }
+  if (extSource.includes('an') || /compose|merge|bridge|sync|mesh|compare/.test(exportText)) {
+    valencyChain.push('R');
+  }
+  if (extSource.includes('ik') || /validate|verify|check|inspect|test/.test(exportText)) {
+    valencyChain.push('S');
+  }
+  if (extSource.includes('ul') || /rollback|unload|revert|reconstruct|reset/.test(exportText)) {
+    valencyChain.push('U');
+  }
+
+  if (valencyChain.length > 0) {
+    slots[1] = valencyChain.map((op) => VALENCY_EXTENSION_TABLE[op].morphs[0]).join('-');
+  }
+  if (input.status === 'mounted' || input.status === 'active') {
+    slots[2] = 'perf-verified';
+    slots[5] = 'post-fv:mounted';
+  }
+
+  const activeAnchorSlot: SignedTemplateSlot =
+    slots[-4] ? -4 : slots[5] ? 5 : 0;
+  const anchorSpec = CREISSELS_10_SLOT_TEMPLATE.find((s) => s.slot === activeAnchorSlot)!;
+
+  return {
+    constituentName: input.name,
+    creisselsSlots: slots,
+    activeAnchorSlot,
+    crtPair: anchorSpec.crtPair,
+    ownerCenterAnchor: anchorSpec.ownerAnchoredCenter,
+    valencyChain,
+    nonCommutativeScopeKey: `${cleanRoot}::${valencyChain.join('∘') || 'BASE'}`,
+    nounClassConcord: nounClass,
+    concordanceValid: !slots[-4],
+    notes,
+  };
+}
+
+/**
+ * Checks ordered morphological concordance and non-commutative valency compatibility
+ * across constituents prior to Auto Assembler composite mounting.
+ */
+export function checkMorphologicalCompositionCompatibility(
+  profiles: ConstituentMorphologyProfile[]
+): {
+  compatible: boolean;
+  orderedValencyFormula: string;
+  reorderedWouldDiffer: boolean;
+  diagnostics: string[];
+} {
+  const diagnostics: string[] = [];
+  if (profiles.length === 0) {
+    return {
+      compatible: false,
+      orderedValencyFormula: 'EMPTY',
+      reorderedWouldDiffer: false,
+      diagnostics: ['Cannot assemble an empty morphological constituent list.'],
+    };
+  }
+
+  for (const p of profiles) {
+    if (!p.concordanceValid || p.creisselsSlots[-4]) {
+      diagnostics.push(
+        `Constituent '${p.constituentName}' occupies negation/unresolved slot (-4) and cannot compose without repair.`
+      );
+    }
+  }
+
+  const flattenedChain = profiles.flatMap((p) => p.valencyChain);
+  const orderedValencyFormula =
+    flattenedChain.length > 0 ? flattenedChain.join(' ∘ ') : 'ROOT-ONLY';
+  const hasC = flattenedChain.includes('C');
+  const hasR = flattenedChain.includes('R');
+  const reorderedWouldDiffer = hasC && hasR;
+
+  if (reorderedWouldDiffer) {
+    diagnostics.push(
+      `Order-dependent valency scope detected (${orderedValencyFormula}): causative (C) and reciprocal (R) do not commute (R∘C ≠ C∘R); execution sequence locked verbatim.`
+    );
+  }
+
+  return {
+    compatible: diagnostics.every((d) => !d.includes('cannot compose')),
+    orderedValencyFormula,
+    reorderedWouldDiffer,
+    diagnostics,
+  };
+}
+

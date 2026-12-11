@@ -1,6 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { MountedServiceInfo } from '../../src/types/runtime.ts';
+import {
+  analyzeConstituentMorphology,
+  checkMorphologicalCompositionCompatibility,
+} from './creissels.ts';
+import { resolveComputationalGasAddress } from './generativeAddress.ts';
 import type { HypergraphStore } from './hypergraph.ts';
 import { runIsolatedModuleExecution } from './sandbox.ts';
 import type { SelfLogicManager } from './selfEditor.ts';
@@ -10,6 +15,17 @@ import {
   resolveConfinedPath,
   sanitizeSlug,
 } from './storage.ts';
+
+export interface AssembledResidentHookPayload {
+  residentId: string;
+  name: string;
+  slug: string;
+  ontologicalAddress: string;
+  gasCanonicalKey: string | null;
+  modulePath: string;
+  exportName: string;
+  orderedValencyFormula: string;
+}
 
 interface ServiceDescriptor {
   slug: string;
@@ -25,10 +41,16 @@ interface ServiceDescriptor {
 export class RuntimeMounter {
   private hypergraph: HypergraphStore;
   private selfLogic: SelfLogicManager;
+  private onCompositeRegistered?: (payload: AssembledResidentHookPayload) => void;
 
-  constructor(hypergraph: HypergraphStore, selfLogic: SelfLogicManager) {
+  constructor(
+    hypergraph: HypergraphStore,
+    selfLogic: SelfLogicManager,
+    onCompositeRegistered?: (payload: AssembledResidentHookPayload) => void
+  ) {
     this.hypergraph = hypergraph;
     this.selfLogic = selfLogic;
+    this.onCompositeRegistered = onCompositeRegistered;
   }
 
   private loadDescriptors(): ServiceDescriptor[] {
@@ -227,7 +249,27 @@ export class RuntimeMounter {
       return { ok: false, error: 'No executable constituent modules resolved for assembly' };
     }
 
-    // Check pairwise Bantu/IO boundary compatibility (e.g., opaque binary or scalar mismatch cannot compose without a bridge)
+    // Native Creissels morphological concordance & order-dependent valency check
+    const morphProfiles = resolvedNodes.map((n) =>
+      analyzeConstituentMorphology({
+        name: n.name,
+        exports: typeof n.properties.exportName === 'string' ? [n.properties.exportName] : ['execute'],
+        dependencies: n.parentAddresses,
+        extensions: n.morphology?.extensions ?? [],
+        status: n.status,
+        nounClass: n.morphology?.nounClass,
+      })
+    );
+    const morphCompat = checkMorphologicalCompositionCompatibility(morphProfiles);
+    if (!morphCompat.compatible) {
+      return {
+        ok: false,
+        rejectedIncompatible: true,
+        error: `Creissels morphological concordance rejected composition: ${morphCompat.diagnostics.join(' | ')}`,
+      };
+    }
+
+    // Check pairwise Bantu/IO boundary compatibility
     for (let i = 0; i < resolvedNodes.length - 1; i++) {
       const prev = resolvedNodes[i];
       const next = resolvedNodes[i + 1];
@@ -292,6 +334,19 @@ ${pipelineSteps}
       return { ok: false, error: `Composite assembly verification failed: ${smoke.error}` };
     }
 
+    const gasEnvelope = resolveComputationalGasAddress({
+      name: slug,
+      content: compositeCode,
+      executionEvidence: {
+        ok: smoke.ok,
+        path: compositeFile,
+        kind: 'composite-esm',
+        runtimeAdapter: 'automind-isolated-node',
+        returnValue: smoke.result,
+        originalArtifactExecuted: true,
+      },
+    });
+
     const node = this.hypergraph.registerConstituent({
       name: slug,
       identity: {
@@ -308,6 +363,11 @@ ${pipelineSteps}
       executable: true,
       status: 'mounted',
       properties: {
+        orderedValencyFormula: morphCompat.orderedValencyFormula,
+        nonCommutativeOrderLocked: morphCompat.reorderedWouldDiffer,
+        gasExecutionKey: gasEnvelope.canonicalKey,
+        gasAuthorityMode: gasEnvelope.authorityMode,
+        gasGrammarSentence: gasEnvelope.grammar12SlotSentence,
         exportName: 'executeComposite',
         description: params.description ?? `Composite microservice assembling ${resolvedNodes.map((n) => n.name).join(' -> ')}`,
       },
@@ -363,6 +423,17 @@ ${pipelineSteps}
       summary: `Assembled & mounted composite microservice '${slug}' from ${resolvedNodes.length} constituents`,
       addresses: [node.ontologicalAddress, ...resolvedNodes.map((n) => n.ontologicalAddress)],
       success: true,
+    });
+
+    this.onCompositeRegistered?.({
+      residentId: `res-assembled-${slug}`,
+      name: params.name,
+      slug,
+      ontologicalAddress: node.ontologicalAddress,
+      gasCanonicalKey: gasEnvelope.canonicalKey,
+      modulePath: compositeFile,
+      exportName: 'executeComposite',
+      orderedValencyFormula: morphCompat.orderedValencyFormula,
     });
 
     const service = this.listMountedServices().find((s) => s.slug === slug);

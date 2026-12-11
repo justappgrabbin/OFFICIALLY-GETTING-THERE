@@ -15,10 +15,11 @@
         "Gate-E atomic durability check",
         "Gate-E atomic durability check",
         "Gate-E atomic durability check",
+        "Gate-E atomic durability check",
         "Gate-E atomic durability check"
       ],
-      "entryCount": 9,
-      "lastModifiedAt": "2026-12-11T15:33:03.927Z"
+      "entryCount": 10,
+      "lastModifiedAt": "2026-12-11T16:08:20.739Z"
     },
     "savedViews": {
       "default": {
@@ -26,16 +27,60 @@
         "label": "Primary Research View",
         "scrollOffset": 42,
         "filterKey": "gate-e",
-        "savedAt": "2026-12-11T15:33:03.927Z"
+        "savedAt": "2026-12-11T16:08:20.739Z"
       }
     },
-    "activeBufferBytes": 196608,
-    "openTempHandles": [],
-    "checkpointVersion": 17,
-    "lastCheckpointAt": "2026-12-11T15:33:03.960Z",
-    "lastCheckpointHash": "9cfae7b22450",
-    "lastInterruptedRecoveryNote": "Detected truncated staging file (res-notebook-core.checkpoint.partial.tmp) at 2026-12-11T15:33:03.952Z; last atomic checkpoint v16 (9cfae7b22450) remained intact.",
+    "activeBufferBytes": 795,
+    "openTempHandles": [
+      "/app/applet/runtime-store/ephemeral/res-notebook-core/active-session.lock"
+    ],
+    "checkpointVersion": 19,
+    "lastCheckpointAt": "2026-12-11T16:08:20.776Z",
+    "lastCheckpointHash": "da1d97437076",
+    "lastInterruptedRecoveryNote": "Detected truncated staging file (res-notebook-core.checkpoint.partial.tmp) at 2026-12-11T16:08:20.768Z; last atomic checkpoint v18 (da1d97437076) remained intact.",
     "history": [
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:08:20.822Z",
+        "detail": "Discarded corrupt partial tmp & reconstructed resident from durable checkpoint v19",
+        "memoryRssBytes": 185033499
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:08:20.795Z",
+        "detail": "Unloaded resident state cache (736 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 185032704
+      },
+      {
+        "action": "interrupted-checkpoint",
+        "timestamp": "2026-12-11T16:08:20.775Z",
+        "detail": "Simulated mid-write checkpoint crash; last good checkpoint intact",
+        "memoryRssBytes": 185033440
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:08:20.767Z",
+        "detail": "Atomic checkpoint v18 (da1d97437076)",
+        "memoryRssBytes": 185033440
+      },
+      {
+        "action": "mutate",
+        "timestamp": "2026-12-11T16:08:20.746Z",
+        "detail": "Mutated in-memory sharedData (10 entries) & savedViews",
+        "memoryRssBytes": 185033440
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:08:20.738Z",
+        "detail": "Loaded resident state (736 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 185033440
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:52:07.183Z",
+        "detail": "Reconstructed resident module cache from checkpoint v17",
+        "memoryRssBytes": 176467968
+      },
       {
         "action": "reopen",
         "timestamp": "2026-12-11T15:33:03.997Z",
@@ -325,7 +370,8 @@
         "memoryRssBytes": 345944064
       }
     ],
-    "inMemoryResident": true
+    "inMemoryResident": true,
+    "ephemeralWorkspaceDir": "/app/applet/runtime-store/ephemeral/res-notebook-core"
   },
   {
     "id": "res-resonance-network",
@@ -351,13 +397,33 @@
         "savedAt": "2026-12-11T14:46:41.562Z"
       }
     },
-    "activeBufferBytes": 196608,
-    "openTempHandles": [],
-    "checkpointVersion": 7,
-    "lastCheckpointAt": "2026-12-11T15:33:04.027Z",
+    "activeBufferBytes": 520,
+    "openTempHandles": [
+      "/app/applet/runtime-store/ephemeral/res-resonance-network/active-session.lock"
+    ],
+    "checkpointVersion": 8,
+    "lastCheckpointAt": "2026-12-11T16:08:20.856Z",
     "lastCheckpointHash": "6d0dbcb8df05",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:08:20.898Z",
+        "detail": "Reconstructed resident from durable checkpoint v8 (520 B cache)",
+        "memoryRssBytes": 185034019
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:08:20.870Z",
+        "detail": "Unloaded resident state cache (500 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 185033499
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:08:20.855Z",
+        "detail": "Loaded resident state (500 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 185033999
+      },
       {
         "action": "reopen",
         "timestamp": "2026-12-11T15:33:04.086Z",
@@ -466,7 +532,8 @@
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 182255616
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": "/app/applet/runtime-store/ephemeral/res-resonance-network"
   },
   {
     "id": "res-bodygraph-bench",
@@ -611,11 +678,35 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.575Z",
-    "lastCheckpointHash": "8325862727ed",
+    "checkpointVersion": 3,
+    "lastCheckpointAt": "2026-12-11T15:52:15.515Z",
+    "lastCheckpointHash": "7909591d5dd0",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:56:18.160Z",
+        "detail": "Reconstructed resident module cache from checkpoint v3",
+        "memoryRssBytes": 177057792
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:52:15.531Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176664576
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:52:15.514Z",
+        "detail": "Atomic checkpoint v2 (7909591d5dd0)",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:52:08.279Z",
+        "detail": "Reconstructed resident module cache from checkpoint v1",
+        "memoryRssBytes": 176664576
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.575Z",
@@ -656,6 +747,12 @@
     "lastInterruptedRecoveryNote": null,
     "history": [
       {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:52:24.300Z",
+        "detail": "Reconstructed resident module cache from checkpoint v1",
+        "memoryRssBytes": 176664576
+      },
+      {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.575Z",
         "detail": "Initial resident checkpoint persisted cleanly",
@@ -689,11 +786,83 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.575Z",
-    "lastCheckpointHash": "f537442e5daf",
+    "checkpointVersion": 9,
+    "lastCheckpointAt": "2026-12-11T15:56:22.389Z",
+    "lastCheckpointHash": "68792bc71ef4",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:56:22.407Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:56:22.389Z",
+        "detail": "Atomic checkpoint v8 (68792bc71ef4)",
+        "memoryRssBytes": 177057792
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:56:16.577Z",
+        "detail": "Reconstructed resident module cache from checkpoint v7",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:56:04.163Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176664576
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:56:04.152Z",
+        "detail": "Atomic checkpoint v6 (68792bc71ef4)",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:56:00.659Z",
+        "detail": "Reconstructed resident module cache from checkpoint v5",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:55:44.895Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176664576
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:55:44.884Z",
+        "detail": "Atomic checkpoint v4 (68792bc71ef4)",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:53:01.482Z",
+        "detail": "Reconstructed resident module cache from checkpoint v3",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:52:15.960Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176467968
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:52:15.946Z",
+        "detail": "Atomic checkpoint v2 (68792bc71ef4)",
+        "memoryRssBytes": 176664576
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:52:11.760Z",
+        "detail": "Reconstructed resident module cache from checkpoint v1",
+        "memoryRssBytes": 176861184
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.575Z",
@@ -806,11 +975,29 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.576Z",
-    "lastCheckpointHash": "23fa2deaa674",
+    "checkpointVersion": 3,
+    "lastCheckpointAt": "2026-12-11T15:55:55.908Z",
+    "lastCheckpointHash": "08574f0c70d5",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:55:55.919Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176664576
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:55:55.908Z",
+        "detail": "Atomic checkpoint v2 (08574f0c70d5)",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:55:53.798Z",
+        "detail": "Reconstructed resident module cache from checkpoint v1",
+        "memoryRssBytes": 176861184
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.576Z",
@@ -962,18 +1149,25 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.576Z",
-    "lastCheckpointHash": "a6c916543b66",
+    "checkpointVersion": 2,
+    "lastCheckpointAt": "2026-12-11T16:08:19.393Z",
+    "lastCheckpointHash": "45d90b64dcdc",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:08:19.410Z",
+        "detail": "Unloaded resident state cache (0 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 185032704
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.576Z",
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-settings",
@@ -1001,16 +1195,220 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.576Z",
-    "lastCheckpointHash": "7f5b34e4cf0e",
+    "checkpointVersion": 9,
+    "lastCheckpointAt": "2026-12-11T15:56:21.986Z",
+    "lastCheckpointHash": "4a006c711ae3",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:56:21.999Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 177057792
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:56:21.985Z",
+        "detail": "Atomic checkpoint v8 (4a006c711ae3)",
+        "memoryRssBytes": 177254400
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:56:20.808Z",
+        "detail": "Reconstructed resident module cache from checkpoint v7",
+        "memoryRssBytes": 177254400
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:56:09.861Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176664576
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:56:09.850Z",
+        "detail": "Atomic checkpoint v6 (4a006c711ae3)",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:56:07.741Z",
+        "detail": "Reconstructed resident module cache from checkpoint v5",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T15:55:43.690Z",
+        "detail": "Unloaded resident module cache from RAM & reclaimed 192 KiB buffer",
+        "memoryRssBytes": 176861184
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T15:55:43.672Z",
+        "detail": "Atomic checkpoint v4 (4a006c711ae3)",
+        "memoryRssBytes": 177057792
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T15:53:08.038Z",
+        "detail": "Reconstructed resident module cache from checkpoint v3",
+        "memoryRssBytes": 177057792
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.577Z",
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
+      }
+    ]
+  },
+  {
+    "id": "res-ing-dbad158a",
+    "name": "audit-signal-filter",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-ingestor",
+    "ontologicalAddress": "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "ingested",
+    "modulePath": "/app/applet/runtime-store/ingested/ing-dbad158a/completed-v1/src/filter.js.bundle.mjs",
+    "exportName": "filterSignal",
+    "packageVersion": 1,
+    "gasCanonicalKey": "P01/Dim:Design/G17.4.5.3.5(b5)/Deg05[3-06]/04m52s.23/Horizontal/Z06/H04/12",
+    "morphologyScopeKey": "audit-signal-filter::C∘A∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "Completed ingested module 'audit-signal-filter' mounted as executable AutoMind resident",
+      "notes": [
+        "Completed ingested module 'audit-signal-filter' mounted as executable AutoMind resident"
+      ],
+      "modulePath": "/app/applet/runtime-store/ingested/ing-dbad158a/completed-v1/src/filter.js.bundle.mjs",
+      "exportName": "filterSignal",
+      "gasCanonicalKey": "P01/Dim:Design/G17.4.5.3.5(b5)/Deg05[3-06]/04m52s.23/Horizontal/Z06/H04/12",
+      "morphologyScopeKey": "audit-signal-filter::C∘A∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "audit-signal-filter Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:08:19.545Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:08:19.545Z",
+    "lastCheckpointHash": "0cc1562b79ea",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:08:19.545Z",
+        "detail": "Registered executable ingested resident (filter.js.bundle.mjs::filterSignal)",
+        "memoryRssBytes": 185032704
+      }
+    ]
+  },
+  {
+    "id": "res-ing-259a0f53",
+    "name": "order-pricing-scaffold",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-ingestor",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "ingested",
+    "modulePath": "/app/applet/runtime-store/ingested/ing-259a0f53/completed-v1/index.ts.bundle.mjs",
+    "exportName": "priceOrder",
+    "packageVersion": 1,
+    "gasCanonicalKey": "D09/Dim:Space/G04.3.3.3.1(b5)/Deg03[3-04]/03m46s.92/Horizontal/Z02/H10/12",
+    "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident",
+      "notes": [
+        "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident"
+      ],
+      "modulePath": "/app/applet/runtime-store/ingested/ing-259a0f53/completed-v1/index.ts.bundle.mjs",
+      "exportName": "priceOrder",
+      "gasCanonicalKey": "D09/Dim:Space/G04.3.3.3.1(b5)/Deg03[3-04]/03m46s.92/Horizontal/Z02/H10/12",
+      "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "order-pricing-scaffold Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:08:20.041Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:08:20.041Z",
+    "lastCheckpointHash": "1890a70c148d",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:08:20.041Z",
+        "detail": "Registered executable ingested resident (index.ts.bundle.mjs::priceOrder)",
+        "memoryRssBytes": 185032704
+      }
+    ]
+  },
+  {
+    "id": "res-assembled-verified-composite-mesh",
+    "name": "verified-composite-mesh",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-assembler",
+    "ontologicalAddress": "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "assembled",
+    "modulePath": "/app/applet/runtime-store/services/verified-composite-mesh.composite.mjs",
+    "exportName": "executeComposite",
+    "packageVersion": 1,
+    "gasCanonicalKey": "P09/Dim:Movement/G50.3.6.2.2(b5)/Deg05[4-06]/06m09s.29/Horizontal/Z08/H12/12",
+    "morphologyScopeKey": "C ∘ A ∘ S ∘ C",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "Assembled composite microservice 'verified-composite-mesh' (C ∘ A ∘ S ∘ C) mounted as executable resident",
+      "notes": [
+        "Assembled composite microservice 'verified-composite-mesh' (C ∘ A ∘ S ∘ C) mounted as executable resident"
+      ],
+      "modulePath": "/app/applet/runtime-store/services/verified-composite-mesh.composite.mjs",
+      "exportName": "executeComposite",
+      "gasCanonicalKey": "P09/Dim:Movement/G50.3.6.2.2(b5)/Deg05[4-06]/06m09s.29/Horizontal/Z08/H12/12",
+      "morphologyScopeKey": "C ∘ A ∘ S ∘ C",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "verified-composite-mesh Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:08:20.251Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:08:20.251Z",
+    "lastCheckpointHash": "8d29154a8b5b",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:08:20.251Z",
+        "detail": "Registered executable assembled resident (verified-composite-mesh.composite.mjs::executeComposite)",
+        "memoryRssBytes": 185032704
       }
     ]
   }

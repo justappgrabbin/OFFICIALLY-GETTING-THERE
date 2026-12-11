@@ -1,0 +1,10 @@
+{
+  "residentId": "res-resonance-network",
+  "name": "Resonance Network (Resident Social App)",
+  "phaseSpaceId": "sst-resonance-net",
+  "ontologicalAddress": "sst://ku-flow/ba:resonance-network.an-is/e01@app002",
+  "modulePath": null,
+  "exportName": null,
+  "checkpointVersion": 8,
+  "openedAt": "2026-12-11T16:08:20.878Z"
+}

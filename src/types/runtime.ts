@@ -382,6 +382,7 @@ export interface LinuxProcMemory {
   ceilingBytes: number;
   headroomBytes: number;
   utilizationPct: number;
+  within384MbHostCeiling: boolean;
   within256MbHostCeiling: boolean;
   measuredAt: string;
 }
@@ -405,6 +406,13 @@ export interface ResidentRecord {
   ontologicalAddress: string;
   status: 'open' | 'closed' | 'recovered-from-checkpoint';
   inMemoryResident: boolean;
+  sourceOrigin?: 'standard' | 'ingested' | 'assembled';
+  modulePath?: string;
+  exportName?: string;
+  packageVersion?: number;
+  gasCanonicalKey?: string | null;
+  morphologyScopeKey?: string | null;
+  ephemeralWorkspaceDir?: string | null;
   sharedData: Record<string, unknown>;
   savedViews: Record<
     string,

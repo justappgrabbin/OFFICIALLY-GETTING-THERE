@@ -13,6 +13,7 @@ import { DriveVaultApp } from './components/DriveVaultApp.tsx';
 import { ResonanceGatedWorkspace } from './components/ResonanceGatedWorkspace.tsx';
 import { SettingsApp, type SettingsSection } from './components/SettingsApp.tsx';
 import {
+  authFetch,
   deleteCloudNotebookEntry,
   deleteCloudUserConfig,
   googleSignIn,
@@ -75,10 +76,10 @@ function AutoMindComputer() {
   const refreshAllState = useCallback(async () => {
     const uid = encodeURIComponent(effectiveUserId);
     const [setRes, profRes, availRes, nbRes] = await Promise.all([
-      fetch('/api/runtime/settings'),
-      fetch(`/api/resonance/profile?userId=${uid}`),
-      fetch(`/api/resonance/apps/availability?userId=${uid}`),
-      fetch(`/api/notebook/entries?userId=${uid}`),
+      authFetch(`/api/runtime/settings?userId=${uid}`),
+      authFetch(`/api/resonance/profile?userId=${uid}`),
+      authFetch(`/api/resonance/apps/availability?userId=${uid}`),
+      authFetch(`/api/notebook/entries?userId=${uid}`),
     ]);
 
     if (setRes.ok) {
@@ -116,7 +117,7 @@ function AutoMindComputer() {
   // Periodic transit & availability refresh (every 60s)
   useEffect(() => {
     const interval = window.setInterval(async () => {
-      const res = await fetch(
+      const res = await authFetch(
         `/api/resonance/apps/availability?userId=${encodeURIComponent(effectiveUserId)}`
       );
       if (res.ok) {
@@ -141,10 +142,11 @@ function AutoMindComputer() {
         if (!cloud || cancelled) return;
 
         // Sync interface & house settings
-        await fetch('/api/runtime/settings', {
+        await authFetch('/api/runtime/settings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            userId: user.uid,
             activeInterfaceView: cloud.activeInterfaceView,
             houseSideMode: cloud.houseSideMode,
             timeGateEnforced: cloud.timeGateEnforced,
@@ -153,7 +155,7 @@ function AutoMindComputer() {
 
         // Hydrate birth chart onto server if present in Firestore
         if (cloud.birthDate && cloud.birthTime) {
-          await fetch('/api/resonance/profile', {
+          await authFetch('/api/resonance/profile', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -209,10 +211,11 @@ function AutoMindComputer() {
 
   const handleUpdateSettings = useCallback(
     async (patch: Partial<HostSettings>) => {
-      const res = await fetch('/api/runtime/settings', {
+      const res = await authFetch('/api/runtime/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          userId: effectiveUserId,
           activeInterfaceView: patch.activeInterfaceView,
           houseSideMode: patch.houseSideMode,
           timeGateEnforced: patch.timeGateEnforced,
@@ -228,12 +231,12 @@ function AutoMindComputer() {
         await refreshAllState();
       }
     },
-    [profile, refreshAllState, syncCloudConfig]
+    [effectiveUserId, profile, refreshAllState, syncCloudConfig]
   );
 
   const handleSaveBirthProfile = useCallback(
     async (config: Omit<BirthConfiguration, 'userId'>) => {
-      const res = await fetch('/api/resonance/profile', {
+      const res = await authFetch('/api/resonance/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -257,7 +260,7 @@ function AutoMindComputer() {
   );
 
   const handleClearPersonalData = useCallback(async () => {
-    await fetch(`/api/resonance/profile?userId=${encodeURIComponent(effectiveUserId)}`, {
+    await authFetch(`/api/resonance/profile?userId=${encodeURIComponent(effectiveUserId)}`, {
       method: 'DELETE',
     });
     if (user) {
@@ -295,7 +298,7 @@ function AutoMindComputer() {
 
   const handleLaunchApp = useCallback(
     async (appId: string) => {
-      const res = await fetch(`/api/runtime/apps/${encodeURIComponent(appId)}/launch`, {
+      const res = await authFetch(`/api/runtime/apps/${encodeURIComponent(appId)}/launch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -365,18 +368,22 @@ function AutoMindComputer() {
     );
   }, []);
 
-  const handleCloseWindow = useCallback(async (appId: string, workStateNote?: string) => {
-    await fetch(`/api/runtime/apps/${encodeURIComponent(appId)}/suspend`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        reason: `Closed ${appId} window with state preserved`,
-        workStateNote,
-      }),
-    });
-    setWindows((prev) => prev.filter((w) => w.appId !== appId));
-    setActiveWindowId((curr) => (curr === appId ? null : curr));
-  }, []);
+  const handleCloseWindow = useCallback(
+    async (appId: string, workStateNote?: string) => {
+      await authFetch(`/api/runtime/apps/${encodeURIComponent(appId)}/suspend`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: effectiveUserId,
+          reason: `Closed ${appId} window with state preserved`,
+          workStateNote,
+        }),
+      });
+      setWindows((prev) => prev.filter((w) => w.appId !== appId));
+      setActiveWindowId((curr) => (curr === appId ? null : curr));
+    },
+    [effectiveUserId]
+  );
 
   const handleOpenSettings = useCallback(
     (section?: string) => {
@@ -411,7 +418,7 @@ function AutoMindComputer() {
         body: string;
       }
     ) => {
-      const res = await fetch('/api/notebook/entries', {
+      const res = await authFetch('/api/notebook/entries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -444,7 +451,7 @@ function AutoMindComputer() {
 
   const handleDeleteNotebookEntry = useCallback(
     async (entryId: string) => {
-      const res = await fetch(
+      const res = await authFetch(
         `/api/notebook/entries/${encodeURIComponent(entryId)}?userId=${encodeURIComponent(
           effectiveUserId
         )}`,
@@ -587,6 +594,7 @@ function AutoMindComputer() {
         if (appInfo && appInfo.category === 'resonance-gated') {
           return (
             <ResonanceGatedWorkspace
+              userId={effectiveUserId}
               app={appInfo}
               onSuspendAndClose={async (id, note) => {
                 await handleCloseWindow(id, note);

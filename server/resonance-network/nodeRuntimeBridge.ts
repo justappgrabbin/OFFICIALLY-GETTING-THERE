@@ -559,9 +559,9 @@ export class ResonanceNetworkStore {
       if (body === 'Earth') {
         const sun = triad.tropical.positions.find((p: any) => p.planet === 'Sun');
         bodyLon = normalize((sun?.longitude ?? 0) + 180);
-      } else if (body === 'North Node') {
+      } else if (body === 'NorthNode') {
         bodyLon = triad.tropical.northNode.longitude;
-      } else if (body === 'South Node') {
+      } else if (body === 'SouthNode') {
         bodyLon = triad.tropical.southNode.longitude;
       } else {
         bodyLon = triad.tropical.positions.find((p: any) => p.planet === body)?.longitude ?? 0;

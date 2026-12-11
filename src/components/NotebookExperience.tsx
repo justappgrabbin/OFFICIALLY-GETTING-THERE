@@ -8,6 +8,7 @@ import {
   Trash2,
   Waves,
 } from 'lucide-react';
+import { authFetch } from '../lib/firebase.ts';
 import type {
   LabExperimentEval,
   LabObservation,
@@ -104,7 +105,7 @@ export function NotebookExperience({
 
   const loadLab = async () => {
     try {
-      const res = await fetch(`/api/resonance/lab?userId=${encodeURIComponent(userId)}`);
+      const res = await authFetch(`/api/resonance/lab?userId=${encodeURIComponent(userId)}`);
       if (!res.ok) return;
       const data = await res.json();
       setLabExperiments(data.experiments ?? []);
@@ -160,7 +161,7 @@ export function NotebookExperience({
     if (!exp) return;
     setLoggingObs(true);
     try {
-      const res = await fetch('/api/resonance/lab/observations', {
+      const res = await authFetch('/api/resonance/lab/observations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -182,17 +183,29 @@ export function NotebookExperience({
   };
 
   const handleResolveGrammar = async () => {
-    const res = await fetch('/api/runtime/gas/resolve', {
+    const gateNum = linkedGate.trim() ? Number(linkedGate) : null;
+    const payload: Record<string, unknown> = {
+      name: title || 'notebook-entry',
+      content: grammarText || body || 'research-note',
+    };
+    if (gateNum && gateNum >= 1 && gateNum <= 64) {
+      payload.semanticAnchor = {
+        gate: gateNum,
+        evidenceNote: `Anchored to Gate ${gateNum} from Science Notebook`,
+      };
+    } else {
+      payload.mode = 'execution-probe';
+    }
+    const res = await authFetch('/api/runtime/gas/resolve', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: title || 'notebook-entry',
-        content: grammarText || body || 'research-note',
-      }),
+      body: JSON.stringify(payload),
     });
     if (res.ok) {
       const data = await res.json();
-      setGrammarSentence(data.gasAddress?.grammar12SlotSentence ?? null);
+      setGrammarSentence(
+        data.gasAddress?.grammar12SlotSentence ?? data.gasAddress?.unresolvedReason ?? null
+      );
       setGrammarKey(data.gasAddress?.canonicalKey ?? null);
     }
   };

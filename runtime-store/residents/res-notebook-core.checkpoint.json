@@ -2,7 +2,7 @@
   "id": "res-notebook-core",
   "name": "Dimensional Research Notebook",
   "ontologicalAddress": "sst://pa-mount/ki:dimensional-notebook.ik-il/e01@res001",
-  "checkpointVersion": 17,
+  "checkpointVersion": 19,
   "sharedData": {
     "activeThesis": "Black Book 5x5 + Creissels 10-slot verbal template",
     "notes": [
@@ -14,10 +14,11 @@
       "Gate-E atomic durability check",
       "Gate-E atomic durability check",
       "Gate-E atomic durability check",
+      "Gate-E atomic durability check",
       "Gate-E atomic durability check"
     ],
-    "entryCount": 9,
-    "lastModifiedAt": "2026-12-11T15:33:03.927Z"
+    "entryCount": 10,
+    "lastModifiedAt": "2026-12-11T16:08:20.739Z"
   },
   "savedViews": {
     "default": {
@@ -25,8 +26,8 @@
       "label": "Primary Research View",
       "scrollOffset": 42,
       "filterKey": "gate-e",
-      "savedAt": "2026-12-11T15:33:03.927Z"
+      "savedAt": "2026-12-11T16:08:20.739Z"
     }
   },
-  "savedAt": "2026-12-11T15:33:03.960Z"
+  "savedAt": "2026-12-11T16:08:20.776Z"
 }

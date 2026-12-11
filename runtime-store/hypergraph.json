@@ -29,7 +29,7 @@
         }
       },
       "relationalCapabilities": [],
-      "version": 42,
+      "version": 47,
       "epoch": 1,
       "lineageHash": "84b97397",
       "parentAddresses": [],
@@ -44,7 +44,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T04:20:03.870Z",
-      "updatedAt": "2026-12-11T15:33:03.883Z"
+      "updatedAt": "2026-12-11T16:08:54.002Z"
     },
     "node-d6108399ab": {
       "id": "node-d6108399ab",
@@ -180,7 +180,7 @@
           "contextLocus": "ku-flow"
         }
       ],
-      "version": 12,
+      "version": 13,
       "epoch": 1,
       "lineageHash": "943edba7",
       "parentAddresses": [],
@@ -195,7 +195,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T04:20:03.872Z",
-      "updatedAt": "2026-12-11T15:33:03.397Z"
+      "updatedAt": "2026-12-11T16:08:20.151Z"
     },
     "node-1261569c8c": {
       "id": "node-1261569c8c",
@@ -634,25 +634,56 @@
           "contextLocus": "ku-flow"
         }
       ],
-      "version": 11,
+      "version": 12,
       "epoch": 2,
       "lineageHash": "b9cf4509",
       "parentAddresses": [],
-      "codePath": "/app/applet/runtime-store/ingested/ing-5f536b19/completed-v1/index.ts.bundle.mjs",
-      "mountSlug": "order-pricing-scaffold-6b19",
+      "codePath": "/app/applet/runtime-store/ingested/ing-259a0f53/completed-v1/index.ts.bundle.mjs",
+      "mountSlug": "order-pricing-scaffold-0f53",
       "mounted": true,
       "executable": true,
       "status": "mounted",
       "properties": {
         "exportName": "priceOrder",
-        "originalDir": "/app/applet/runtime-store/ingested/ing-5f536b19/original",
-        "completedDir": "/app/applet/runtime-store/ingested/ing-5f536b19/completed-v1",
+        "originalDir": "/app/applet/runtime-store/ingested/ing-259a0f53/original",
+        "completedDir": "/app/applet/runtime-store/ingested/ing-259a0f53/completed-v1",
         "stubsCompleted": 1,
-        "modulesSynthesized": 1
+        "modulesSynthesized": 1,
+        "creisselsMorphology": {
+          "constituentName": "order-pricing-scaffold",
+          "creisselsSlots": {
+            "0": "order-pricing-scaffold",
+            "1": "is-il-ik",
+            "2": "perf-verified",
+            "4": "a",
+            "5": "post-fv:mounted",
+            "-3": "vi-8",
+            "-1": "obj:discountEngine.ts"
+          },
+          "activeAnchorSlot": 5,
+          "crtPair": [
+            0,
+            1
+          ],
+          "ownerCenterAnchor": "G Center",
+          "valencyChain": [
+            "C",
+            "A",
+            "S"
+          ],
+          "nonCommutativeScopeKey": "order-pricing-scaffold::C∘A∘S",
+          "nounClassConcord": "vi-8",
+          "concordanceValid": true,
+          "notes": []
+        },
+        "gasExecutionKey": "D09/Dim:Space/G04.3.3.3.1(b5)/Deg03[3-04]/03m46s.92/Horizontal/Z02/H10/12",
+        "gasAuthorityMode": "execution-derived",
+        "gasGrammarSentence": "Already complete, Taurus embodys the field as Youthful Folly through Adaptation, expansively, I speak in a reflective register — my ajna reflects on it.",
+        "contentSha256": "2b542996557a2783879e3e74b049e736bc207267d7a3c772fb1a17a970817538"
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T04:20:04.128Z",
-      "updatedAt": "2026-12-11T15:33:03.330Z"
+      "updatedAt": "2026-12-11T16:08:20.037Z"
     },
     "node-13d1782ff1": {
       "id": "node-13d1782ff1",
@@ -732,6 +763,13 @@
           "capability": "composable-ensemble-member:ingredients",
           "acquiredViaEdgeId": "edge-c13bd2989c",
           "sourceAddress": "sst://ku-flow/mi:compose-compute-telemetry-stream.an/e02@280b0f",
+          "extension": "an",
+          "contextLocus": "ku-flow"
+        },
+        {
+          "capability": "composable-ensemble-member:ingredients",
+          "acquiredViaEdgeId": "edge-d088a41d58",
+          "sourceAddress": "sst://ku-flow/mi:compose-assemble-harmonic-teleme.an/e02@688bcb",
           "extension": "an",
           "contextLocus": "ku-flow"
         }
@@ -1296,6 +1334,13 @@
           "sourceAddress": "sst://ku-flow/mi:compose-higher-order-telemetry-r.an/e02@48acfa",
           "extension": "an",
           "contextLocus": "ku-flow"
+        },
+        {
+          "capability": "composable-ensemble-member:ingredients",
+          "acquiredViaEdgeId": "edge-d088a41d58",
+          "sourceAddress": "sst://ku-flow/mi:compose-assemble-harmonic-teleme.an/e02@688bcb",
+          "extension": "an",
+          "contextLocus": "ku-flow"
         }
       ],
       "version": 1,
@@ -1374,7 +1419,7 @@
         }
       },
       "relationalCapabilities": [],
-      "version": 17,
+      "version": 20,
       "epoch": 2,
       "lineageHash": "fdf85bc3",
       "parentAddresses": [],
@@ -1388,7 +1433,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T04:32:41.032Z",
-      "updatedAt": "2026-12-11T15:31:28.977Z"
+      "updatedAt": "2026-12-11T16:07:57.234Z"
     },
     "node-423dc250c8": {
       "id": "node-423dc250c8",
@@ -1415,7 +1460,7 @@
         }
       },
       "relationalCapabilities": [],
-      "version": 17,
+      "version": 20,
       "epoch": 2,
       "lineageHash": "423dc250",
       "parentAddresses": [],
@@ -1429,7 +1474,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T04:32:41.033Z",
-      "updatedAt": "2026-12-11T15:31:28.982Z"
+      "updatedAt": "2026-12-11T16:07:57.236Z"
     },
     "node-f963be2b4e": {
       "id": "node-f963be2b4e",
@@ -1456,7 +1501,7 @@
         }
       },
       "relationalCapabilities": [],
-      "version": 17,
+      "version": 20,
       "epoch": 2,
       "lineageHash": "f963be2b",
       "parentAddresses": [],
@@ -1470,7 +1515,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T04:32:41.034Z",
-      "updatedAt": "2026-12-11T15:31:28.986Z"
+      "updatedAt": "2026-12-11T16:07:57.238Z"
     },
     "node-eac0a6f580": {
       "id": "node-eac0a6f580",
@@ -1687,6 +1732,13 @@
           "capability": "composable-ensemble-member:ingredients",
           "acquiredViaEdgeId": "edge-c13bd2989c",
           "sourceAddress": "sst://ku-flow/mi:compose-compute-telemetry-stream.an/e02@280b0f",
+          "extension": "an",
+          "contextLocus": "ku-flow"
+        },
+        {
+          "capability": "composable-ensemble-member:ingredients",
+          "acquiredViaEdgeId": "edge-d088a41d58",
+          "sourceAddress": "sst://ku-flow/mi:compose-assemble-harmonic-teleme.an/e02@688bcb",
           "extension": "an",
           "contextLocus": "ku-flow"
         }
@@ -1966,6 +2018,13 @@
           "capability": "composable-ensemble-member:ingredients",
           "acquiredViaEdgeId": "edge-ac5fbb68c4",
           "sourceAddress": "sst://ku-flow/mi:compose-higher-order-telemetry-r.an/e02@48acfa",
+          "extension": "an",
+          "contextLocus": "ku-flow"
+        },
+        {
+          "capability": "composable-ensemble-member:ingredients",
+          "acquiredViaEdgeId": "edge-d088a41d58",
+          "sourceAddress": "sst://ku-flow/mi:compose-assemble-harmonic-teleme.an/e02@688bcb",
           "extension": "an",
           "contextLocus": "ku-flow"
         }
@@ -2395,7 +2454,7 @@
         }
       },
       "relationalCapabilities": [],
-      "version": 8,
+      "version": 9,
       "epoch": 2,
       "lineageHash": "f12e59f6",
       "parentAddresses": [],
@@ -2403,7 +2462,7 @@
       "executable": false,
       "status": "unresolved",
       "properties": {
-        "originalDir": "/app/applet/runtime-store/ingested/ing-5f940d02/original",
+        "originalDir": "/app/applet/runtime-store/ingested/ing-57d5737f/original",
         "unresolvedReason": "telemetry_payload.bin: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload. | notes.unknown: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
         "preservedFiles": [
           "telemetry_payload.bin",
@@ -2412,7 +2471,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T14:11:38.911Z",
-      "updatedAt": "2026-12-11T15:33:03.899Z"
+      "updatedAt": "2026-12-11T16:08:20.699Z"
     },
     "node-68bd5c9b61": {
       "id": "node-68bd5c9b61",
@@ -2780,9 +2839,23 @@
           "sourceAddress": "sst://ku-flow/mi:subscribe-verified-composite-mes.il/e02@3862d5",
           "extension": "il",
           "contextLocus": "ku-flow"
+        },
+        {
+          "capability": "pipeline-transformer:sources",
+          "acquiredViaEdgeId": "edge-e141f04515",
+          "sourceAddress": "sst://ku-flow/mi:pipeline-verified-composite-mesh.an/e02@257431",
+          "extension": "an",
+          "contextLocus": "ku-flow"
+        },
+        {
+          "capability": "event-reactive-subscriber:subscriber",
+          "acquiredViaEdgeId": "edge-17681b3599",
+          "sourceAddress": "sst://ku-flow/mi:subscribe-verified-composite-mes.il/e02@deff29",
+          "extension": "il",
+          "contextLocus": "ku-flow"
         }
       ],
-      "version": 6,
+      "version": 7,
       "epoch": 2,
       "lineageHash": "4a129540",
       "parentAddresses": [
@@ -2817,7 +2890,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T14:39:01.873Z",
-      "updatedAt": "2026-12-11T15:33:03.102Z"
+      "updatedAt": "2026-12-11T16:08:19.824Z"
     },
     "node-893568e5b0": {
       "id": "node-893568e5b0",
@@ -2914,7 +2987,7 @@
           "contextLocus": "ku-flow"
         }
       ],
-      "version": 6,
+      "version": 7,
       "epoch": 2,
       "lineageHash": "2e684f76",
       "parentAddresses": [
@@ -2949,7 +3022,7 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T14:39:02.334Z",
-      "updatedAt": "2026-12-11T15:33:03.693Z"
+      "updatedAt": "2026-12-11T16:08:20.469Z"
     },
     "node-ae04cf608c": {
       "id": "node-ae04cf608c",
@@ -2984,7 +3057,7 @@
           "contextLocus": "ku-flow"
         }
       ],
-      "version": 6,
+      "version": 7,
       "epoch": 2,
       "lineageHash": "ae04cf60",
       "parentAddresses": [
@@ -3033,7 +3106,229 @@
       },
       "invocationCount": 0,
       "createdAt": "2026-12-11T14:39:02.442Z",
-      "updatedAt": "2026-12-11T15:33:03.827Z"
+      "updatedAt": "2026-12-11T16:08:20.611Z"
+    },
+    "node-1de4a80378": {
+      "id": "node-1de4a80378",
+      "ontologicalAddress": "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+      "name": "audit-signal-filter",
+      "morphology": {
+        "nounClass": "vi-8",
+        "classPrefix": "vi",
+        "root": "audit-signal-filter",
+        "extensions": [
+          "il",
+          "is",
+          "ik"
+        ],
+        "surfaceForm": "vi-audit-signal-filter.il-is-ik",
+        "semanticDomain": "module-toolkit",
+        "valency": 4
+      },
+      "locus": "pa-mount",
+      "identity": {
+        "intrinsicKind": "ingested",
+        "rootSignature": "ingested:audit-signal-filter",
+        "baseTypeSignature": {
+          "input": "Record<string, unknown>",
+          "output": "Record<string, unknown>"
+        }
+      },
+      "relationalCapabilities": [
+        {
+          "capability": "pipeline-transformer:sources",
+          "acquiredViaEdgeId": "edge-e141f04515",
+          "sourceAddress": "sst://ku-flow/mi:pipeline-verified-composite-mesh.an/e02@257431",
+          "extension": "an",
+          "contextLocus": "ku-flow"
+        },
+        {
+          "capability": "event-reactive-subscriber:publisher",
+          "acquiredViaEdgeId": "edge-17681b3599",
+          "sourceAddress": "sst://ku-flow/mi:subscribe-verified-composite-mes.il/e02@deff29",
+          "extension": "il",
+          "contextLocus": "ku-flow"
+        }
+      ],
+      "version": 1,
+      "epoch": 2,
+      "lineageHash": "1de4a803",
+      "parentAddresses": [],
+      "codePath": "/app/applet/runtime-store/ingested/ing-dbad158a/completed-v1/src/filter.js.bundle.mjs",
+      "mountSlug": "audit-signal-filter-158a",
+      "mounted": true,
+      "executable": true,
+      "status": "mounted",
+      "properties": {
+        "exportName": "filterSignal",
+        "originalDir": "/app/applet/runtime-store/ingested/ing-dbad158a/original",
+        "completedDir": "/app/applet/runtime-store/ingested/ing-dbad158a/completed-v1",
+        "stubsCompleted": 0,
+        "modulesSynthesized": 0,
+        "creisselsMorphology": {
+          "constituentName": "audit-signal-filter",
+          "creisselsSlots": {
+            "0": "audit-signal-filter",
+            "1": "is-il-ik",
+            "2": "perf-verified",
+            "4": "a",
+            "5": "post-fv:mounted",
+            "-3": "ki-7"
+          },
+          "activeAnchorSlot": 5,
+          "crtPair": [
+            0,
+            1
+          ],
+          "ownerCenterAnchor": "G Center",
+          "valencyChain": [
+            "C",
+            "A",
+            "S"
+          ],
+          "nonCommutativeScopeKey": "audit-signal-filter::C∘A∘S",
+          "nounClassConcord": "ki-7",
+          "concordanceValid": true,
+          "notes": []
+        },
+        "gasExecutionKey": "P01/Dim:Design/G17.4.5.3.5(b5)/Deg05[3-06]/04m52s.23/Horizontal/Z06/H04/12",
+        "gasAuthorityMode": "execution-derived",
+        "gasGrammarSentence": "Already complete, Virgo shifts the field as Following through Survival, expansively, in the realm of the 4th House, I speak in a modulating register — my g anchors it.",
+        "contentSha256": "3ebdb8362d08e121ab45949c90f24bd8fcab4a9988c26148645329318e903dda"
+      },
+      "invocationCount": 0,
+      "createdAt": "2026-12-11T16:08:19.541Z",
+      "updatedAt": "2026-12-11T16:08:19.541Z"
+    },
+    "node-b31b3ed8df": {
+      "id": "node-b31b3ed8df",
+      "ontologicalAddress": "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571",
+      "name": "verified-composite-mesh",
+      "morphology": {
+        "nounClass": "ba-2",
+        "classPrefix": "ba",
+        "root": "verified-composite-mesh",
+        "extensions": [
+          "an",
+          "is",
+          "ik"
+        ],
+        "surfaceForm": "ba-verified-composite-mesh.an-is-ik",
+        "semanticDomain": "multi-agent-ensemble",
+        "valency": 5
+      },
+      "locus": "pa-mount",
+      "identity": {
+        "intrinsicKind": "composite",
+        "rootSignature": "composite:verified-composite-mesh",
+        "baseTypeSignature": {
+          "input": "Record<string, unknown>",
+          "output": "CompositePipelineResult"
+        }
+      },
+      "relationalCapabilities": [
+        {
+          "capability": "pipeline-transformer:composite",
+          "acquiredViaEdgeId": "edge-e141f04515",
+          "sourceAddress": "sst://ku-flow/mi:pipeline-verified-composite-mesh.an/e02@257431",
+          "extension": "an",
+          "contextLocus": "ku-flow"
+        }
+      ],
+      "version": 1,
+      "epoch": 2,
+      "lineageHash": "b31b3ed8",
+      "parentAddresses": [
+        "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+      ],
+      "codePath": "/app/applet/runtime-store/services/verified-composite-mesh.composite.mjs",
+      "mountSlug": "verified-composite-mesh",
+      "mounted": true,
+      "executable": true,
+      "status": "mounted",
+      "properties": {
+        "orderedValencyFormula": "C ∘ A ∘ S ∘ C",
+        "nonCommutativeOrderLocked": false,
+        "gasExecutionKey": "P09/Dim:Movement/G50.3.6.2.2(b5)/Deg05[4-06]/06m09s.29/Horizontal/Z08/H12/12",
+        "gasAuthorityMode": "execution-derived",
+        "gasGrammarSentence": "Already complete, Scorpio embodys the field as The Caldron through Adaptation, forcefully, I speak in a modulating register — my spleen anchors it.",
+        "exportName": "executeComposite",
+        "description": "Verification composite microservice"
+      },
+      "invocationCount": 1,
+      "createdAt": "2026-12-11T16:08:20.233Z",
+      "updatedAt": "2026-12-11T16:08:20.326Z"
+    },
+    "node-083515f2d6": {
+      "id": "node-083515f2d6",
+      "ontologicalAddress": "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436",
+      "name": "assemble-harmonic-telemetry-verifier",
+      "morphology": {
+        "nounClass": "ba-2",
+        "classPrefix": "ba",
+        "root": "assemble-harmonic-telemetry-veri",
+        "extensions": [
+          "a"
+        ],
+        "surfaceForm": "ba-assemble-harmonic-telemetry-veri.a",
+        "semanticDomain": "multi-agent-ensemble",
+        "valency": 3
+      },
+      "locus": "pa-mount",
+      "identity": {
+        "intrinsicKind": "composite",
+        "rootSignature": "synth:assemble-harmonic-telemetry-verifier",
+        "baseTypeSignature": {
+          "input": "unknown",
+          "output": "Record<string, unknown>"
+        }
+      },
+      "relationalCapabilities": [
+        {
+          "capability": "composable-ensemble-member:composite",
+          "acquiredViaEdgeId": "edge-d088a41d58",
+          "sourceAddress": "sst://ku-flow/mi:compose-assemble-harmonic-teleme.an/e02@688bcb",
+          "extension": "an",
+          "contextLocus": "ku-flow"
+        }
+      ],
+      "version": 1,
+      "epoch": 2,
+      "lineageHash": "083515f2",
+      "parentAddresses": [
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+        "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+        "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e"
+      ],
+      "codePath": "/app/applet/runtime-store/modules/assemble-harmonic-telemetry-verifier.mjs",
+      "mountSlug": "assemble-harmonic-telemetry-verifier",
+      "mounted": true,
+      "executable": true,
+      "status": "mounted",
+      "properties": {
+        "objective": "Assemble harmonic telemetry verifier",
+        "domainAction": "telemetry-analytics",
+        "exportName": "execute",
+        "tsPath": "/app/applet/runtime-store/modules/assemble-harmonic-telemetry-verifier.ts",
+        "discoveredParents": [
+          "compute-telemetry-stream-statistics",
+          "higher-order-telemetry-ratio",
+          "compute-telemetry-stream-statistics",
+          "higher-order-telemetry-ratio"
+        ],
+        "lastResult": {
+          "count": 3,
+          "sum": 81,
+          "mean": 27,
+          "min": 18,
+          "max": 42
+        }
+      },
+      "invocationCount": 0,
+      "createdAt": "2026-12-11T16:08:53.936Z",
+      "updatedAt": "2026-12-11T16:08:53.936Z"
     }
   },
   "addressIndex": {
@@ -3076,7 +3371,10 @@
     "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a": "node-4a12954033",
     "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@c9c84b": "node-893568e5b0",
     "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f": "node-2e684f76ad",
-    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158": "node-ae04cf608c"
+    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158": "node-ae04cf608c",
+    "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53": "node-1de4a80378",
+    "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571": "node-b31b3ed8df",
+    "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436": "node-083515f2d6"
   },
   "edges": {
     "edge-3e0f821e46": {
@@ -3865,7 +4163,7 @@
       ],
       "weight": 1,
       "provenance": "SymbolicSynthesizer:compute-telemetry-stream-statistics",
-      "createdAt": "2026-12-11T15:33:03.104Z"
+      "createdAt": "2026-12-11T16:08:19.828Z"
     },
     "edge-fa9f2bf539": {
       "id": "edge-fa9f2bf539",
@@ -3936,7 +4234,7 @@
       ],
       "weight": 1,
       "provenance": "SymbolicSynthesizer:evaluate-guarded-ratio-quotient",
-      "createdAt": "2026-12-11T15:33:03.696Z"
+      "createdAt": "2026-12-11T16:08:20.472Z"
     },
     "edge-ad30544901": {
       "id": "edge-ad30544901",
@@ -3953,7 +4251,7 @@
       ],
       "weight": 1,
       "provenance": "AutonomousRecovery:Division by zero",
-      "createdAt": "2026-12-11T15:33:03.697Z"
+      "createdAt": "2026-12-11T16:08:20.474Z"
     },
     "edge-ac5fbb68c4": {
       "id": "edge-ac5fbb68c4",
@@ -3980,7 +4278,78 @@
       ],
       "weight": 1,
       "provenance": "SymbolicSynthesizer:higher-order-telemetry-ratio",
-      "createdAt": "2026-12-11T15:33:03.829Z"
+      "createdAt": "2026-12-11T16:08:20.615Z"
+    },
+    "edge-e141f04515": {
+      "id": "edge-e141f04515",
+      "ontologicalAddress": "sst://ku-flow/mi:pipeline-verified-composite-mesh.an/e02@257431",
+      "kind": "transformation",
+      "extension": "an",
+      "roles": {
+        "sources": [
+          "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+        ],
+        "composite": [
+          "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571"
+        ]
+      },
+      "participantAddresses": [
+        "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a",
+        "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571"
+      ],
+      "weight": 1,
+      "provenance": "RuntimeMounter:verified-composite-mesh",
+      "createdAt": "2026-12-11T16:08:20.237Z"
+    },
+    "edge-17681b3599": {
+      "id": "edge-17681b3599",
+      "ontologicalAddress": "sst://ku-flow/mi:subscribe-verified-composite-mes.il/e02@deff29",
+      "kind": "event-subscription",
+      "extension": "il",
+      "roles": {
+        "publisher": [
+          "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53"
+        ],
+        "subscriber": [
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+        ]
+      },
+      "participantAddresses": [
+        "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+      ],
+      "weight": 1,
+      "provenance": "RuntimeMounter:EventLink",
+      "createdAt": "2026-12-11T16:08:20.245Z"
+    },
+    "edge-d088a41d58": {
+      "id": "edge-d088a41d58",
+      "ontologicalAddress": "sst://ku-flow/mi:compose-assemble-harmonic-teleme.an/e02@688bcb",
+      "kind": "composition",
+      "extension": "an",
+      "roles": {
+        "ingredients": [
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e"
+        ],
+        "composite": [
+          "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436"
+        ]
+      },
+      "participantAddresses": [
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+        "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+        "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e",
+        "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436"
+      ],
+      "weight": 1,
+      "provenance": "SymbolicSynthesizer:assemble-harmonic-telemetry-verifier",
+      "createdAt": "2026-12-11T16:08:53.940Z"
     }
   },
   "rules": {
@@ -4094,11 +4463,11 @@
       ],
       "consequentKind": "transform",
       "consequentCode": "rec.latencyMs = rec.latency_ms",
-      "evidenceCount": 33,
+      "evidenceCount": 36,
       "contradictionsResolved": 0,
       "confidence": 0.99,
       "active": true,
-      "version": 11,
+      "version": 12,
       "lineage": [
         {
           "version": 1,
@@ -4165,10 +4534,16 @@
           "timestamp": "2026-12-11T15:33:03.342Z",
           "reason": "Reinforced by 3 new observations",
           "evidenceSampleCount": 3
+        },
+        {
+          "version": 12,
+          "timestamp": "2026-12-11T16:08:20.072Z",
+          "reason": "Reinforced by 3 new observations",
+          "evidenceSampleCount": 3
         }
       ],
       "createdAt": "2026-12-11T04:20:03.999Z",
-      "updatedAt": "2026-12-11T15:33:03.342Z"
+      "updatedAt": "2026-12-11T16:08:20.072Z"
     },
     "rule-53b9fda449": {
       "id": "rule-53b9fda449",
@@ -4196,11 +4571,11 @@
       ],
       "consequentKind": "classify",
       "consequentCode": "rec.anomalyFlag = true; rec.anomalyField = 'latency_ms'",
-      "evidenceCount": 33,
+      "evidenceCount": 36,
       "contradictionsResolved": 0,
       "confidence": 0.85,
       "active": true,
-      "version": 11,
+      "version": 12,
       "lineage": [
         {
           "version": 1,
@@ -4267,10 +4642,16 @@
           "timestamp": "2026-12-11T15:33:03.344Z",
           "reason": "Reinforced by 3 new observations",
           "evidenceSampleCount": 3
+        },
+        {
+          "version": 12,
+          "timestamp": "2026-12-11T16:08:20.074Z",
+          "reason": "Reinforced by 3 new observations",
+          "evidenceSampleCount": 3
         }
       ],
       "createdAt": "2026-12-11T04:20:04.000Z",
-      "updatedAt": "2026-12-11T15:33:03.344Z"
+      "updatedAt": "2026-12-11T16:08:20.074Z"
     },
     "rule-d4a1140065": {
       "id": "rule-d4a1140065",
@@ -4298,11 +4679,11 @@
       ],
       "consequentKind": "normalize",
       "consequentCode": "rec.payout_dollars = Number((rec.payout_cents / 100).toFixed(2))",
-      "evidenceCount": 30,
+      "evidenceCount": 33,
       "contradictionsResolved": 0,
       "confidence": 0.99,
       "active": true,
-      "version": 10,
+      "version": 11,
       "lineage": [
         {
           "version": 1,
@@ -4363,10 +4744,16 @@
           "timestamp": "2026-12-11T15:33:03.336Z",
           "reason": "Reinforced by 3 new observations",
           "evidenceSampleCount": 3
+        },
+        {
+          "version": 11,
+          "timestamp": "2026-12-11T16:08:20.055Z",
+          "reason": "Reinforced by 3 new observations",
+          "evidenceSampleCount": 3
         }
       ],
       "createdAt": "2026-12-11T04:20:05.278Z",
-      "updatedAt": "2026-12-11T15:33:03.336Z"
+      "updatedAt": "2026-12-11T16:08:20.055Z"
     },
     "rule-2a23cfc2aa": {
       "id": "rule-2a23cfc2aa",
@@ -4394,11 +4781,11 @@
       ],
       "consequentKind": "normalize",
       "consequentCode": "rec.duration_ms = Number(rec.duration_ms)",
-      "evidenceCount": 30,
+      "evidenceCount": 33,
       "contradictionsResolved": 0,
       "confidence": 0.99,
       "active": true,
-      "version": 10,
+      "version": 11,
       "lineage": [
         {
           "version": 1,
@@ -4459,10 +4846,16 @@
           "timestamp": "2026-12-11T15:33:03.338Z",
           "reason": "Reinforced by 3 new observations",
           "evidenceSampleCount": 3
+        },
+        {
+          "version": 11,
+          "timestamp": "2026-12-11T16:08:20.058Z",
+          "reason": "Reinforced by 3 new observations",
+          "evidenceSampleCount": 3
         }
       ],
       "createdAt": "2026-12-11T04:20:05.279Z",
-      "updatedAt": "2026-12-11T15:33:03.338Z"
+      "updatedAt": "2026-12-11T16:08:20.058Z"
     },
     "rule-a7c2d4d8fe": {
       "id": "rule-a7c2d4d8fe",
@@ -4490,11 +4883,11 @@
       ],
       "consequentKind": "transform",
       "consequentCode": "rec.eventCode = rec.event_code",
-      "evidenceCount": 30,
+      "evidenceCount": 33,
       "contradictionsResolved": 0,
       "confidence": 0.99,
       "active": true,
-      "version": 10,
+      "version": 11,
       "lineage": [
         {
           "version": 1,
@@ -4555,10 +4948,16 @@
           "timestamp": "2026-12-11T15:33:03.340Z",
           "reason": "Reinforced by 3 new observations",
           "evidenceSampleCount": 3
+        },
+        {
+          "version": 11,
+          "timestamp": "2026-12-11T16:08:20.061Z",
+          "reason": "Reinforced by 3 new observations",
+          "evidenceSampleCount": 3
         }
       ],
       "createdAt": "2026-12-11T04:20:05.280Z",
-      "updatedAt": "2026-12-11T15:33:03.340Z"
+      "updatedAt": "2026-12-11T16:08:20.061Z"
     },
     "rule-f1e7f1ddf0": {
       "id": "rule-f1e7f1ddf0",
@@ -4586,11 +4985,11 @@
       ],
       "consequentKind": "transform",
       "consequentCode": "rec.durationMs = rec.duration_ms",
-      "evidenceCount": 30,
+      "evidenceCount": 33,
       "contradictionsResolved": 0,
       "confidence": 0.99,
       "active": true,
-      "version": 10,
+      "version": 11,
       "lineage": [
         {
           "version": 1,
@@ -4651,10 +5050,16 @@
           "timestamp": "2026-12-11T15:33:03.341Z",
           "reason": "Reinforced by 3 new observations",
           "evidenceSampleCount": 3
+        },
+        {
+          "version": 11,
+          "timestamp": "2026-12-11T16:08:20.069Z",
+          "reason": "Reinforced by 3 new observations",
+          "evidenceSampleCount": 3
         }
       ],
       "createdAt": "2026-12-11T04:20:05.281Z",
-      "updatedAt": "2026-12-11T15:33:03.341Z"
+      "updatedAt": "2026-12-11T16:08:20.069Z"
     }
   },
   "events": [
@@ -6388,6 +6793,210 @@
       "success": false,
       "id": "evt-69500d2e",
       "timestamp": "2026-12-11T15:33:03.905Z"
+    },
+    {
+      "cyclePhase": "Ingest",
+      "kind": "ingest",
+      "summary": "Ingested 'audit-signal-filter', completed 0 stub(s) + 0 missing module(s), mounted at /api/mounted/audit-signal-filter-158a",
+      "addresses": [
+        "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53"
+      ],
+      "success": true,
+      "id": "evt-d1680f29",
+      "timestamp": "2026-12-11T16:08:19.554Z"
+    },
+    {
+      "cyclePhase": "Persist",
+      "kind": "self-edit",
+      "summary": "Rewrote planner-heuristics.mjs to v43: Adaptive weight update after ruleGuidedNormalization (success)",
+      "addresses": [
+        "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482"
+      ],
+      "success": true,
+      "id": "evt-46242eb8",
+      "timestamp": "2026-12-11T16:08:19.890Z"
+    },
+    {
+      "cyclePhase": "Mount",
+      "kind": "synthesize",
+      "summary": "Built 'compute-telemetry-stream-statistics' (sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a)",
+      "addresses": [
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+      ],
+      "success": true,
+      "id": "evt-82bad6a9",
+      "timestamp": "2026-12-11T16:08:19.893Z"
+    },
+    {
+      "cyclePhase": "Persist",
+      "kind": "self-edit",
+      "summary": "Rewrote planner-heuristics.mjs to v44: Adaptive weight update after ruleGuidedNormalization (success)",
+      "addresses": [
+        "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482"
+      ],
+      "success": true,
+      "id": "evt-23df93d5",
+      "timestamp": "2026-12-11T16:08:19.952Z"
+    },
+    {
+      "cyclePhase": "Ingest",
+      "kind": "ingest",
+      "summary": "Ingested 'order-pricing-scaffold', completed 1 stub(s) + 1 missing module(s), mounted at /api/mounted/order-pricing-scaffold-0f53",
+      "addresses": [
+        "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9"
+      ],
+      "success": true,
+      "id": "evt-36c65ff8",
+      "timestamp": "2026-12-11T16:08:20.049Z"
+    },
+    {
+      "cyclePhase": "Persist",
+      "kind": "self-edit",
+      "summary": "Rewrote learned-rules.mjs to v13: Compiled 8 active symbolic rule(s) into operational evaluator",
+      "addresses": [
+        "sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c"
+      ],
+      "success": true,
+      "id": "evt-e895ce01",
+      "timestamp": "2026-12-11T16:08:20.153Z"
+    },
+    {
+      "cyclePhase": "Learn",
+      "kind": "learn",
+      "summary": "Analyzed 3 observations; induced 0 new rule(s), updated 6",
+      "addresses": [
+        "sst://bu-law/bu:normalize-payout-cents.is-ik/e02@b63eef",
+        "sst://bu-law/bu:coerce-numeric-duration-ms.is-ik/e02@d42ce3",
+        "sst://bu-law/bu:alias-event-code.is-ik/e02@0b2eed",
+        "sst://bu-law/bu:alias-duration-ms.is-ik/e02@95c933",
+        "sst://bu-law/bu:alias-latency-ms.is-ik/e02@1e0645",
+        "sst://bu-law/bu:guard-anomaly-latency-ms.is-ik/e02@0daa29"
+      ],
+      "success": true,
+      "id": "evt-7bc2ea25",
+      "timestamp": "2026-12-11T16:08:20.157Z"
+    },
+    {
+      "cyclePhase": "Mount",
+      "kind": "mount",
+      "summary": "Assembled & mounted composite microservice 'verified-composite-mesh' from 2 constituents",
+      "addresses": [
+        "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571",
+        "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+        "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+      ],
+      "success": true,
+      "id": "evt-5fac5039",
+      "timestamp": "2026-12-11T16:08:20.248Z"
+    },
+    {
+      "cyclePhase": "Execute",
+      "kind": "route",
+      "summary": "Semantic route 'sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571' -> sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571 (200 OK)",
+      "addresses": [
+        "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571"
+      ],
+      "success": true,
+      "id": "evt-4f5531fd",
+      "timestamp": "2026-12-11T16:08:20.329Z"
+    },
+    {
+      "cyclePhase": "Validate",
+      "kind": "recover",
+      "summary": "Autonomous repair (inject-zero-divisor-guard) recovered 'evaluate-guarded-ratio-quotient' after failure: Division by zero",
+      "addresses": [],
+      "success": true,
+      "id": "evt-a1a61d92",
+      "timestamp": "2026-12-11T16:08:20.466Z"
+    },
+    {
+      "cyclePhase": "Persist",
+      "kind": "self-edit",
+      "summary": "Rewrote planner-heuristics.mjs to v45: Adaptive weight update after ruleGuidedNormalization (success)",
+      "addresses": [
+        "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482"
+      ],
+      "success": true,
+      "id": "evt-10a70472",
+      "timestamp": "2026-12-11T16:08:20.538Z"
+    },
+    {
+      "cyclePhase": "Mount",
+      "kind": "synthesize",
+      "summary": "Recovered & built 'evaluate-guarded-ratio-quotient' (sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f)",
+      "addresses": [
+        "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f"
+      ],
+      "success": true,
+      "id": "evt-d64ef489",
+      "timestamp": "2026-12-11T16:08:20.541Z"
+    },
+    {
+      "cyclePhase": "Persist",
+      "kind": "self-edit",
+      "summary": "Rewrote planner-heuristics.mjs to v46: Adaptive weight update after ruleGuidedNormalization (success)",
+      "addresses": [
+        "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482"
+      ],
+      "success": true,
+      "id": "evt-76db0e3c",
+      "timestamp": "2026-12-11T16:08:20.681Z"
+    },
+    {
+      "cyclePhase": "Mount",
+      "kind": "synthesize",
+      "summary": "Built 'higher-order-telemetry-ratio' (sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158)",
+      "addresses": [
+        "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158"
+      ],
+      "success": true,
+      "id": "evt-ee6f05e1",
+      "timestamp": "2026-12-11T16:08:20.684Z"
+    },
+    {
+      "cyclePhase": "Ingest",
+      "kind": "ingest",
+      "summary": "Preserved unsupported artifact 'unsupported-opaque-artifact' at sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490 with explicit unresolved diagnostics (zero fabrication)",
+      "addresses": [
+        "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490"
+      ],
+      "success": true,
+      "id": "evt-94320c3f",
+      "timestamp": "2026-12-11T16:08:20.702Z"
+    },
+    {
+      "cyclePhase": "Assemble",
+      "kind": "mount",
+      "summary": "Rejected incompatible composition 'illegal-opaque-composite': unsupported-opaque-artifact (unresolved, opaque-binary -> unresolved-artifact): not executable/compatible for typed composition",
+      "addresses": [
+        "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+        "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53"
+      ],
+      "success": false,
+      "id": "evt-17e0f2f6",
+      "timestamp": "2026-12-11T16:08:20.706Z"
+    },
+    {
+      "cyclePhase": "Persist",
+      "kind": "self-edit",
+      "summary": "Rewrote planner-heuristics.mjs to v47: Adaptive weight update after ruleGuidedNormalization (success)",
+      "addresses": [
+        "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482"
+      ],
+      "success": true,
+      "id": "evt-e6150fca",
+      "timestamp": "2026-12-11T16:08:54.005Z"
+    },
+    {
+      "cyclePhase": "Mount",
+      "kind": "synthesize",
+      "summary": "Built 'assemble-harmonic-telemetry-verifier' (sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436)",
+      "addresses": [
+        "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436"
+      ],
+      "success": true,
+      "id": "evt-6c4880c3",
+      "timestamp": "2026-12-11T16:08:54.009Z"
     }
   ],
   "unresolvedGoals": []

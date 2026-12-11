@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, PauseCircle, Save, Sparkles } from 'lucide-react';
+import { CheckCircle2, Clock, PauseCircle, Play, Save, Sparkles } from 'lucide-react';
+import { authFetch } from '../lib/firebase.ts';
 import type { EvaluatedAppAvailability } from '../types/automind.ts';
 
 interface ResonanceGatedWorkspaceProps {
+  userId: string;
   app: EvaluatedAppAvailability;
   onSuspendAndClose: (appId: string, workNote: string) => Promise<void>;
   onSaveToNotebook: (title: string, body: string, gate?: number) => Promise<void>;
 }
 
 export function ResonanceGatedWorkspace({
+  userId,
   app,
   onSuspendAndClose,
   onSaveToNotebook,
@@ -23,6 +26,8 @@ export function ResonanceGatedWorkspace({
   });
   const [countdown, setCountdown] = useState<string>('');
   const [saving, setSaving] = useState(false);
+  const [executing, setExecuting] = useState(false);
+  const [executionResult, setExecutionResult] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -55,6 +60,37 @@ export function ResonanceGatedWorkspace({
   }, [app.availableUntil]);
 
   const primaryRel = app.activeRelationships[0];
+
+  const handleRunPositionalAction = async () => {
+    setExecuting(true);
+    setExecutionResult(null);
+    try {
+      const res = await authFetch(`/api/runtime/apps/${encodeURIComponent(app.appId)}/execute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          actionInput: notes.slice(0, 400),
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        executionSummary?: string;
+        error?: string;
+      };
+      if (res.status === 423 || !data.ok) {
+        setExecutionResult(
+          `Resonance window closed during execution (work checkpointed safely): ${data.error ?? app.explanation}`
+        );
+        return;
+      }
+      const summary = data.executionSummary ?? 'Positional operation completed.';
+      setExecutionResult(summary);
+      setNotes((prev) => (prev ? `${prev}\n\n[${new Date().toLocaleTimeString()}] ${summary}` : summary));
+    } finally {
+      setExecuting(false);
+    }
+  };
 
   const handleSaveToNotebook = async () => {
     if (!notes.trim()) return;
@@ -114,13 +150,19 @@ export function ResonanceGatedWorkspace({
             Resonance Session Workspace (automatically checkpointed when window closes)
           </label>
           <textarea
-            rows={10}
+            rows={9}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={`Record insights, compositions, or measurements during your active ${app.name} resonance window...`}
             className="w-full p-4 rounded-xl bg-[#120D1F] border border-[#332450] text-sm leading-relaxed text-[#F5EEFC] placeholder-[#7A6794] focus:outline-none focus:border-[#A855F7]"
           />
         </div>
+
+        {executionResult && (
+          <div className="p-3 rounded-lg bg-[#17112B] border border-[#442F6B] text-xs text-[#E8D5FA]">
+            {executionResult}
+          </div>
+        )}
 
         {savedNotice && (
           <div className="p-3 rounded-lg bg-[#122D26] border border-[#2D6353] text-xs text-[#6EE7B7] flex items-center gap-2">
@@ -130,15 +172,26 @@ export function ResonanceGatedWorkspace({
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <button
-            type="button"
-            disabled={saving || !notes.trim()}
-            onClick={() => void handleSaveToNotebook()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#7B2CBF] hover:bg-[#9333EA] disabled:opacity-50 text-white"
-          >
-            <Save className="w-3.5 h-3.5" />
-            Archive Entry to Science Notebook
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={executing}
+              onClick={() => void handleRunPositionalAction()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#12382F] hover:bg-[#194C40] disabled:opacity-50 text-[#6EE7B7] border border-[#2F6E5D]"
+            >
+              <Play className="w-3.5 h-3.5" />
+              {executing ? 'Executing...' : 'Run Live Positional Action'}
+            </button>
+            <button
+              type="button"
+              disabled={saving || !notes.trim()}
+              onClick={() => void handleSaveToNotebook()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#7B2CBF] hover:bg-[#9333EA] disabled:opacity-50 text-white"
+            >
+              <Save className="w-3.5 h-3.5" />
+              Archive Entry to Science Notebook
+            </button>
+          </div>
 
           <button
             type="button"

@@ -1,13 +1,13 @@
 {
   "slug": "verified-composite-mesh",
   "name": "verified-composite-mesh",
-  "ontologicalAddress": "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@c9c84b",
+  "ontologicalAddress": "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571",
   "modulePath": "/app/applet/runtime-store/services/verified-composite-mesh.composite.mjs",
   "exportName": "executeComposite",
   "description": "Verification composite microservice",
   "constituentDependencies": [
-    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a",
-    "sst://pa-mount/ba:design-recurring-creator-revenue.a/e02@ac63ce"
+    "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
   ],
-  "lastInvokedAt": "2026-12-11T15:33:03.550Z"
+  "lastInvokedAt": "2026-12-11T16:08:20.325Z"
 }

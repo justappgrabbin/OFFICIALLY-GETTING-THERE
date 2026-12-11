@@ -3629,5 +3629,474 @@
     ],
     "mountedEndpoint": "/api/mounted/higher-order-telemetry-ratio",
     "createdAt": "2026-12-11T15:33:03.889Z"
+  },
+  {
+    "id": "plan-59b221eb",
+    "objective": "Compute telemetry stream statistics and detect latency anomalies",
+    "targetAddress": "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a",
+    "status": "succeeded",
+    "strategyUsed": "ruleGuidedNormalization",
+    "fallbackTriggered": false,
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "resolve-objective",
+        "status": "completed",
+        "detail": "Parsed 8 semantic tokens: [compute, telemetry, stream, statistics, and, detect, latency, anomalies]",
+        "constituentAddresses": [],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 2,
+        "phase": "identify-constraints",
+        "status": "completed",
+        "detail": "Bound 8 active symbolic rule(s) & sandbox execution constraints",
+        "constituentAddresses": [
+          "sst://bu-law/bu:normalize-amount-cents.is-ik/e02@7e7802",
+          "sst://bu-law/bu:alias-sensor-id.is-ik/e02@0ff965",
+          "sst://bu-law/bu:alias-latency-ms.is-ik/e02@1e0645",
+          "sst://bu-law/bu:guard-anomaly-latency-ms.is-ik/e02@0daa29",
+          "sst://bu-law/bu:normalize-payout-cents.is-ik/e02@b63eef",
+          "sst://bu-law/bu:coerce-numeric-duration-ms.is-ik/e02@d42ce3",
+          "sst://bu-law/bu:alias-event-code.is-ik/e02@0b2eed",
+          "sst://bu-law/bu:alias-duration-ms.is-ik/e02@95c933"
+        ],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 3,
+        "phase": "discover-constituents",
+        "status": "completed",
+        "detail": "Discovered 4 reusable constituent(s): compute-telemetry-stream-statistics, compute-telemetry-stream-statistics, compute-telemetry-stream-statistics, compute-telemetry-stream-statistics",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@528751",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@6482f3"
+        ],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 4,
+        "phase": "detect-gaps",
+        "status": "completed",
+        "detail": "Identified target synthesis domain 'telemetry-analytics' for constituent 'compute-telemetry-stream-statistics'",
+        "constituentAddresses": [],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 5,
+        "phase": "plan-trajectory",
+        "status": "completed",
+        "detail": "Live planner-heuristics selected strategy 'ruleGuidedNormalization'",
+        "constituentAddresses": [],
+        "durationMs": 4
+      },
+      {
+        "stepIndex": 6,
+        "phase": "synthesize-missing",
+        "status": "completed",
+        "detail": "Generated 19 lines of TypeScript source at compute-telemetry-stream-statistics.ts",
+        "constituentAddresses": [],
+        "durationMs": 3
+      },
+      {
+        "stepIndex": 7,
+        "phase": "compile-and-test",
+        "status": "completed",
+        "detail": "Compiled via esbuild and passed isolated subprocess execution (59ms)",
+        "constituentAddresses": [],
+        "durationMs": 214
+      },
+      {
+        "stepIndex": 8,
+        "phase": "recover-and-repair",
+        "status": "skipped",
+        "detail": "Primary synthesis passed all assertions; repair unnecessary",
+        "constituentAddresses": [],
+        "durationMs": 0
+      },
+      {
+        "stepIndex": 9,
+        "phase": "assemble-system",
+        "status": "completed",
+        "detail": "Assembled composite constituent at sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@528751",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@6482f3"
+        ],
+        "durationMs": 8
+      },
+      {
+        "stepIndex": 10,
+        "phase": "register-and-mount",
+        "status": "completed",
+        "detail": "Registered in hypergraph and mounted live at /api/mounted/compute-telemetry-stream-statistics",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+        ],
+        "durationMs": 1
+      }
+    ],
+    "producedAddresses": [
+      "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a"
+    ],
+    "mountedEndpoint": "/api/mounted/compute-telemetry-stream-statistics",
+    "createdAt": "2026-12-11T16:08:19.895Z"
+  },
+  {
+    "id": "plan-4be8998d",
+    "objective": "Evaluate guarded ratio quotient with zero denominator",
+    "targetAddress": "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f",
+    "status": "recovered",
+    "strategyUsed": "ruleGuidedNormalization",
+    "fallbackTriggered": true,
+    "failureReason": "Division by zero",
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "resolve-objective",
+        "status": "completed",
+        "detail": "Parsed 7 semantic tokens: [evaluate, guarded, ratio, quotient, with, zero, denominator]",
+        "constituentAddresses": [],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 2,
+        "phase": "identify-constraints",
+        "status": "completed",
+        "detail": "Bound 8 active symbolic rule(s) & sandbox execution constraints",
+        "constituentAddresses": [
+          "sst://bu-law/bu:normalize-amount-cents.is-ik/e02@7e7802",
+          "sst://bu-law/bu:alias-sensor-id.is-ik/e02@0ff965",
+          "sst://bu-law/bu:alias-latency-ms.is-ik/e02@1e0645",
+          "sst://bu-law/bu:guard-anomaly-latency-ms.is-ik/e02@0daa29",
+          "sst://bu-law/bu:normalize-payout-cents.is-ik/e02@b63eef",
+          "sst://bu-law/bu:coerce-numeric-duration-ms.is-ik/e02@d42ce3",
+          "sst://bu-law/bu:alias-event-code.is-ik/e02@0b2eed",
+          "sst://bu-law/bu:alias-duration-ms.is-ik/e02@95c933"
+        ],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 3,
+        "phase": "discover-constituents",
+        "status": "completed",
+        "detail": "Discovered 4 reusable constituent(s): evaluate-guarded-ratio-quotient, evaluate-guarded-ratio-quotient, evaluate-guarded-ratio-quotient, evaluate-guarded-ratio-quotient",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@4ab229",
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@a4244e",
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@6260a4",
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@e017c7"
+        ],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 4,
+        "phase": "detect-gaps",
+        "status": "completed",
+        "detail": "Identified target synthesis domain 'ratio-evaluator' for constituent 'evaluate-guarded-ratio-quotient'",
+        "constituentAddresses": [],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 5,
+        "phase": "plan-trajectory",
+        "status": "completed",
+        "detail": "Live planner-heuristics selected strategy 'ruleGuidedNormalization'",
+        "constituentAddresses": [],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 6,
+        "phase": "synthesize-missing",
+        "status": "completed",
+        "detail": "Generated 15 lines of TypeScript source at evaluate-guarded-ratio-quotient.ts",
+        "constituentAddresses": [],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 7,
+        "phase": "compile-and-test",
+        "status": "failed",
+        "detail": "Execution validation failed: Division by zero",
+        "constituentAddresses": [],
+        "durationMs": 69
+      },
+      {
+        "stepIndex": 8,
+        "phase": "recover-and-repair",
+        "status": "repaired",
+        "detail": "Applied repair operator 'inject-zero-divisor-guard', recompiled, and passed subprocess validation",
+        "constituentAddresses": [],
+        "durationMs": 63
+      },
+      {
+        "stepIndex": 9,
+        "phase": "assemble-system",
+        "status": "completed",
+        "detail": "Assembled composite constituent at sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f",
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@4ab229",
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@a4244e",
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@6260a4",
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@e017c7"
+        ],
+        "durationMs": 8
+      },
+      {
+        "stepIndex": 10,
+        "phase": "register-and-mount",
+        "status": "completed",
+        "detail": "Registered in hypergraph and mounted live at /api/mounted/evaluate-guarded-ratio-quotient",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f"
+        ],
+        "durationMs": 1
+      }
+    ],
+    "producedAddresses": [
+      "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f"
+    ],
+    "mountedEndpoint": "/api/mounted/evaluate-guarded-ratio-quotient",
+    "createdAt": "2026-12-11T16:08:20.543Z"
+  },
+  {
+    "id": "plan-77ac9eac",
+    "objective": "Higher order telemetry ratio guarded pipeline",
+    "targetAddress": "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158",
+    "status": "succeeded",
+    "strategyUsed": "ruleGuidedNormalization",
+    "fallbackTriggered": false,
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "resolve-objective",
+        "status": "completed",
+        "detail": "Parsed 6 semantic tokens: [higher, order, telemetry, ratio, guarded, pipeline]",
+        "constituentAddresses": [],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 2,
+        "phase": "identify-constraints",
+        "status": "completed",
+        "detail": "Bound 8 active symbolic rule(s) & sandbox execution constraints",
+        "constituentAddresses": [
+          "sst://bu-law/bu:normalize-amount-cents.is-ik/e02@7e7802",
+          "sst://bu-law/bu:alias-sensor-id.is-ik/e02@0ff965",
+          "sst://bu-law/bu:alias-latency-ms.is-ik/e02@1e0645",
+          "sst://bu-law/bu:guard-anomaly-latency-ms.is-ik/e02@0daa29",
+          "sst://bu-law/bu:normalize-payout-cents.is-ik/e02@b63eef",
+          "sst://bu-law/bu:coerce-numeric-duration-ms.is-ik/e02@d42ce3",
+          "sst://bu-law/bu:alias-event-code.is-ik/e02@0b2eed",
+          "sst://bu-law/bu:alias-duration-ms.is-ik/e02@95c933"
+        ],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 3,
+        "phase": "discover-constituents",
+        "status": "completed",
+        "detail": "Discovered 4 reusable constituent(s): higher-order-telemetry-ratio, higher-order-telemetry-ratio, higher-order-telemetry-ratio, higher-order-telemetry-ratio",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@5210dc",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@5cb626"
+        ],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 4,
+        "phase": "detect-gaps",
+        "status": "completed",
+        "detail": "Identified target synthesis domain 'invoice-pricing' for constituent 'higher-order-telemetry-ratio'",
+        "constituentAddresses": [],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 5,
+        "phase": "plan-trajectory",
+        "status": "completed",
+        "detail": "Live planner-heuristics selected strategy 'ruleGuidedNormalization'",
+        "constituentAddresses": [],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 6,
+        "phase": "synthesize-missing",
+        "status": "completed",
+        "detail": "Generated 23 lines of TypeScript source at higher-order-telemetry-ratio.ts",
+        "constituentAddresses": [],
+        "durationMs": 3
+      },
+      {
+        "stepIndex": 7,
+        "phase": "compile-and-test",
+        "status": "completed",
+        "detail": "Compiled via esbuild and passed isolated subprocess execution (60ms)",
+        "constituentAddresses": [],
+        "durationMs": 64
+      },
+      {
+        "stepIndex": 8,
+        "phase": "recover-and-repair",
+        "status": "skipped",
+        "detail": "Primary synthesis passed all assertions; repair unnecessary",
+        "constituentAddresses": [],
+        "durationMs": 0
+      },
+      {
+        "stepIndex": 9,
+        "phase": "assemble-system",
+        "status": "completed",
+        "detail": "Assembled composite constituent at sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@5210dc",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@5cb626"
+        ],
+        "durationMs": 8
+      },
+      {
+        "stepIndex": 10,
+        "phase": "register-and-mount",
+        "status": "completed",
+        "detail": "Registered in hypergraph and mounted live at /api/mounted/higher-order-telemetry-ratio",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158"
+        ],
+        "durationMs": 1
+      }
+    ],
+    "producedAddresses": [
+      "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158"
+    ],
+    "mountedEndpoint": "/api/mounted/higher-order-telemetry-ratio",
+    "createdAt": "2026-12-11T16:08:20.686Z"
+  },
+  {
+    "id": "plan-5583c4f7",
+    "objective": "Assemble harmonic telemetry verifier",
+    "targetAddress": "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436",
+    "status": "succeeded",
+    "strategyUsed": "ruleGuidedNormalization",
+    "fallbackTriggered": false,
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "resolve-objective",
+        "status": "completed",
+        "detail": "Parsed 4 semantic tokens: [assemble, harmonic, telemetry, verifier]",
+        "constituentAddresses": [],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 2,
+        "phase": "identify-constraints",
+        "status": "completed",
+        "detail": "Bound 8 active symbolic rule(s) & sandbox execution constraints",
+        "constituentAddresses": [
+          "sst://bu-law/bu:normalize-amount-cents.is-ik/e02@7e7802",
+          "sst://bu-law/bu:alias-sensor-id.is-ik/e02@0ff965",
+          "sst://bu-law/bu:alias-latency-ms.is-ik/e02@1e0645",
+          "sst://bu-law/bu:guard-anomaly-latency-ms.is-ik/e02@0daa29",
+          "sst://bu-law/bu:normalize-payout-cents.is-ik/e02@b63eef",
+          "sst://bu-law/bu:coerce-numeric-duration-ms.is-ik/e02@d42ce3",
+          "sst://bu-law/bu:alias-event-code.is-ik/e02@0b2eed",
+          "sst://bu-law/bu:alias-duration-ms.is-ik/e02@95c933"
+        ],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 3,
+        "phase": "discover-constituents",
+        "status": "completed",
+        "detail": "Discovered 4 reusable constituent(s): compute-telemetry-stream-statistics, higher-order-telemetry-ratio, compute-telemetry-stream-statistics, higher-order-telemetry-ratio",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e"
+        ],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 4,
+        "phase": "detect-gaps",
+        "status": "completed",
+        "detail": "Identified target synthesis domain 'telemetry-analytics' for constituent 'assemble-harmonic-telemetry-verifier'",
+        "constituentAddresses": [],
+        "durationMs": 1
+      },
+      {
+        "stepIndex": 5,
+        "phase": "plan-trajectory",
+        "status": "completed",
+        "detail": "Live planner-heuristics selected strategy 'ruleGuidedNormalization'",
+        "constituentAddresses": [],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 6,
+        "phase": "synthesize-missing",
+        "status": "completed",
+        "detail": "Generated 19 lines of TypeScript source at assemble-harmonic-telemetry-verifier.ts",
+        "constituentAddresses": [],
+        "durationMs": 2
+      },
+      {
+        "stepIndex": 7,
+        "phase": "compile-and-test",
+        "status": "completed",
+        "detail": "Compiled via esbuild and passed isolated subprocess execution (53ms)",
+        "constituentAddresses": [],
+        "durationMs": 59
+      },
+      {
+        "stepIndex": 8,
+        "phase": "recover-and-repair",
+        "status": "skipped",
+        "detail": "Primary synthesis passed all assertions; repair unnecessary",
+        "constituentAddresses": [],
+        "durationMs": 0
+      },
+      {
+        "stepIndex": 9,
+        "phase": "assemble-system",
+        "status": "completed",
+        "detail": "Assembled composite constituent at sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+          "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+          "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e"
+        ],
+        "durationMs": 7
+      },
+      {
+        "stepIndex": 10,
+        "phase": "register-and-mount",
+        "status": "completed",
+        "detail": "Registered in hypergraph and mounted live at /api/mounted/assemble-harmonic-telemetry-verifier",
+        "constituentAddresses": [
+          "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436"
+        ],
+        "durationMs": 1
+      }
+    ],
+    "producedAddresses": [
+      "sst://pa-mount/ba:assemble-harmonic-telemetry-veri.a/e02@dd5436"
+    ],
+    "mountedEndpoint": "/api/mounted/assemble-harmonic-telemetry-verifier",
+    "createdAt": "2026-12-11T16:08:54.011Z"
   }
 ]

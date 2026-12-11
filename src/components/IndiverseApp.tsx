@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Compass, Layers, Orbit, RefreshCw, Sparkles } from 'lucide-react';
+import { authFetch } from '../lib/firebase.ts';
 import type { PhaseSpaceNode } from '../types/runtime.ts';
 
 const ZODIAC_NAMES = [
@@ -14,10 +15,18 @@ const PLANET_NAMES = [
 
 interface GasResolvedResult {
   gasAddress: {
-    canonicalKey: string;
-    grammar12SlotSentence: string;
-    lazyBigInt12House: string;
-    lazyBigInt8House: string;
+    authorityMode:
+      | 'creator-authoritative'
+      | 'execution-derived'
+      | 'semantic-placement'
+      | 'unresolved-candidate';
+    provenanceDigestSha256: string;
+    canonicalKey: string | null;
+    grammar12SlotSentence: string | null;
+    lazyBigInt12House: string | null;
+    lazyBigInt8House: string | null;
+    unresolvedReason?: string;
+    epistemicNotice: string;
     address: {
       planetary: number;
       wheelSide: 'Design' | 'Personality';
@@ -42,7 +51,7 @@ interface GasResolvedResult {
       zodiac: number;
       house: number;
       houseSideMode: '12-house' | '8-house';
-    };
+    } | null;
   };
 }
 
@@ -68,11 +77,15 @@ export function IndiverseApp({
     'Exploring nested phase-space continuity across five dimensions.'
   );
   const [localHouseMode, setLocalHouseMode] = useState<'12-house' | '8-house'>(houseSideMode);
+  const [resolutionMode, setResolutionMode] = useState<'execution-probe' | 'auto' | 'creator-authoritative'>('execution-probe');
+  const [creatorGate, setCreatorGate] = useState('41');
+  const [creatorLine, setCreatorLine] = useState('1');
+  const [creatorBase, setCreatorBase] = useState('1');
   const [gasResult, setGasResult] = useState<GasResolvedResult | null>(null);
   const [resolvingGas, setResolvingGas] = useState(false);
 
   const loadPhaseSpaces = useCallback(async () => {
-    const res = await fetch('/api/runtime/phase-spaces');
+    const res = await authFetch('/api/runtime/phase-spaces');
     if (res.ok) {
       const data = (await res.json()) as {
         spaces?: PhaseSpaceNode[];
@@ -98,14 +111,23 @@ export function IndiverseApp({
   const resolveGas = useCallback(async () => {
     setResolvingGas(true);
     try {
-      const res = await fetch('/api/runtime/gas/resolve', {
+      const payload: Record<string, unknown> = {
+        name: artifactName.trim() || 'automind-artifact',
+        content: artifactContent,
+        houseSideMode: localHouseMode,
+        mode: resolutionMode,
+      };
+      if (resolutionMode === 'creator-authoritative') {
+        payload.authoritativeOverride = {
+          gate: Math.min(64, Math.max(1, Number(creatorGate) || 1)),
+          line: Math.min(6, Math.max(1, Number(creatorLine) || 1)),
+          base: Math.min(5, Math.max(1, Number(creatorBase) || 1)),
+        };
+      }
+      const res = await authFetch('/api/runtime/gas/resolve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: artifactName.trim() || 'automind-artifact',
-          content: artifactContent,
-          houseSideMode: localHouseMode,
-        }),
+        body: JSON.stringify(payload),
       });
       if (res.ok) {
         const data = (await res.json()) as GasResolvedResult;
@@ -114,7 +136,7 @@ export function IndiverseApp({
     } finally {
       setResolvingGas(false);
     }
-  }, [artifactContent, artifactName, localHouseMode]);
+  }, [artifactContent, artifactName, creatorBase, creatorGate, creatorLine, localHouseMode, resolutionMode]);
 
   useEffect(() => {
     void loadPhaseSpaces();
@@ -124,7 +146,7 @@ export function IndiverseApp({
   const handleEnterSpace = async (spaceId: string) => {
     setEntering(spaceId);
     try {
-      const res = await fetch('/api/runtime/phase-spaces/enter', {
+      const res = await authFetch('/api/runtime/phase-spaces/enter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -328,6 +350,65 @@ export function IndiverseApp({
                 />
               </label>
 
+              <div className="flex flex-wrap items-center gap-1 bg-[#0F0A1A] p-1 rounded-lg border border-[#2E2147]">
+                {(
+                  [
+                    { id: 'execution-probe', label: 'Execution Probe' },
+                    { id: 'auto', label: 'Unanchored Check' },
+                    { id: 'creator-authoritative', label: 'Creator Anchor' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setResolutionMode(opt.id)}
+                    className={`flex-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                      resolutionMode === opt.id ? 'bg-[#312050] text-[#F7F1FC]' : 'text-[#A592BA]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {resolutionMode === 'creator-authoritative' && (
+                <div className="grid grid-cols-3 gap-2 text-xs">
+                  <label className="space-y-1">
+                    <span className="text-[10px] text-[#A592BA]">Gate (1–64)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={64}
+                      value={creatorGate}
+                      onChange={(e) => setCreatorGate(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0F0A1A] border border-[#31224D] text-[#F4EEFA]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[10px] text-[#A592BA]">Line (1–6)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={6}
+                      value={creatorLine}
+                      onChange={(e) => setCreatorLine(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0F0A1A] border border-[#31224D] text-[#F4EEFA]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[10px] text-[#A592BA]">Base (1–5)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={5}
+                      value={creatorBase}
+                      onChange={(e) => setCreatorBase(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0F0A1A] border border-[#31224D] text-[#F4EEFA]"
+                    />
+                  </label>
+                </div>
+              )}
+
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1 bg-[#0F0A1A] p-1 rounded-lg border border-[#2E2147]">
                   {(['12-house', '8-house'] as const).map((mode) => (
@@ -355,68 +436,96 @@ export function IndiverseApp({
               </div>
             </div>
 
-            {gasResult?.gasAddress && resolvedAddr && (
+            {gasResult?.gasAddress && (
               <div className="space-y-3 pt-2 border-t border-[#2B1F43]">
-                <div className="p-3 rounded-lg bg-[#100B1C] border border-[#332450] space-y-1.5">
-                  <p className="text-[11px] uppercase tracking-wider text-[#A592BA]">
-                    12-Slot Generative Grammar Reading
-                  </p>
-                  <p className="text-xs text-[#EFE5FA] leading-relaxed">
-                    {gasResult.gasAddress.grammar12SlotSentence}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
-                    <p className="text-[10px] text-[#9E8AB5]">Dimension</p>
-                    <p className="font-medium text-[#F4EEFA]">{resolvedAddr.dimension}</p>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
-                    <p className="text-[10px] text-[#9E8AB5]">Planetary Slot (13×2)</p>
-                    <p className="font-medium text-[#F4EEFA]">
-                      {resolvedAddr.wheelSide} {PLANET_NAMES[resolvedAddr.planetary - 1] ?? `Planet ${resolvedAddr.planetary}`}
-                    </p>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
-                    <p className="text-[10px] text-[#9E8AB5]">Zodiac Coordinate</p>
-                    <p className="font-medium text-[#E8D5FA] font-mono tabular-nums">
-                      {ZODIAC_NAMES[resolvedAddr.zodiac - 1] ?? `Z${resolvedAddr.zodiac}`}{' '}
-                      {resolvedAddr.degree.signDegree0To29}°
-                      {String(resolvedAddr.minute).padStart(2, '0')}′
-                      {String(resolvedAddr.second).padStart(2, '0')}″.
-                      {String(resolvedAddr.arcAxis.arcUnit).padStart(2, '0')}
-                    </p>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
-                    <p className="text-[10px] text-[#9E8AB5]">Gate · Line · Color · Tone · Base (1–5)</p>
-                    <p className="font-medium text-[#34D399] font-mono tabular-nums">
-                      G{resolvedAddr.gate}.L{resolvedAddr.line}.C{resolvedAddr.color}.T
-                      {resolvedAddr.tone}.B{resolvedAddr.base}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] text-[#9E8AB5]">
-                  <span>
-                    House {resolvedAddr.house} ({resolvedAddr.houseSideMode}) · {resolvedAddr.arcAxis.axis} axis
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-[#23173A] text-[#E0AAFF] border border-[#442F6B] font-medium">
+                    {gasResult.gasAddress.authorityMode === 'creator-authoritative'
+                      ? 'Creator-Authoritative'
+                      : gasResult.gasAddress.authorityMode === 'execution-derived'
+                      ? 'Execution-Derived Coordinate'
+                      : gasResult.gasAddress.authorityMode === 'semantic-placement'
+                      ? 'Semantic Placement'
+                      : 'Unresolved Candidate'}
                   </span>
-                  {onSendAddressToNotebook && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSendAddressToNotebook(
-                          `Address: ${artifactName}`,
-                          gasResult.gasAddress.canonicalKey,
-                          gasResult.gasAddress.grammar12SlotSentence
-                        )
-                      }
-                      className="inline-flex items-center gap-1 text-[#C084FC] hover:text-[#E0AAFF]"
-                    >
-                      <Layers className="w-3 h-3" />
-                      Save to Notebook
-                    </button>
-                  )}
+                  <span className="font-mono text-[#9E8AB5]">
+                    SHA-256: {gasResult.gasAddress.provenanceDigestSha256.slice(0, 12)}
+                  </span>
                 </div>
+
+                {!resolvedAddr ? (
+                  <div className="p-3.5 rounded-lg bg-[#1A122B] border border-[#472F6F] space-y-1.5 text-xs">
+                    <p className="font-medium text-[#F5EEFC]">
+                      Placement intentionally held unresolved (no hash-fabricated semantic address)
+                    </p>
+                    <p className="text-[#B5A0CB] leading-relaxed">
+                      {gasResult.gasAddress.unresolvedReason ?? gasResult.gasAddress.epistemicNotice}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="p-3 rounded-lg bg-[#100B1C] border border-[#332450] space-y-1.5">
+                      <p className="text-[11px] uppercase tracking-wider text-[#A592BA]">
+                        12-Slot Generative Grammar Reading
+                      </p>
+                      <p className="text-xs text-[#EFE5FA] leading-relaxed">
+                        {gasResult.gasAddress.grammar12SlotSentence}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
+                        <p className="text-[10px] text-[#9E8AB5]">Dimension</p>
+                        <p className="font-medium text-[#F4EEFA]">{resolvedAddr.dimension}</p>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
+                        <p className="text-[10px] text-[#9E8AB5]">Planetary Slot (13×2)</p>
+                        <p className="font-medium text-[#F4EEFA]">
+                          {resolvedAddr.wheelSide} {PLANET_NAMES[resolvedAddr.planetary - 1] ?? `Planet ${resolvedAddr.planetary}`}
+                        </p>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
+                        <p className="text-[10px] text-[#9E8AB5]">Zodiac Coordinate</p>
+                        <p className="font-medium text-[#E8D5FA] font-mono tabular-nums">
+                          {ZODIAC_NAMES[resolvedAddr.zodiac - 1] ?? `Z${resolvedAddr.zodiac}`}{' '}
+                          {resolvedAddr.degree.signDegree0To29}°
+                          {String(resolvedAddr.minute).padStart(2, '0')}′
+                          {String(resolvedAddr.second).padStart(2, '0')}″.
+                          {String(resolvedAddr.arcAxis.arcUnit).padStart(2, '0')}
+                        </p>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-[#110C1E] border border-[#291D3F]">
+                        <p className="text-[10px] text-[#9E8AB5]">Gate · Line · Color · Tone · Base (1–5)</p>
+                        <p className="font-medium text-[#34D399] font-mono tabular-nums">
+                          G{resolvedAddr.gate}.L{resolvedAddr.line}.C{resolvedAddr.color}.T
+                          {resolvedAddr.tone}.B{resolvedAddr.base}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-[#9E8AB5]">
+                      <span>
+                        House {resolvedAddr.house} ({resolvedAddr.houseSideMode}) · {resolvedAddr.arcAxis.axis} axis
+                      </span>
+                      {onSendAddressToNotebook && gasResult.gasAddress.canonicalKey && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSendAddressToNotebook(
+                              `Address: ${artifactName}`,
+                              gasResult.gasAddress.canonicalKey!,
+                              gasResult.gasAddress.grammar12SlotSentence ?? ''
+                            )
+                          }
+                          className="inline-flex items-center gap-1 text-[#C084FC] hover:text-[#E0AAFF]"
+                        >
+                          <Layers className="w-3 h-3" />
+                          Save to Notebook
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </div>

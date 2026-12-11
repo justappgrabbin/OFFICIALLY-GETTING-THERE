@@ -6,6 +6,10 @@ import {
   buildOrderedIntersection,
   mod,
 } from './dimensional.ts';
+import {
+  getGasAuthorityCanonAudit,
+  runAuthoritativePhaseSpaceStep,
+} from '../gas-authority/bridge.ts';
 import { RUNTIME_ROOT, atomicWriteFile, resolveConfinedPath, sha256Short } from './storage.ts';
 
 /**
@@ -104,19 +108,32 @@ export function composeFiveStagePhaseTransform(params: {
   const sum = being.reduce((a, b) => a + b, 0) || 1;
   const designed = being.map((x) => Number((x / sum).toFixed(4))) as [number, number, number, number, number];
 
-  // 5. Space: emergent relational harmonic projection across all 5 axes
+  // Execute authoritative PhaseSpaceEngine + MeshStateSpace node projection (explicitly tagged as experimental donor transform)
+  const authoritative = runAuthoritativePhaseSpaceStep({
+    stateId: `phase-t${params.tick}`,
+    vector5d: params.initialVector,
+    tick: params.tick,
+    dimension: intersection.outerDimension,
+  });
+
+  // 5. Space: blend authoritative phase-space engine projection with parent context
   const mean = designed.reduce((a, b) => a + b, 0) / 5;
   const spaced = designed.map((x, i) =>
-    Number(Math.max(0, Math.min(1, 0.85 * x + 0.15 * mean + (i === 4 ? 0.02 : 0))).toFixed(4))
+    Number(
+      Math.max(
+        0,
+        Math.min(1, 0.7 * x + 0.15 * mean + 0.15 * authoritative.finalVector5d[i])
+      ).toFixed(4)
+    )
   ) as [number, number, number, number, number];
 
   return {
     stages: [
-      { dimension: 'Movement', vector: moved, note: `Rotated coordinates mod 5 (shift=${shift})` },
-      { dimension: 'Evolution', vector: evolved, note: `Deterministic seeded pull (${pull})` },
-      { dimension: 'Being', vector: being, note: `Situated at ${intersection.orderedKey}` },
+      { dimension: 'Movement', vector: moved, note: `Rotated coordinates mod 5 (shift=${shift}) [accepted arithmetic]` },
+      { dimension: 'Evolution', vector: evolved, note: `Deterministic seeded pull (${pull}) [experimental donor transform]` },
+      { dimension: 'Being', vector: being, note: `Situated at ${intersection.orderedKey} · Mesh Gate ${authoritative.meshNode.gate}` },
       { dimension: 'Design', vector: designed, note: 'Structural L1 normalization preserved' },
-      { dimension: 'Space', vector: spaced, note: 'Emergent integration preserving parent context' },
+      { dimension: 'Space', vector: spaced, note: `PhaseSpaceEngine (${authoritative.stageCount} stages, ${authoritative.transformClaimStatus})` },
     ],
     finalVector: spaced,
     intersectionKey: intersection.orderedKey,
@@ -150,7 +167,7 @@ export class NestedPhaseSpaceManager {
         orderedIntersectionKey: '(Movement,Design)@d=3',
         creisselsAnchorSlot: 5, // G Center (+5 pass-through anchor)
         ownerIdentity: 'automind-host',
-        preservedInvariants: ['zero-llm-native', '256mb-ceiling', 'crt-z10-bijection'],
+        preservedInvariants: ['zero-llm-native', '384mb-ceiling', 'strict-5-base', 'crt-z10-bijection'],
       },
       currentPosition: {
         stage: 'Movement',
@@ -280,10 +297,18 @@ export class NestedPhaseSpaceManager {
     );
   }
 
-  listPhaseSpaces(): { activeSpaceId: string; spaces: PhaseSpaceNode[] } {
+  listPhaseSpaces(): {
+    activeSpaceId: string;
+    spaces: PhaseSpaceNode[];
+    canonAudit: ReturnType<typeof getGasAuthorityCanonAudit>;
+    epistemicNote: string;
+  } {
     return {
       activeSpaceId: this.activeSpaceId,
       spaces: Array.from(this.spaces.values()),
+      canonAudit: getGasAuthorityCanonAudit(),
+      epistemicNote:
+        'Nested phase spaces combine authoritative CanonRegistry/PhaseSpaceEngine/StateSpace from Generative-address-system with clearly labeled experimental 5D donor transforms; source statements are distinguished from project hypotheses.',
     };
   }
 

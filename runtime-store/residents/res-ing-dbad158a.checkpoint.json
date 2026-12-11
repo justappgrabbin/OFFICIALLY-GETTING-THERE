@@ -1,0 +1,29 @@
+{
+  "id": "res-ing-dbad158a",
+  "name": "audit-signal-filter",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-ingestor",
+  "ontologicalAddress": "sst://pa-mount/vi:audit-signal-filter.il-is-ik/e02@849e53",
+  "checkpointVersion": 1,
+  "sharedData": {
+    "activeThesis": "Completed ingested module 'audit-signal-filter' mounted as executable AutoMind resident",
+    "notes": [
+      "Completed ingested module 'audit-signal-filter' mounted as executable AutoMind resident"
+    ],
+    "modulePath": "/app/applet/runtime-store/ingested/ing-dbad158a/completed-v1/src/filter.js.bundle.mjs",
+    "exportName": "filterSignal",
+    "gasCanonicalKey": "P01/Dim:Design/G17.4.5.3.5(b5)/Deg05[3-06]/04m52s.23/Horizontal/Z06/H04/12",
+    "morphologyScopeKey": "audit-signal-filter::C∘A∘S",
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "audit-signal-filter Resident View",
+      "scrollOffset": 0,
+      "filterKey": "executable",
+      "savedAt": "2026-12-11T16:08:19.545Z"
+    }
+  },
+  "savedAt": "2026-12-11T16:08:19.552Z"
+}

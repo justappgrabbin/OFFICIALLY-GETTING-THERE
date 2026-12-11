@@ -186,6 +186,11 @@ export interface EvaluatedAppAvailability {
   residentId: string;
   phaseSpaceId: string;
   state: ResonanceAvailabilityState;
+  ruleAuthority?: 'always-open-core-tool' | 'demonstration-positional-rule' | 'unresolved-research-rule';
+  registeredPositionalRequirements?: {
+    transitPlanets: string[];
+    matchMode: string;
+  };
   statusLabel: string;
   launchPermitted: boolean;
   timeGateEnforced: boolean;
@@ -317,4 +322,71 @@ export interface CalculationAuditItem {
   status: string;
   summary: string;
   note: string;
+}
+
+export interface IndividualPositionMesh {
+  positionIndex: number;
+  positionKey: string;
+  side: 'Personality' | 'Design';
+  planet: string;
+  gate: number;
+  line: number;
+  color: number;
+  tone: number;
+  base: number;
+  wheelProvenanceCode: 1 | 2 | 3;
+  center: string;
+  keyword: string;
+  hexagramName: string;
+  zodiacSign: string;
+  house12: number;
+  house8: number;
+  overlappingPositionsInSelf: string[];
+  connectedPeers: Array<{
+    userId: string;
+    name: string;
+    hdType: string;
+    relationship: 'shared-gate' | 'channel-bridge';
+    peerGate: number;
+    channelLabel?: string;
+    centers?: string;
+  }>;
+  connectedApps: Array<{
+    appId: string;
+    name: string;
+    state: string;
+    linkKind: string;
+  }>;
+  connectedLabExperiments: Array<{
+    id: string;
+    title: string;
+    field: string;
+    planet: string;
+  }>;
+  connectedNotebookEntries: Array<{
+    id: string;
+    title: string;
+    section: string;
+  }>;
+  connectedPosts: Array<{
+    id: string;
+    title: string;
+    authorName: string;
+    channelTopic: string;
+  }>;
+  connectedConstituents: Array<{
+    ontologicalAddress: string;
+    name: string;
+    locus: string;
+  }>;
+  totalMeshConnections: number;
+}
+
+export interface PositionMeshesResponse {
+  registered: boolean;
+  totalPositions: number;
+  uniqueGateMeshCount: number;
+  overlappingGateCount: number;
+  architectureNote: string;
+  positions: IndividualPositionMesh[];
 }

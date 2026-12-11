@@ -1,0 +1,25 @@
+{
+  "id": "res-phase-lock-lab",
+  "name": "Phase-Lock Conservatory",
+  "category": "lab-notebook",
+  "phaseSpaceId": "sst-notebook",
+  "ontologicalAddress": "sst://bu-law/ki:phase-lock-lab.ik-ul/e01@app015",
+  "checkpointVersion": 2,
+  "sharedData": {
+    "activeThesis": "Unresolved multi-body phase-lock research workspace",
+    "notes": [
+      "Eligibility intentionally unresolved until law is established."
+    ],
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "Phase-Lock Conservatory Primary View",
+      "scrollOffset": 0,
+      "filterKey": "accepted-laws",
+      "savedAt": "2026-12-11T15:31:29.576Z"
+    }
+  },
+  "savedAt": "2026-12-11T16:08:19.393Z"
+}

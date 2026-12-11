@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Compass,
   HeartHandshake,
+  Layers,
   MessageSquare,
   Plus,
   Radio,
@@ -14,9 +15,11 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { authFetch } from '../lib/firebase.ts';
 import type {
   CalculationAuditItem,
   PersonalResonanceProfile,
+  PositionMeshesResponse,
   ResonanceMeshData,
 } from '../types/automind.ts';
 
@@ -29,7 +32,7 @@ interface ResonanceNetworkAppProps {
   onProfileUpdated: () => Promise<void>;
 }
 
-type RNTab = 'mesh' | 'fields' | 'astrology' | 'register-peer' | 'provenance';
+type RNTab = 'mesh' | 'positions-26' | 'fields' | 'astrology' | 'register-peer' | 'provenance';
 
 function WaveformSparkline({ values }: { values: number[] }) {
   if (!values || values.length === 0) return null;
@@ -68,6 +71,8 @@ export function ResonanceNetworkApp({
 }: ResonanceNetworkAppProps) {
   const [tab, setTab] = useState<RNTab>('mesh');
   const [mesh, setMesh] = useState<ResonanceMeshData | null>(null);
+  const [positionMeshes, setPositionMeshes] = useState<PositionMeshesResponse | null>(null);
+  const [positionFilter, setPositionFilter] = useState<'all' | 'Personality' | 'Design'>('all');
   const [loadingMesh, setLoadingMesh] = useState(false);
   const [astroSystem, setAstroSystem] = useState<'tropical' | 'sidereal' | 'draconic'>('tropical');
 
@@ -95,10 +100,18 @@ export function ResonanceNetworkApp({
   const loadMesh = useCallback(async () => {
     setLoadingMesh(true);
     try {
-      const res = await fetch(`/api/resonance/mesh?userId=${encodeURIComponent(userId)}`);
-      if (res.ok) {
-        const data = (await res.json()) as ResonanceMeshData;
+      const uid = encodeURIComponent(userId);
+      const [meshRes, posRes] = await Promise.all([
+        authFetch(`/api/resonance/mesh?userId=${uid}`),
+        authFetch(`/api/resonance/position-meshes?userId=${uid}`),
+      ]);
+      if (meshRes.ok) {
+        const data = (await meshRes.json()) as ResonanceMeshData;
         setMesh(data);
+      }
+      if (posRes.ok) {
+        const posData = (await posRes.json()) as PositionMeshesResponse;
+        setPositionMeshes(posData);
       }
     } finally {
       setLoadingMesh(false);
@@ -114,7 +127,7 @@ export function ResonanceNetworkApp({
     if (!postTitle.trim() || !postBody.trim()) return;
     setPosting(true);
     try {
-      const res = await fetch('/api/resonance/mesh/posts', {
+      const res = await authFetch('/api/resonance/mesh/posts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -138,7 +151,7 @@ export function ResonanceNetworkApp({
   };
 
   const handleAcknowledge = async (postId: string) => {
-    const res = await fetch(`/api/resonance/mesh/posts/${encodeURIComponent(postId)}/acknowledge`, {
+    const res = await authFetch(`/api/resonance/mesh/posts/${encodeURIComponent(postId)}/acknowledge`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId }),
@@ -152,7 +165,7 @@ export function ResonanceNetworkApp({
   const handleReply = async (postId: string) => {
     const body = (replyDrafts[postId] ?? '').trim();
     if (!body) return;
-    const res = await fetch(`/api/resonance/mesh/posts/${encodeURIComponent(postId)}/reply`, {
+    const res = await authFetch(`/api/resonance/mesh/posts/${encodeURIComponent(postId)}/reply`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, body }),
@@ -171,7 +184,7 @@ export function ResonanceNetworkApp({
     setPeerMessage(null);
     try {
       const peerId = `peer-${peerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}-${Date.now().toString(36).slice(-4)}`;
-      const res = await fetch('/api/resonance/profile', {
+      const res = await authFetch('/api/resonance/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -240,6 +253,7 @@ export function ResonanceNetworkApp({
         {(
           [
             { id: 'mesh', label: 'Positional Mesh', icon: Users },
+            { id: 'positions-26', label: '26 Position Meshes', icon: Layers },
             { id: 'fields', label: '9 Consciousness Fields', icon: Activity },
             { id: 'astrology', label: 'Astrology Triad', icon: Compass },
             { id: 'register-peer', label: 'Compare a Birth Chart', icon: Plus },
@@ -527,6 +541,115 @@ export function ResonanceNetworkApp({
                 })}
               </div>
             </div>
+          </div>
+        )}
+
+        {tab === 'positions-26' && (
+          <div className="space-y-4">
+            {!positionMeshes || !positionMeshes.registered ? (
+              <div className="p-6 rounded-xl bg-[#150F24] border border-[#2C1F45] text-sm text-[#B5A0CB]">
+                Configure your personal birth chart in Settings to instantiate your 26 independent overlapping positional meshes (13 Personality + 13 Design).
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#F6EFFC]">
+                      26 Overlapping Positional Meshes ({positionMeshes.uniqueGateMeshCount} Unique Gate Anchors ·{' '}
+                      {positionMeshes.overlappingGateCount} Multi-Position Overlaps)
+                    </h3>
+                    <p className="text-xs text-[#AD98C4] mt-0.5">{positionMeshes.architectureNote}</p>
+                  </div>
+                  <div className="flex items-center gap-1 bg-[#150F24] p-1 rounded-lg border border-[#2E2147]">
+                    {(['all', 'Personality', 'Design'] as const).map((side) => (
+                      <button
+                        key={side}
+                        type="button"
+                        onClick={() => setPositionFilter(side)}
+                        className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+                          positionFilter === side
+                            ? 'bg-[#7B2CBF] text-white'
+                            : 'text-[#B5A0CB] hover:text-white'
+                        }`}
+                      >
+                        {side === 'all' ? 'All 26' : side}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {positionMeshes.positions
+                    .filter((p) => positionFilter === 'all' || p.side === positionFilter)
+                    .map((pos) => (
+                      <div
+                        key={pos.positionKey}
+                        className="p-3.5 rounded-xl bg-[#161026] border border-[#2E2147] space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-semibold text-[#F6EFFC]">
+                              <span
+                                className={
+                                  pos.side === 'Design' ? 'text-[#E88CA8]' : 'text-[#C084FC]'
+                                }
+                              >
+                                {pos.side}
+                              </span>{' '}
+                              {pos.planet}
+                            </p>
+                            <p className="text-[11px] text-[#AD98C4]">
+                              Gate {pos.gate}.{pos.line} ({pos.keyword}) · {pos.center}
+                            </p>
+                          </div>
+                          <span className="text-[11px] font-mono text-[#34D399] tabular-nums">
+                            C{pos.color}·T{pos.tone}·B{pos.base}/5
+                          </span>
+                        </div>
+
+                        <div className="text-[11px] text-[#9E8AB5] flex flex-wrap gap-x-2.5 gap-y-0.5">
+                          <span>{pos.zodiacSign}</span>
+                          <span>H{pos.house12}</span>
+                          <span>
+                            Provenance:{' '}
+                            {pos.wheelProvenanceCode === 3
+                              ? 'Both (d+2p=3)'
+                              : pos.wheelProvenanceCode === 2
+                              ? 'Personality (2)'
+                              : 'Design (1)'}
+                          </span>
+                        </div>
+
+                        {pos.overlappingPositionsInSelf.length > 0 && (
+                          <p className="text-[11px] text-[#E0AAFF]">
+                            Overlaps self: {pos.overlappingPositionsInSelf.join(', ')}
+                          </p>
+                        )}
+
+                        <div className="pt-2 border-t border-[#291D3F] space-y-1 text-[11px] text-[#C8B4DC]">
+                          <p>
+                            Peers: <strong className="text-[#F6EFFC]">{pos.connectedPeers.length}</strong> · Apps:{' '}
+                            <strong className="text-[#F6EFFC]">{pos.connectedApps.length}</strong> · Lab:{' '}
+                            <strong className="text-[#F6EFFC]">{pos.connectedLabExperiments.length}</strong> · Notes:{' '}
+                            <strong className="text-[#F6EFFC]">{pos.connectedNotebookEntries.length}</strong> · Tools:{' '}
+                            <strong className="text-[#F6EFFC]">{pos.connectedConstituents.length}</strong>
+                          </p>
+                          {pos.connectedPeers.slice(0, 2).map((peer, idx) => (
+                            <p key={idx} className="text-[#6EE7B7]">
+                              ↔ {peer.name} ({peer.relationship === 'channel-bridge' ? `Channel ${peer.channelLabel}` : `Shared Gate ${peer.peerGate}`})
+                            </p>
+                          ))}
+                          {pos.connectedApps.slice(0, 2).map((app, idx) => (
+                            <p key={idx} className="text-[#C88FB8]">
+                              App: {app.name} ({app.state})
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </>
+            )}
           </div>
         )}
 

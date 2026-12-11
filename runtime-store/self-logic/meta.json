@@ -2,9 +2,64 @@
   "files": {
     "planner-heuristics.mjs": {
       "ontologicalAddress": "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482",
-      "version": 42,
-      "lastModified": "2026-12-11T15:33:03.883Z",
+      "version": 47,
+      "lastModified": "2026-12-11T16:08:54.002Z",
       "snapshots": [
+        {
+          "id": "snap-518b86ec",
+          "fileName": "planner-heuristics.mjs",
+          "version": 47,
+          "reason": "Adaptive weight update after ruleGuidedNormalization (success)",
+          "timestamp": "2026-12-11T16:08:54.002Z",
+          "testsPassed": true,
+          "rolledBack": false,
+          "codeHash": "52c5cde06012",
+          "diffSummary": "Updated STRATEGY_WEIGHTS -> {\"reuseExistingConstituent\":1.4,\"morphologicalComposition\":1.15,\"defensiveFallbackSynthesis\":2.6,\"ruleGuidedNormalization\":3}"
+        },
+        {
+          "id": "snap-0e5420fe",
+          "fileName": "planner-heuristics.mjs",
+          "version": 46,
+          "reason": "Adaptive weight update after ruleGuidedNormalization (success)",
+          "timestamp": "2026-12-11T16:08:20.678Z",
+          "testsPassed": true,
+          "rolledBack": false,
+          "codeHash": "4e5eca1f011f",
+          "diffSummary": "Updated STRATEGY_WEIGHTS -> {\"reuseExistingConstituent\":1.4,\"morphologicalComposition\":1.15,\"defensiveFallbackSynthesis\":2.6,\"ruleGuidedNormalization\":3}"
+        },
+        {
+          "id": "snap-25f34102",
+          "fileName": "planner-heuristics.mjs",
+          "version": 45,
+          "reason": "Adaptive weight update after ruleGuidedNormalization (success)",
+          "timestamp": "2026-12-11T16:08:20.536Z",
+          "testsPassed": true,
+          "rolledBack": false,
+          "codeHash": "c8bd0cc1688a",
+          "diffSummary": "Updated STRATEGY_WEIGHTS -> {\"reuseExistingConstituent\":1.4,\"morphologicalComposition\":1.15,\"defensiveFallbackSynthesis\":2.6,\"ruleGuidedNormalization\":3}"
+        },
+        {
+          "id": "snap-ed38b103",
+          "fileName": "planner-heuristics.mjs",
+          "version": 44,
+          "reason": "Adaptive weight update after ruleGuidedNormalization (success)",
+          "timestamp": "2026-12-11T16:08:19.949Z",
+          "testsPassed": true,
+          "rolledBack": false,
+          "codeHash": "4c85416b3276",
+          "diffSummary": "Updated STRATEGY_WEIGHTS -> {\"reuseExistingConstituent\":1.4,\"morphologicalComposition\":1.15,\"defensiveFallbackSynthesis\":2.45,\"ruleGuidedNormalization\":3}"
+        },
+        {
+          "id": "snap-d68dd38f",
+          "fileName": "planner-heuristics.mjs",
+          "version": 43,
+          "reason": "Adaptive weight update after ruleGuidedNormalization (success)",
+          "timestamp": "2026-12-11T16:08:19.886Z",
+          "testsPassed": true,
+          "rolledBack": false,
+          "codeHash": "f06dcacfcd59",
+          "diffSummary": "Updated STRATEGY_WEIGHTS -> {\"reuseExistingConstituent\":1.4,\"morphologicalComposition\":1.15,\"defensiveFallbackSynthesis\":2.45,\"ruleGuidedNormalization\":3}"
+        },
         {
           "id": "snap-48623279",
           "fileName": "planner-heuristics.mjs",
@@ -489,9 +544,20 @@
     },
     "learned-rules.mjs": {
       "ontologicalAddress": "sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c",
-      "version": 12,
-      "lastModified": "2026-12-11T15:33:03.397Z",
+      "version": 13,
+      "lastModified": "2026-12-11T16:08:20.150Z",
       "snapshots": [
+        {
+          "id": "snap-010a0e11",
+          "fileName": "learned-rules.mjs",
+          "version": 13,
+          "reason": "Compiled 8 active symbolic rule(s) into operational evaluator",
+          "timestamp": "2026-12-11T16:08:20.150Z",
+          "testsPassed": true,
+          "rolledBack": false,
+          "codeHash": "b38d9ba85b15",
+          "diffSummary": "Active rules: normalize-amount-cents, alias-sensor-id, alias-latency-ms, guard-anomaly-latency-ms, normalize-payout-cents, coerce-numeric-duration-ms, alias-event-code, alias-duration-ms"
+        },
         {
           "id": "snap-c9557600",
           "fileName": "learned-rules.mjs",

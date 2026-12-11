@@ -23,6 +23,7 @@ import type {
   HostSettings,
   PersonalResonanceProfile,
 } from '../types/automind.ts';
+import { authFetch } from '../lib/firebase.ts';
 import { GoogleSignInButton } from './DriveVaultApp.tsx';
 
 export type SettingsSection =
@@ -111,9 +112,9 @@ export function SettingsApp({
 
   const loadDiagnostics = useCallback(async () => {
     const [memRes, resRes, audRes] = await Promise.all([
-      fetch('/api/runtime/memory'),
-      fetch('/api/runtime/residents'),
-      fetch('/api/runtime/audit'),
+      authFetch('/api/runtime/memory'),
+      authFetch('/api/runtime/residents'),
+      authFetch('/api/runtime/audit'),
     ]);
     if (memRes.ok) setDiagMemory((await memRes.json()) as Record<string, unknown>);
     if (resRes.ok) {
@@ -132,7 +133,7 @@ export function SettingsApp({
   const handleRunMathVerify = async () => {
     setRunningDiag('math');
     try {
-      const res = await fetch('/api/runtime/math-verify', { method: 'POST' });
+      const res = await authFetch('/api/runtime/math-verify', { method: 'POST' });
       if (res.ok) setDiagMathReport((await res.json()) as Record<string, unknown>);
     } finally {
       setRunningDiag(null);
@@ -142,7 +143,7 @@ export function SettingsApp({
   const handleRunAcceptance = async () => {
     setRunningDiag('acceptance');
     try {
-      const res = await fetch('/api/runtime/verify-acceptance', { method: 'POST' });
+      const res = await authFetch('/api/runtime/verify-acceptance', { method: 'POST' });
       if (res.ok) setDiagAcceptance((await res.json()) as Record<string, unknown>);
     } finally {
       setRunningDiag(null);
@@ -673,7 +674,7 @@ export function SettingsApp({
               <div>
                 <h3 className="text-lg font-semibold text-[#F7F1FC]">Advanced · System Diagnostics</h3>
                 <p className="text-xs text-[#B5A0CB] mt-1">
-                  Native 256 MiB Linux container accounting, resident checkpoints, strict 5-Base mathematical verification, 18-probe runtime suite, and legacy audit records.
+                  Native 384 MiB Linux container accounting, resident checkpoints, strict 5-Base mathematical verification, 19-probe runtime suite, and legacy audit records.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -693,7 +694,7 @@ export function SettingsApp({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#7B2CBF] hover:bg-[#9333EA] text-white"
                 >
                   <Cpu className="w-3.5 h-3.5" />
-                  {runningDiag === 'acceptance' ? 'Running Probes...' : 'Run 18-Probe Acceptance Suite'}
+                  {runningDiag === 'acceptance' ? 'Running Probes...' : 'Run 19-Probe Acceptance Suite'}
                 </button>
               </div>
             </div>
@@ -719,7 +720,7 @@ export function SettingsApp({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-[#140E21] border border-[#2C1F45] space-y-2">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-[#34D399]">
-                  256 MiB Linux Container Memory Accounting
+                  384 MiB Linux Container Memory Accounting
                 </h4>
                 <pre className="text-[11px] font-mono text-[#D5C2EA] overflow-x-auto max-h-60 whitespace-pre-wrap">
                   {diagMemory ? JSON.stringify(diagMemory, null, 2) : 'Loading telemetry...'}
@@ -749,7 +750,7 @@ export function SettingsApp({
             {diagAcceptance && (
               <div className="p-4 rounded-xl bg-[#140E21] border border-[#442F6B] space-y-2">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-[#E0AAFF]">
-                  18-Probe Native Runtime Acceptance Suite
+                  19-Probe Native Runtime Acceptance Suite
                 </h4>
                 <pre className="text-[11px] font-mono text-[#DFC8F7] overflow-x-auto max-h-72 whitespace-pre-wrap">
                   {JSON.stringify(diagAcceptance, null, 2)}

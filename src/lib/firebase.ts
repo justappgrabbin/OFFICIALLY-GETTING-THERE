@@ -135,6 +135,27 @@ export async function logout(): Promise<void> {
   await auth.signOut();
 }
 
+/**
+ * Authenticated fetch helper that attaches the user's cryptographic Firebase ID token
+ * (`Authorization: Bearer <idToken>`) whenever signed in, enforcing strict server-side
+ * owner isolation orthogonal to resonance time-gating.
+ */
+export async function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers ?? {});
+  const currentUser = auth.currentUser;
+  if (currentUser) {
+    try {
+      const idToken = await currentUser.getIdToken();
+      if (idToken) {
+        headers.set('Authorization', `Bearer ${idToken}`);
+      }
+    } catch {
+      // Fallback without bearer header if token fetch temporarily fails
+    }
+  }
+  return fetch(input, { ...init, headers });
+}
+
 export interface CloudPersonalConfigDoc {
   uid: string;
   email: string;

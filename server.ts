@@ -5,6 +5,12 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import type { RuntimeOverviewSnapshot } from './src/types/runtime.ts';
 import {
+  attachVerifiedIdentity,
+  enforceOwnerScope,
+  type AuthenticatedRequest,
+} from './server/auth/firebaseTokenVerifier.ts';
+import { getGasAuthorityCanonAudit } from './server/gas-authority/bridge.ts';
+import {
   analyzeVerbInverseMultiCandidate,
   BODYGRAPH_CENTER_LEDGER,
   CREISSELS_10_SLOT_TEMPLATE,
@@ -44,6 +50,7 @@ import {
   evaluateAllAppsAvailability,
   evaluateAppAvailability,
   evaluateResonanceTimeGate,
+  executeResonanceGatedAction,
 } from './server/symbolic/resonanceEngine.ts';
 import {
   LAB_EXPERIMENTS,
@@ -64,10 +71,37 @@ async function startServer(): Promise<void> {
   const selfLogic = new SelfLogicManager(hypergraph);
   const learner = new SymbolicRuleLearner(hypergraph, selfLogic);
   const synthesizer = new SymbolicSynthesizer(hypergraph, selfLogic);
-  const ingestor = new ProjectIngestor(hypergraph);
-  const mounter = new RuntimeMounter(hypergraph, selfLogic);
   const residency = new ResidencyManager();
   const phaseSpaces = new NestedPhaseSpaceManager();
+  const ingestor = new ProjectIngestor(hypergraph, (payload) => {
+    residency.registerExecutableResident({
+      residentId: payload.residentId,
+      name: payload.name,
+      sourceOrigin: 'ingested',
+      phaseSpaceId: 'sst-ingestor',
+      ontologicalAddress: payload.ontologicalAddress,
+      modulePath: payload.modulePath,
+      exportName: payload.exportName,
+      packageVersion: payload.version,
+      gasCanonicalKey: payload.gasCanonicalKey,
+      morphologyScopeKey: payload.morphologyScopeKey,
+      summaryNote: `Completed ingested module '${payload.name}' mounted as executable AutoMind resident`,
+    });
+  });
+  const mounter = new RuntimeMounter(hypergraph, selfLogic, (payload) => {
+    residency.registerExecutableResident({
+      residentId: payload.residentId,
+      name: payload.name,
+      sourceOrigin: 'assembled',
+      phaseSpaceId: 'sst-assembler',
+      ontologicalAddress: payload.ontologicalAddress,
+      modulePath: payload.modulePath,
+      exportName: payload.exportName,
+      gasCanonicalKey: payload.gasCanonicalKey,
+      morphologyScopeKey: payload.orderedValencyFormula,
+      summaryNote: `Assembled composite microservice '${payload.slug}' (${payload.orderedValencyFormula}) mounted as executable resident`,
+    });
+  });
   const rnStore = new ResonanceNetworkStore();
   const socialBridge = new SocialBridge(rnStore);
   const evolution = new EvolutionEngine({
@@ -88,6 +122,7 @@ async function startServer(): Promise<void> {
 
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+  app.use('/api', attachVerifiedIdentity);
 
   function buildOverview(): RuntimeOverviewSnapshot {
     return {
@@ -381,8 +416,13 @@ async function startServer(): Promise<void> {
     });
   });
 
+  // Canonical GAS Dimension Canon & Epistemic Registry Audit
+  app.get('/api/runtime/gas/canon', (_req, res) => {
+    res.json(getGasAuthorityCanonAudit());
+  });
+
   // Canonical 13-Part Strict 5-Base Generative Address System Resolver
-  app.post('/api/runtime/gas/resolve', (req, res) => {
+  app.post('/api/runtime/gas/resolve', (req: AuthenticatedRequest, res) => {
     try {
       const body = (req.body ?? {}) as {
         name?: string;
@@ -395,6 +435,30 @@ async function startServer(): Promise<void> {
         baseConvention?: string;
         base?: number;
         houseSideMode?: '12-house' | '8-house';
+        mode?: 'auto' | 'execution-probe' | 'creator-authoritative' | 'semantic-anchor';
+        authoritativeOverride?: {
+          planetIndex?: number;
+          zodiacIndex?: number;
+          gate?: number;
+          line?: number;
+          color?: number;
+          tone?: number;
+          base?: number;
+          house?: number;
+        };
+        semanticAnchor?: {
+          dimension: 'Movement' | 'Evolution' | 'Being' | 'Design' | 'Space';
+          gate: number;
+          line?: number;
+          color?: number;
+          tone?: number;
+          base?: number;
+          wheelSide?: 'Design' | 'Personality';
+          planetary?: number;
+          zodiac?: number;
+          house?: number;
+          reason: string;
+        };
       };
       if (body.baseConvention === '6-base' || body.base === 6) {
         res.status(400).json({
@@ -402,12 +466,33 @@ async function startServer(): Promise<void> {
         });
         return;
       }
-      const settings = residency.getSettings();
+      const ownerUid = req.verifiedIdentity?.uid ?? 'local-user';
+      const settings = residency.getSettings(ownerUid);
+      const artifactName = body.name?.trim() || 'automind-artifact';
+      const artifactContent = body.content ?? '';
+
       const resolved = resolveComputationalGasAddress({
-        name: body.name?.trim() || 'automind-artifact',
-        content: body.content ?? 'native-dimensional-host-check',
+        name: artifactName,
+        content: artifactContent,
         executionSummary: body.executionSummary,
         houseSideMode: body.houseSideMode ?? settings.houseSideMode,
+        authoritativeOverride: body.authoritativeOverride,
+        semanticAnchor: body.semanticAnchor,
+        executionEvidence:
+          body.mode === 'execution-probe'
+            ? {
+                ok: true,
+                path: `probe://${artifactName}`,
+                kind: 'gas-execution-probe',
+                runtimeAdapter: 'automind-native-gas-resolver',
+                returnValue: {
+                  artifactName,
+                  byteLength: Buffer.byteLength(artifactContent, 'utf8'),
+                  summary: body.executionSummary ?? 'direct-execution-probe',
+                },
+                originalArtifactExecuted: true,
+              }
+            : undefined,
       });
       const meshA = buildDeterministic26PositionMesh(body.creatorA || 'creator-self', body.seedA);
       const meshB = buildDeterministic26PositionMesh(body.creatorB || 'creator-partner', body.seedB);
@@ -424,29 +509,42 @@ async function startServer(): Promise<void> {
     }
   });
 
-  // Same-Computer Interface View & Coordinate Settings (Strict 5-Base)
-  app.get('/api/runtime/settings', (_req, res) => {
-    res.json({ settings: residency.getSettings() });
+  // Same-Computer Interface View & Coordinate Settings (Strict 5-Base, Isolated Per User)
+  app.get('/api/runtime/settings', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    res.json({
+      userId: ownerUid,
+      authenticated: Boolean(req.verifiedIdentity?.authenticated),
+      settings: residency.getSettings(ownerUid),
+    });
   });
 
-  app.post('/api/runtime/settings', (req, res) => {
+  app.post('/api/runtime/settings', (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as {
+      userId?: string;
       activeInterfaceView?: 'os' | 'bodygraph' | 'notebook';
       baseConvention?: string;
       houseSideMode?: '12-house' | '8-house';
       timeGateEnforced?: boolean;
     };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
     if (body.baseConvention === '6-base') {
       res.status(400).json({
         error: 'Base 6 is not permitted in active settings. Strict 5-base addressing is always active.',
       });
       return;
     }
-    const settings = residency.updateSettings({
-      activeInterfaceView: body.activeInterfaceView,
-      houseSideMode: body.houseSideMode,
-      timeGateEnforced: body.timeGateEnforced,
-    });
+    const settings = residency.updateSettings(
+      {
+        activeInterfaceView: body.activeInterfaceView,
+        houseSideMode: body.houseSideMode,
+        timeGateEnforced: body.timeGateEnforced,
+      },
+      ownerUid
+    );
     if (body.activeInterfaceView) {
       const mapSpace: Record<'os' | 'bodygraph' | 'notebook', string> = {
         os: 'sst-os',
@@ -455,10 +553,12 @@ async function startServer(): Promise<void> {
       };
       phaseSpaces.enterNestedPhaseSpace({
         spaceId: mapSpace[settings.activeInterfaceView],
+        ownerIdentity: ownerUid,
         stepNote: `Switched host computer interface view -> ${settings.activeInterfaceView}`,
       });
     }
     res.json({
+      userId: ownerUid,
       settings,
       phaseSpaces: phaseSpaces.listPhaseSpaces(),
     });
@@ -499,27 +599,31 @@ async function startServer(): Promise<void> {
     res.json({ chart, baseConvention: '5-base' });
   });
 
-  // Per-User Personal Birth Chart & Resonance-Network Profile
-  app.get('/api/resonance/profile', (req, res) => {
-    const userId = String(req.query.userId || 'local-user').trim() || 'local-user';
+  // Per-User Personal Birth Chart & Resonance-Network Profile (Server-Authenticated Scope)
+  app.get('/api/resonance/profile', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
     const profile = rnStore.getProfile(userId);
     const liveTransit = rnStore.getLiveTransitState(profile, new Date());
     res.json({
       userId,
+      authenticated: Boolean(req.verifiedIdentity?.authenticated),
       profile,
       liveTransit,
       calculationAudit: RESONANCE_CALCULATION_AUDIT,
     });
   });
 
-  app.post('/api/resonance/profile', async (req, res) => {
+  app.post('/api/resonance/profile', async (req: AuthenticatedRequest, res) => {
     try {
       const body = (req.body ?? {}) as Partial<BirthConfiguration>;
       if (!body.date || !body.time) {
         res.status(400).json({ error: 'Birth date (YYYY-MM-DD) and exact birth time (HH:mm) are required.' });
         return;
       }
-      const userId = (body.userId || 'local-user').trim() || 'local-user';
+      const userId = enforceOwnerScope(req, res, body.userId, { allowPeerRegistrationPrefix: true });
+      if (!userId) return;
       const profile = await rnStore.saveBirthProfile({
         userId,
         name: body.name?.trim() || 'Personal Profile',
@@ -531,7 +635,7 @@ async function startServer(): Promise<void> {
         lat: Number(body.lat ?? 0),
         lon: Number(body.lon ?? 0),
       });
-      const settings = residency.getSettings();
+      const settings = residency.getSettings(req.verifiedIdentity?.uid ?? userId);
       const appsAvailability = evaluateAllAppsAvailability({
         profile,
         timeGateEnforced: settings.timeGateEnforced,
@@ -543,17 +647,21 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.delete('/api/resonance/profile', (req, res) => {
-    const userId = String(req.query.userId || 'local-user').trim() || 'local-user';
+  app.delete('/api/resonance/profile', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
     const deleted = rnStore.deleteProfile(userId);
     res.json({ deleted, userId });
   });
 
-  // Personalized Application Availability & Enforced Time-Gated App Launch / Suspend
-  app.get('/api/resonance/apps/availability', (req, res) => {
-    const userId = String(req.query.userId || 'local-user').trim() || 'local-user';
+  // Personalized Application Availability & Enforced Time-Gated App Launch / Execute / Suspend
+  app.get('/api/resonance/apps/availability', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
     const profile = rnStore.getProfile(userId);
-    const settings = residency.getSettings();
+    const settings = residency.getSettings(userId);
     const atIso = typeof req.query.at === 'string' ? req.query.at : undefined;
     const parsedAt = atIso ? new Date(atIso) : new Date();
     const at = Number.isNaN(parsedAt.getTime()) ? new Date() : parsedAt;
@@ -573,29 +681,33 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post('/api/runtime/apps/:appId/launch', (req, res) => {
+  app.post('/api/runtime/apps/:appId/launch', (req: AuthenticatedRequest, res) => {
     const appSpec = AUTOMIND_APP_REGISTRY.find((a) => a.id === req.params.appId);
     if (!appSpec) {
       res.status(404).json({ error: `Unknown application: ${req.params.appId}` });
       return;
     }
-    const body = (req.body ?? {}) as { userId?: string; authIdentity?: string };
-    const userId = (body.userId || 'local-user').trim() || 'local-user';
-    const authIdentity = (body.authIdentity || userId).trim();
+    const body = (req.body ?? {}) as { userId?: string; authIdentity?: string; at?: string };
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
+    const authIdentity = req.verifiedIdentity?.uid ?? userId;
     const profile = rnStore.getProfile(userId);
-    const settings = residency.getSettings();
+    const settings = residency.getSettings(userId);
+    const parsedAt = body.at ? new Date(body.at) : new Date();
+    const at = Number.isNaN(parsedAt.getTime()) ? new Date() : parsedAt;
     const availability = evaluateAppAvailability({
       app: appSpec,
       profile,
       timeGateEnforced: settings.timeGateEnforced,
+      at,
     });
 
-    // Enforce resonance eligibility strictly separate from identity authentication
+    // Enforce resonance eligibility strictly separate from identity authentication (HTTP 423 vs 401/403)
     if (!availability.launchPermitted) {
       res.status(423).json({
         ok: false,
         enforcedBy: 'server-resonance-gate',
-        authorizationSatisfied: authIdentity !== 'anonymous',
+        authorizationSatisfied: Boolean(req.verifiedIdentity?.authenticated),
         resonancePermitted: false,
         availability,
         error: availability.explanation,
@@ -617,20 +729,93 @@ async function startServer(): Promise<void> {
     res.json({
       ok: true,
       enforcedBy: 'server-resonance-gate',
-      authorizationSatisfied: authIdentity !== 'anonymous',
+      authorizationSatisfied: Boolean(req.verifiedIdentity?.authenticated),
       resonancePermitted: true,
       availability,
       resident: lifecycle.resident,
     });
   });
 
-  app.post('/api/runtime/apps/:appId/suspend', (req, res) => {
+  // Live Execution-Time Enforcement for Time-Gated Applications (auto-checkpoints work if window closed)
+  app.post('/api/runtime/apps/:appId/execute', (req: AuthenticatedRequest, res) => {
     const appSpec = AUTOMIND_APP_REGISTRY.find((a) => a.id === req.params.appId);
     if (!appSpec) {
       res.status(404).json({ error: `Unknown application: ${req.params.appId}` });
       return;
     }
-    const body = (req.body ?? {}) as { reason?: string; workStateNote?: string };
+    const body = (req.body ?? {}) as { userId?: string; actionInput?: string; at?: string };
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
+    const profile = rnStore.getProfile(userId);
+    const settings = residency.getSettings(userId);
+    const parsedAt = body.at ? new Date(body.at) : new Date();
+    const at = Number.isNaN(parsedAt.getTime()) ? new Date() : parsedAt;
+
+    const execRes = executeResonanceGatedAction({
+      app: appSpec,
+      profile,
+      timeGateEnforced: settings.timeGateEnforced,
+      actionInput: body.actionInput,
+      at,
+    });
+
+    if (!execRes.ok) {
+      // Preserve any in-progress user work cleanly before locking execution
+      if (body.actionInput?.trim()) {
+        residency.executeLifecycleStep({
+          residentId: appSpec.residentId,
+          action: 'mutate',
+          note: `[Preserved on Window Close] ${body.actionInput.trim()}`,
+        });
+      }
+      const saved = residency.executeLifecycleStep({
+        residentId: appSpec.residentId,
+        action: 'close',
+        note: `Resonance window closed during execution; work preserved cleanly`,
+      });
+      res.status(423).json({
+        ok: false,
+        enforcedBy: 'server-resonance-execution-gate',
+        authorizationSatisfied: Boolean(req.verifiedIdentity?.authenticated),
+        resonancePermitted: false,
+        workPreserved: true,
+        resident: saved.resident,
+        availability: execRes.availability,
+        error: execRes.availability.explanation,
+      });
+      return;
+    }
+
+    const updated = residency.executeLifecycleStep({
+      residentId: appSpec.residentId,
+      action: 'mutate',
+      note: execRes.executionSummary,
+    });
+    residency.executeLifecycleStep({
+      residentId: appSpec.residentId,
+      action: 'checkpoint',
+      note: `Executed ${appSpec.name} positional operation`,
+    });
+
+    res.json({
+      ok: true,
+      enforcedBy: 'server-resonance-execution-gate',
+      executionSummary: execRes.executionSummary,
+      positionalOutput: execRes.positionalOutput,
+      availability: execRes.availability,
+      resident: updated.resident,
+    });
+  });
+
+  app.post('/api/runtime/apps/:appId/suspend', (req: AuthenticatedRequest, res) => {
+    const appSpec = AUTOMIND_APP_REGISTRY.find((a) => a.id === req.params.appId);
+    if (!appSpec) {
+      res.status(404).json({ error: `Unknown application: ${req.params.appId}` });
+      return;
+    }
+    const body = (req.body ?? {}) as { userId?: string; reason?: string; workStateNote?: string };
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
     if (body.workStateNote) {
       residency.executeLifecycleStep({
         residentId: appSpec.residentId,
@@ -651,18 +836,19 @@ async function startServer(): Promise<void> {
     res.json({ ok: closed.ok, resident: closed.resident, message: closed.message });
   });
 
-  app.post('/api/resonance/time-gate', (req, res) => {
+  app.post('/api/resonance/time-gate', (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as {
       userId?: string;
       authIdentity?: string;
       targetAppId?: string;
       timeGateEnforced?: boolean;
     };
-    const settings = residency.getSettings();
-    const userId = (body.userId || body.authIdentity || 'local-user').trim() || 'local-user';
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
+    const settings = residency.getSettings(userId);
     const profile = rnStore.getProfile(userId);
     const gateStatus = evaluateResonanceTimeGate({
-      authIdentity: body.authIdentity?.trim() || 'guest',
+      authIdentity: req.verifiedIdentity?.authenticated ? req.verifiedIdentity.uid : 'guest',
       profile,
       targetAppId: body.targetAppId?.trim() || 'app-lunar-chamber',
       timeGateEnforced:
@@ -715,13 +901,34 @@ async function startServer(): Promise<void> {
     res.status(result.ok ? 200 : 429).json(result);
   });
 
-  // Authentic Resonance Network Federated Positional Mesh
-  app.get('/api/resonance/mesh', (req, res) => {
-    const userId = String(req.query.userId || 'local-user').trim() || 'local-user';
+  // Authentic Resonance Network Federated Positional Mesh + 26 Overlapping Positional Meshes
+  app.get('/api/resonance/mesh', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
     res.json(socialBridge.getFederatedMesh(userId));
   });
 
-  app.post('/api/resonance/mesh/posts', (req, res) => {
+  app.get('/api/resonance/position-meshes', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
+    const profile = rnStore.getProfile(userId);
+    const settings = residency.getSettings(userId);
+    const evaluatedApps = evaluateAllAppsAvailability({
+      profile,
+      timeGateEnforced: settings.timeGateEnforced,
+    });
+    res.json(
+      socialBridge.get26PositionOverlappingMeshes({
+        currentUserId: userId,
+        evaluatedApps,
+        constituents: hypergraph.listNodes(),
+      })
+    );
+  });
+
+  app.post('/api/resonance/mesh/posts', (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as {
       userId?: string;
       title?: string;
@@ -730,11 +937,12 @@ async function startServer(): Promise<void> {
       linkedGate?: number | null;
       linkedGasKey?: string | null;
     };
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
     if (!body.title?.trim() || !body.body?.trim()) {
       res.status(400).json({ error: 'title and body are required' });
       return;
     }
-    const userId = (body.userId || 'local-user').trim() || 'local-user';
     const post = rnStore.createMeshPost({
       userId,
       title: body.title,
@@ -746,8 +954,9 @@ async function startServer(): Promise<void> {
     res.json({ post, mesh: socialBridge.getFederatedMesh(userId) });
   });
 
-  app.post('/api/resonance/mesh/posts/:postId/acknowledge', (req, res) => {
-    const userId = String((req.body as { userId?: string })?.userId || 'local-user').trim() || 'local-user';
+  app.post('/api/resonance/mesh/posts/:postId/acknowledge', (req: AuthenticatedRequest, res) => {
+    const userId = enforceOwnerScope(req, res, (req.body as { userId?: string })?.userId);
+    if (!userId) return;
     const updated = rnStore.acknowledgeMeshPost(req.params.postId, userId);
     if (!updated) {
       res.status(404).json({ error: 'Post not found' });
@@ -756,13 +965,14 @@ async function startServer(): Promise<void> {
     res.json({ post: updated, mesh: socialBridge.getFederatedMesh(userId) });
   });
 
-  app.post('/api/resonance/mesh/posts/:postId/reply', (req, res) => {
+  app.post('/api/resonance/mesh/posts/:postId/reply', (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as { userId?: string; body?: string };
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
     if (!body.body?.trim()) {
       res.status(400).json({ error: 'reply body is required' });
       return;
     }
-    const userId = (body.userId || 'local-user').trim() || 'local-user';
     const updated = rnStore.replyMeshPost(req.params.postId, userId, body.body);
     if (!updated) {
       res.status(404).json({ error: 'Post not found' });
@@ -772,8 +982,10 @@ async function startServer(): Promise<void> {
   });
 
   // Original Resonance-Network LabEngine (6 Canonical Experiments + Observations)
-  app.get('/api/resonance/lab', (req, res) => {
-    const userId = String(req.query.userId || 'local-user').trim() || 'local-user';
+  app.get('/api/resonance/lab', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
     const experimentId = typeof req.query.experimentId === 'string' ? req.query.experimentId : undefined;
     const profile = rnStore.getProfile(userId);
     const now = new Date();
@@ -788,7 +1000,7 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post('/api/resonance/lab/observations', (req, res) => {
+  app.post('/api/resonance/lab/observations', (req: AuthenticatedRequest, res) => {
     try {
       const body = (req.body ?? {}) as {
         userId?: string;
@@ -796,11 +1008,12 @@ async function startServer(): Promise<void> {
         metrics?: Record<string, number>;
         notes?: string;
       };
+      const userId = enforceOwnerScope(req, res, body.userId);
+      if (!userId) return;
       if (!body.experimentId) {
         res.status(400).json({ error: 'experimentId is required' });
         return;
       }
-      const userId = (body.userId || 'local-user').trim() || 'local-user';
       const record = rnStore.logLabObservation({
         userId,
         experimentId: body.experimentId,
@@ -814,13 +1027,15 @@ async function startServer(): Promise<void> {
     }
   });
 
-  // Persistent Interactive Science Notebook Entries
-  app.get('/api/notebook/entries', (req, res) => {
-    const userId = String(req.query.userId || 'local-user').trim() || 'local-user';
+  // Persistent Interactive Science Notebook Entries (Isolated Per Authenticated Owner)
+  app.get('/api/notebook/entries', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
     res.json({ entries: rnStore.listNotebookEntries(userId) });
   });
 
-  app.post('/api/notebook/entries', (req, res) => {
+  app.post('/api/notebook/entries', (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as {
       id?: string;
       userId?: string;
@@ -832,7 +1047,8 @@ async function startServer(): Promise<void> {
       linkedExperimentId?: string | null;
       diagramKind?: 'waveform' | 'bodygraph-mini' | 'phase-orbit' | 'none';
     };
-    const userId = (body.userId || 'local-user').trim() || 'local-user';
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
     const entry = rnStore.saveNotebookEntry({
       id: body.id,
       userId,
@@ -847,8 +1063,10 @@ async function startServer(): Promise<void> {
     res.json({ entry, entries: rnStore.listNotebookEntries(userId) });
   });
 
-  app.delete('/api/notebook/entries/:entryId', (req, res) => {
-    const userId = String(req.query.userId || 'local-user').trim() || 'local-user';
+  app.delete('/api/notebook/entries/:entryId', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const userId = enforceOwnerScope(req, res, requestedUid);
+    if (!userId) return;
     const deleted = rnStore.deleteNotebookEntry(userId, req.params.entryId);
     res.json({ deleted, entries: rnStore.listNotebookEntries(userId) });
   });

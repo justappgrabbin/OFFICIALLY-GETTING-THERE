@@ -14,8 +14,14 @@ export type ResonanceAvailabilityState =
   | 'missing-configuration'
   | 'unresolved-eligibility';
 
+export type ResonanceRuleAuthority =
+  | 'always-open-core-tool'
+  | 'demonstration-positional-rule'
+  | 'unresolved-research-rule';
+
 export interface AppResonanceRule {
   kind: 'always-available' | 'transit-harmonic' | 'unresolved';
+  ruleAuthority?: ResonanceRuleAuthority;
   transitPlanets?: Array<'Sun' | 'Earth' | 'Moon' | 'Mercury' | 'Venus' | 'Mars' | 'Jupiter'>;
   matchMode?: 'natal-gate-or-channel' | 'channel-completion-only';
   requiredSpecificGates?: number[];
@@ -172,9 +178,10 @@ export const AUTOMIND_APP_REGISTRY: readonly AutoMindAppSpec[] = [
     phaseSpaceId: 'sst-notebook',
     resonanceRule: {
       kind: 'transit-harmonic',
+      ruleAuthority: 'demonstration-positional-rule',
       transitPlanets: ['Moon'],
       matchMode: 'natal-gate-or-channel',
-      ruleSummary: 'Requires live transiting Moon to occupy one of your registered natal Gates or complete one of the 36 Human Design channels with your chart.',
+      ruleSummary: 'Demonstration positional transit rule: requires live transiting Moon to occupy one of your registered natal Gates or complete one of the 36 Human Design channels with your chart.',
     },
   },
   {
@@ -188,9 +195,10 @@ export const AUTOMIND_APP_REGISTRY: readonly AutoMindAppSpec[] = [
     phaseSpaceId: 'sst-resonance-net',
     resonanceRule: {
       kind: 'transit-harmonic',
+      ruleAuthority: 'demonstration-positional-rule',
       transitPlanets: ['Sun', 'Mercury', 'Venus'],
       matchMode: 'natal-gate-or-channel',
-      ruleSummary: 'Requires transiting Sun, Mercury, or Venus to share a natal Gate or complete a BodyGraph channel with your registered birth chart.',
+      ruleSummary: 'Demonstration positional transit rule: requires transiting Sun, Mercury, or Venus to share a natal Gate or complete a BodyGraph channel with your registered birth chart.',
     },
   },
   {
@@ -204,9 +212,10 @@ export const AUTOMIND_APP_REGISTRY: readonly AutoMindAppSpec[] = [
     phaseSpaceId: 'sst-assembler',
     resonanceRule: {
       kind: 'transit-harmonic',
+      ruleAuthority: 'demonstration-positional-rule',
       transitPlanets: ['Sun', 'Earth'],
       matchMode: 'channel-completion-only',
-      ruleSummary: 'Requires transiting Sun or Earth to form a direct electromagnetic channel completion with one of your registered natal Gates.',
+      ruleSummary: 'Demonstration positional transit rule: requires transiting Sun or Earth to form a direct electromagnetic channel completion with one of your registered natal Gates.',
     },
   },
   {
@@ -220,6 +229,7 @@ export const AUTOMIND_APP_REGISTRY: readonly AutoMindAppSpec[] = [
     phaseSpaceId: 'sst-notebook',
     resonanceRule: {
       kind: 'unresolved',
+      ruleAuthority: 'unresolved-research-rule',
       ruleSummary: 'Unresolved positional eligibility rule.',
       unresolvedReason:
         'Multi-body phase-lock eligibility has not been established as a verified law yet. Opening times are intentionally omitted rather than invented.',
@@ -262,6 +272,11 @@ export interface EvaluatedAppAvailability {
   residentId: string;
   phaseSpaceId: string;
   state: ResonanceAvailabilityState;
+  ruleAuthority: ResonanceRuleAuthority;
+  registeredPositionalRequirements: {
+    transitPlanets: string[];
+    matchMode: string;
+  };
   statusLabel: string;
   launchPermitted: boolean;
   timeGateEnforced: boolean;
@@ -378,6 +393,19 @@ export function evaluateAppAvailability(params: {
   const now = params.at ?? new Date();
   const { app, profile, timeGateEnforced } = params;
 
+  const ruleAuthority: ResonanceRuleAuthority =
+    app.resonanceRule.ruleAuthority ??
+    (app.resonanceRule.kind === 'always-available'
+      ? 'always-open-core-tool'
+      : app.resonanceRule.kind === 'unresolved'
+      ? 'unresolved-research-rule'
+      : 'demonstration-positional-rule');
+
+  const registeredPositionalRequirements = {
+    transitPlanets: app.resonanceRule.transitPlanets ?? [],
+    matchMode: app.resonanceRule.matchMode ?? app.resonanceRule.kind,
+  };
+
   if (app.resonanceRule.kind === 'always-available') {
     return {
       appId: app.id,
@@ -389,6 +417,8 @@ export function evaluateAppAvailability(params: {
       residentId: app.residentId,
       phaseSpaceId: app.phaseSpaceId,
       state: 'available-now',
+      ruleAuthority,
+      registeredPositionalRequirements,
       statusLabel: 'Available now',
       launchPermitted: true,
       timeGateEnforced,
@@ -414,6 +444,8 @@ export function evaluateAppAvailability(params: {
       residentId: app.residentId,
       phaseSpaceId: app.phaseSpaceId,
       state: 'unresolved-eligibility',
+      ruleAuthority,
+      registeredPositionalRequirements,
       statusLabel: 'Unresolved eligibility',
       launchPermitted: false,
       timeGateEnforced,
@@ -441,6 +473,8 @@ export function evaluateAppAvailability(params: {
       residentId: app.residentId,
       phaseSpaceId: app.phaseSpaceId,
       state: 'missing-configuration',
+      ruleAuthority,
+      registeredPositionalRequirements,
       statusLabel: 'Missing birth chart',
       launchPermitted: false,
       timeGateEnforced,
@@ -492,6 +526,8 @@ export function evaluateAppAvailability(params: {
       residentId: app.residentId,
       phaseSpaceId: app.phaseSpaceId,
       state: 'available-now',
+      ruleAuthority,
+      registeredPositionalRequirements,
       statusLabel: availableUntil ? 'Available now' : 'Available now',
       launchPermitted: true,
       timeGateEnforced,
@@ -557,6 +593,8 @@ export function evaluateAppAvailability(params: {
     residentId: app.residentId,
     phaseSpaceId: app.phaseSpaceId,
     state: 'waiting-resonance',
+    ruleAuthority,
+    registeredPositionalRequirements,
     statusLabel: 'Waiting for resonance',
     launchPermitted: !timeGateEnforced,
     timeGateEnforced,
@@ -723,6 +761,108 @@ export function evaluateResonanceTimeGate(params: {
     accessGrantedByResonance: availability.launchPermitted,
     gateReason: availability.explanation,
     targetAppId: app.id,
+  };
+}
+
+/**
+ * Executes a real domain operation for a resonance-gated application,
+ * re-enforcing live positional eligibility at execution time (not just at launch).
+ */
+export function executeResonanceGatedAction(params: {
+  app: AutoMindAppSpec;
+  profile: CalculatedPersonalProfile | null;
+  timeGateEnforced: boolean;
+  actionInput?: string;
+  at?: Date;
+}): {
+  ok: boolean;
+  lockedByResonance?: boolean;
+  availability: EvaluatedAppAvailability;
+  executionSummary?: string;
+  positionalOutput?: Record<string, unknown>;
+} {
+  const now = params.at ?? new Date();
+  const availability = evaluateAppAvailability({
+    app: params.app,
+    profile: params.profile,
+    timeGateEnforced: params.timeGateEnforced,
+    at: now,
+  });
+
+  if (!availability.launchPermitted) {
+    return {
+      ok: false,
+      lockedByResonance: true,
+      availability,
+    };
+  }
+
+  const liveChart = calculateResonanceChartAt(now);
+  const lead = availability.activeRelationships[0] ?? null;
+
+  if (params.app.id === 'app-lunar-chamber') {
+    const moon = liveChart.personalityGates.find((g) => g.body === 'Moon');
+    const summary = moon
+      ? `Recorded live Lunar Transit snapshot: Moon in Gate ${moon.gate}.${moon.line} (${moon.hexagramName}, Color ${moon.color} · Tone ${moon.tone} · Base ${moon.base}/5, ${moon.zodiacSign})${lead ? ` — coupled with natal Gate ${lead.natalGate}` : ''}.`
+      : 'Recorded live Lunar Observation Chamber entry.';
+    return {
+      ok: true,
+      availability,
+      executionSummary: summary,
+      positionalOutput: {
+        recordedAt: now.toISOString(),
+        lunarActivation: moon ?? null,
+        activeRelationships: availability.activeRelationships,
+        observationNote: params.actionInput?.trim() || null,
+      },
+    };
+  }
+
+  if (params.app.id === 'app-harmonic-studio') {
+    const innerBodies = liveChart.personalityGates.filter((g) =>
+      ['Sun', 'Mercury', 'Venus'].includes(g.body)
+    );
+    const summary = `Synthesized Harmonic Channel study across ${innerBodies.map((b) => `${b.body} ${b.gate}.${b.line} (B${b.base})`).join(' · ')}${lead?.channelLabel ? ` completing Channel ${lead.channelLabel}` : ''}.`;
+    return {
+      ok: true,
+      availability,
+      executionSummary: summary,
+      positionalOutput: {
+        recordedAt: now.toISOString(),
+        harmonicBodies: innerBodies,
+        activeRelationships: availability.activeRelationships,
+        studioPrompt: params.actionInput?.trim() || null,
+      },
+    };
+  }
+
+  if (params.app.id === 'app-solar-composer') {
+    const sun = liveChart.personalityGates.find((g) => g.body === 'Sun');
+    const earth = liveChart.personalityGates.find((g) => g.body === 'Earth');
+    const summary = `Composed Solar/Earth Arc polarity: Sun ${sun?.gate ?? '—'}.${sun?.line ?? '—'} (Base ${sun?.base ?? '—'}/5) ↔ Earth ${earth?.gate ?? '—'}.${earth?.line ?? '—'} (Base ${earth?.base ?? '—'}/5)${lead?.channelLabel ? ` locking Channel ${lead.channelLabel}` : ''}.`;
+    return {
+      ok: true,
+      availability,
+      executionSummary: summary,
+      positionalOutput: {
+        recordedAt: now.toISOString(),
+        sun,
+        earth,
+        activeRelationships: availability.activeRelationships,
+        compositionInput: params.actionInput?.trim() || null,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    availability,
+    executionSummary: `Executed ${params.app.name} positional operation at ${now.toISOString()}.`,
+    positionalOutput: {
+      recordedAt: now.toISOString(),
+      activeRelationships: availability.activeRelationships,
+      input: params.actionInput?.trim() || null,
+    },
   };
 }
 
