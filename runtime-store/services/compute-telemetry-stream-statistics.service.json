@@ -1,0 +1,14 @@
+{
+  "slug": "compute-telemetry-stream-statistics",
+  "name": "compute-telemetry-stream-statistics",
+  "ontologicalAddress": "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@85b49a",
+  "modulePath": "/app/applet/runtime-store/modules/compute-telemetry-stream-statistics.mjs",
+  "exportName": "execute",
+  "description": "Compute telemetry stream statistics and detect latency anomalies",
+  "constituentDependencies": [
+    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@61e11d",
+    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@018341",
+    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@528751",
+    "sst://pa-mount/ba:compute-telemetry-stream-statist.a/e02@6482f3"
+  ]
+}

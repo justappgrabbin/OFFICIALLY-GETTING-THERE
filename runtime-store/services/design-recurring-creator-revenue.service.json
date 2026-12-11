@@ -1,0 +1,14 @@
+{
+  "slug": "design-recurring-creator-revenue",
+  "name": "design-recurring-creator-revenue",
+  "ontologicalAddress": "sst://pa-mount/ba:design-recurring-creator-revenue.a/e02@ac63ce",
+  "modulePath": "/app/applet/runtime-store/modules/design-recurring-creator-revenue.mjs",
+  "exportName": "execute",
+  "description": "Design a recurring creator revenue engine with verified pricing contracts",
+  "constituentDependencies": [
+    "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@0e255b",
+    "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@4ab229",
+    "sst://bu-law/bu:normalize-amount-cents.is-ik/e02@7e7802"
+  ]
+}

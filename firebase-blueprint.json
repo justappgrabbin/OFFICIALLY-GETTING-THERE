@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "UserPrivateConfig": {
+      "title": "UserPrivateConfig",
+      "description": "Per-user private AutoMind OS configuration, interface selection, and personal birth chart parameters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching the document ID." },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "activeInterfaceView": { "type": "string", "enum": ["os", "bodygraph", "notebook"] },
+        "houseSideMode": { "type": "string", "enum": ["12-house", "8-house"] },
+        "timeGateEnforced": { "type": "boolean" },
+        "driveConnected": { "type": "boolean" },
+        "birthDate": { "type": "string" },
+        "birthTime": { "type": "string" },
+        "birthplace": { "type": "string" },
+        "timezone": { "type": "string" },
+        "timezoneOffset": { "type": "number" },
+        "lat": { "type": "number" },
+        "lon": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "activeInterfaceView",
+        "houseSideMode",
+        "timeGateEnforced",
+        "driveConnected",
+        "birthDate",
+        "birthTime",
+        "birthplace",
+        "timezone",
+        "timezoneOffset",
+        "lat",
+        "lon",
+        "updatedAt"
+      ]
+    },
+    "NotebookEntry": {
+      "title": "NotebookEntry",
+      "description": "User-owned interactive Science Notebook page synced privately across sessions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of the entry author." },
+        "title": { "type": "string" },
+        "section": {
+          "type": "string",
+          "enum": [
+            "Field Notes",
+            "Consciousness Lab",
+            "Positional Diagrams",
+            "Address Grammar",
+            "Indiverse Sketches"
+          ]
+        },
+        "body": { "type": "string" },
+        "linkedGate": { "type": "number" },
+        "linkedGasKey": { "type": "string" },
+        "diagramKind": { "type": "string", "enum": ["waveform", "bodygraph-mini", "phase-orbit", "none"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "section", "body", "linkedGate", "linkedGasKey", "diagramKind", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateConfig" },
+      "description": "Strictly owner-scoped private user profile, interface preference, and birth chart coordinates."
+    },
+    "/notebook_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/NotebookEntry" },
+      "description": "Strictly owner-scoped interactive Science Notebook entries."
+    }
+  }
+}

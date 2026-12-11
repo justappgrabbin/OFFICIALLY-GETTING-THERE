@@ -1,0 +1,14 @@
+{
+  "slug": "evaluate-guarded-ratio-quotient",
+  "name": "evaluate-guarded-ratio-quotient",
+  "ontologicalAddress": "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@c9d61f",
+  "modulePath": "/app/applet/runtime-store/modules/evaluate-guarded-ratio-quotient.mjs",
+  "exportName": "execute",
+  "description": "Evaluate guarded ratio quotient with zero denominator",
+  "constituentDependencies": [
+    "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@4ab229",
+    "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@a4244e",
+    "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@6260a4",
+    "sst://pa-mount/ba:evaluate-guarded-ratio-quotient.a/e02@e017c7"
+  ]
+}

@@ -1,0 +1,559 @@
+{
+  "activeSpaceId": "sst-os",
+  "seq": 31,
+  "spaces": [
+    {
+      "id": "sst-root",
+      "name": "AutoMind Linux Host Container",
+      "parentSpaceId": null,
+      "childSpaceIds": [
+        "sst-os",
+        "sst-bodygraph",
+        "sst-notebook",
+        "sst-resonance-net",
+        "sst-self-builder",
+        "sst-indiverse"
+      ],
+      "enclosingContext": {
+        "outerDimension": "Movement",
+        "innerDimension": "Design",
+        "orderedIntersectionKey": "(Movement,Design)@d=3",
+        "creisselsAnchorSlot": 5,
+        "ownerIdentity": "automind-host",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Movement",
+        "tick": 1,
+        "coordinateKey": "sst://root/d0-movement/z10:+5",
+        "vector5d": [
+          0.32,
+          0.2,
+          0.18,
+          0.16,
+          0.14
+        ]
+      },
+      "residentAppId": null,
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 1,
+          "timestamp": "2026-12-11T14:46:41.526Z",
+          "kind": "enter",
+          "fromCoordinates": "boot:0",
+          "toCoordinates": "sst://root/d0-movement/z10:+5",
+          "summary": "Initialized root Semantic SpaceTime phase space"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:41.526Z",
+      "updatedAt": "2026-12-11T14:46:41.526Z"
+    },
+    {
+      "id": "sst-os",
+      "name": "OS View (Resonance / Smart Computer)",
+      "parentSpaceId": "sst-root",
+      "childSpaceIds": [],
+      "enclosingContext": {
+        "outerDimension": "Movement",
+        "innerDimension": "Space",
+        "orderedIntersectionKey": "(Movement,Space)@d=4",
+        "creisselsAnchorSlot": 5,
+        "ownerIdentity": "enclosing:sst-root->sst-os",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection",
+          "parent:sst-root"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Space",
+        "tick": 9,
+        "coordinateKey": "sst-os@t9#6161fa",
+        "vector5d": [
+          0.2535,
+          0.2,
+          0.1768,
+          0.173,
+          0.2168
+        ]
+      },
+      "residentAppId": "res-os-shell",
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 2,
+          "timestamp": "2026-12-11T14:46:41.526Z",
+          "kind": "enter",
+          "fromCoordinates": "sst://root/d0-movement/z10:+5",
+          "toCoordinates": "sst://root/sst-os/(Movement,Space)@d=4",
+          "summary": "Nested inside sst-root preserving enclosing invariants & identity"
+        },
+        {
+          "seq": 9,
+          "timestamp": "2026-12-11T14:46:45.877Z",
+          "kind": "step",
+          "fromCoordinates": "sst://root/sst-os/(Movement,Space)@d=4",
+          "toCoordinates": "sst-os@t2#9d3d50",
+          "summary": "Switched host computer interface view -> os"
+        },
+        {
+          "seq": 12,
+          "timestamp": "2026-12-11T14:46:46.988Z",
+          "kind": "step",
+          "fromCoordinates": "sst-os@t2#9d3d50",
+          "toCoordinates": "sst-os@t3#865803",
+          "summary": "Phase step preserving enclosing context (sst-root)"
+        },
+        {
+          "seq": 15,
+          "timestamp": "2026-12-11T14:46:59.549Z",
+          "kind": "step",
+          "fromCoordinates": "sst-os@t3#865803",
+          "toCoordinates": "sst-os@t4#a86973",
+          "summary": "Phase step preserving enclosing context (sst-root)"
+        },
+        {
+          "seq": 18,
+          "timestamp": "2026-12-11T14:47:30.929Z",
+          "kind": "step",
+          "fromCoordinates": "sst-os@t4#a86973",
+          "toCoordinates": "sst-os@t5#4e9c65",
+          "summary": "Phase step preserving enclosing context (sst-root)"
+        },
+        {
+          "seq": 21,
+          "timestamp": "2026-12-11T14:50:34.723Z",
+          "kind": "step",
+          "fromCoordinates": "sst-os@t5#4e9c65",
+          "toCoordinates": "sst-os@t6#729125",
+          "summary": "Switched host computer interface view -> os"
+        },
+        {
+          "seq": 26,
+          "timestamp": "2026-12-11T14:54:36.163Z",
+          "kind": "step",
+          "fromCoordinates": "sst-os@t6#729125",
+          "toCoordinates": "sst-os@t7#80caf7",
+          "summary": "Phase step preserving enclosing context (sst-root)"
+        },
+        {
+          "seq": 30,
+          "timestamp": "2026-12-11T15:33:04.008Z",
+          "kind": "step",
+          "fromCoordinates": "sst-os@t7#80caf7",
+          "toCoordinates": "sst-os@t8#f22c33",
+          "summary": "Phase step preserving enclosing context (sst-root)"
+        },
+        {
+          "seq": 31,
+          "timestamp": "2026-12-11T15:33:19.322Z",
+          "kind": "step",
+          "fromCoordinates": "sst-os@t8#f22c33",
+          "toCoordinates": "sst-os@t9#6161fa",
+          "summary": "Switched host computer interface view -> os"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:41.526Z",
+      "updatedAt": "2026-12-11T15:33:19.322Z"
+    },
+    {
+      "id": "sst-bodygraph",
+      "name": "BodyGraph View (Gaming Computer)",
+      "parentSpaceId": "sst-root",
+      "childSpaceIds": [],
+      "enclosingContext": {
+        "outerDimension": "Being",
+        "innerDimension": "Movement",
+        "orderedIntersectionKey": "(Being,Movement)@d=3",
+        "creisselsAnchorSlot": 0,
+        "ownerIdentity": "enclosing:sst-root->sst-bodygraph",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection",
+          "parent:sst-root"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Evolution",
+        "tick": 6,
+        "coordinateKey": "sst-bodygraph@t6#7f24a6",
+        "vector5d": [
+          0.2062,
+          0.201,
+          0.2238,
+          0.1707,
+          0.2184
+        ]
+      },
+      "residentAppId": "res-bodygraph-bench",
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 3,
+          "timestamp": "2026-12-11T14:46:41.526Z",
+          "kind": "enter",
+          "fromCoordinates": "sst://root/d0-movement/z10:+5",
+          "toCoordinates": "sst://root/sst-bodygraph/(Being,Movement)@d=3",
+          "summary": "Nested inside sst-root preserving enclosing invariants & identity"
+        },
+        {
+          "seq": 8,
+          "timestamp": "2026-12-11T14:46:45.849Z",
+          "kind": "step",
+          "fromCoordinates": "sst://root/sst-bodygraph/(Being,Movement)@d=3",
+          "toCoordinates": "sst-bodygraph@t2#897cca",
+          "summary": "Switched host computer interface view -> bodygraph"
+        },
+        {
+          "seq": 19,
+          "timestamp": "2026-12-11T14:50:33.393Z",
+          "kind": "step",
+          "fromCoordinates": "sst-bodygraph@t2#897cca",
+          "toCoordinates": "sst-bodygraph@t3#e04330",
+          "summary": "Switched host computer interface view -> bodygraph"
+        },
+        {
+          "seq": 20,
+          "timestamp": "2026-12-11T14:50:33.684Z",
+          "kind": "step",
+          "fromCoordinates": "sst-bodygraph@t3#e04330",
+          "toCoordinates": "sst-bodygraph@t4#1bac59",
+          "summary": "Switched host computer interface view -> bodygraph"
+        },
+        {
+          "seq": 22,
+          "timestamp": "2026-12-11T14:50:35.948Z",
+          "kind": "step",
+          "fromCoordinates": "sst-bodygraph@t4#1bac59",
+          "toCoordinates": "sst-bodygraph@t5#49d432",
+          "summary": "Switched host computer interface view -> bodygraph"
+        },
+        {
+          "seq": 27,
+          "timestamp": "2026-12-11T14:54:39.174Z",
+          "kind": "step",
+          "fromCoordinates": "sst-bodygraph@t5#49d432",
+          "toCoordinates": "sst-bodygraph@t6#7f24a6",
+          "summary": "Switched host computer interface view -> bodygraph"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:41.526Z",
+      "updatedAt": "2026-12-11T14:54:39.174Z"
+    },
+    {
+      "id": "sst-notebook",
+      "name": "Notebook View (Science Lab)",
+      "parentSpaceId": "sst-root",
+      "childSpaceIds": [],
+      "enclosingContext": {
+        "outerDimension": "Evolution",
+        "innerDimension": "Design",
+        "orderedIntersectionKey": "(Evolution,Design)@d=2",
+        "creisselsAnchorSlot": -4,
+        "ownerIdentity": "enclosing:sst-root->sst-notebook",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection",
+          "parent:sst-root"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Being",
+        "tick": 2,
+        "coordinateKey": "sst-notebook@t2#df8857",
+        "vector5d": [
+          0.1562,
+          0.2253,
+          0.221,
+          0.2043,
+          0.2133
+        ]
+      },
+      "residentAppId": "res-notebook-core",
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 4,
+          "timestamp": "2026-12-11T14:46:41.526Z",
+          "kind": "enter",
+          "fromCoordinates": "sst://root/d0-movement/z10:+5",
+          "toCoordinates": "sst://root/sst-notebook/(Evolution,Design)@d=2",
+          "summary": "Nested inside sst-root preserving enclosing invariants & identity"
+        },
+        {
+          "seq": 23,
+          "timestamp": "2026-12-11T14:50:36.724Z",
+          "kind": "step",
+          "fromCoordinates": "sst://root/sst-notebook/(Evolution,Design)@d=2",
+          "toCoordinates": "sst-notebook@t2#df8857",
+          "summary": "Switched host computer interface view -> notebook"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:41.526Z",
+      "updatedAt": "2026-12-11T14:50:36.724Z"
+    },
+    {
+      "id": "sst-resonance-net",
+      "name": "Resonance Network (Resident Social Program)",
+      "parentSpaceId": "sst-root",
+      "childSpaceIds": [
+        "sst-resonance-sub-audit"
+      ],
+      "enclosingContext": {
+        "outerDimension": "Space",
+        "innerDimension": "Movement",
+        "orderedIntersectionKey": "(Space,Movement)@d=1",
+        "creisselsAnchorSlot": 5,
+        "ownerIdentity": "enclosing:sst-root->sst-resonance-net",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection",
+          "parent:sst-root"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Evolution",
+        "tick": 6,
+        "coordinateKey": "sst-resonance-net@t6#e50479",
+        "vector5d": [
+          0.2063,
+          0.1636,
+          0.1585,
+          0.2141,
+          0.2774
+        ]
+      },
+      "residentAppId": "res-resonance-network",
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 5,
+          "timestamp": "2026-12-11T14:46:41.526Z",
+          "kind": "enter",
+          "fromCoordinates": "sst://root/d0-movement/z10:+5",
+          "toCoordinates": "sst://root/sst-resonance-net/(Space,Movement)@d=1",
+          "summary": "Nested inside sst-root preserving enclosing invariants & identity"
+        },
+        {
+          "seq": 10,
+          "timestamp": "2026-12-11T14:46:46.987Z",
+          "kind": "step",
+          "fromCoordinates": "sst://root/sst-resonance-net/(Space,Movement)@d=1",
+          "toCoordinates": "sst-resonance-net@t2#bd6e9a",
+          "summary": "Acceptance check: enter Resonance Network inside sst-root preserving invariants"
+        },
+        {
+          "seq": 13,
+          "timestamp": "2026-12-11T14:46:59.549Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-net@t2#bd6e9a",
+          "toCoordinates": "sst-resonance-net@t3#bac635",
+          "summary": "Acceptance check: enter Resonance Network inside sst-root preserving invariants"
+        },
+        {
+          "seq": 16,
+          "timestamp": "2026-12-11T14:47:30.929Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-net@t3#bac635",
+          "toCoordinates": "sst-resonance-net@t4#b2bdea",
+          "summary": "Acceptance check: enter Resonance Network inside sst-root preserving invariants"
+        },
+        {
+          "seq": 24,
+          "timestamp": "2026-12-11T14:54:36.163Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-net@t4#b2bdea",
+          "toCoordinates": "sst-resonance-net@t5#2f529a",
+          "summary": "Acceptance check: enter Resonance Network inside sst-root preserving invariants"
+        },
+        {
+          "seq": 28,
+          "timestamp": "2026-12-11T15:33:04.007Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-net@t5#2f529a",
+          "toCoordinates": "sst-resonance-net@t6#e50479",
+          "summary": "Acceptance check: enter Resonance Network inside sst-root preserving invariants"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:41.526Z",
+      "updatedAt": "2026-12-11T15:33:04.007Z"
+    },
+    {
+      "id": "sst-self-builder",
+      "name": "Symbolic Self-Builder Workbench",
+      "parentSpaceId": "sst-root",
+      "childSpaceIds": [],
+      "enclosingContext": {
+        "outerDimension": "Design",
+        "innerDimension": "Being",
+        "orderedIntersectionKey": "(Design,Being)@d=4",
+        "creisselsAnchorSlot": 0,
+        "ownerIdentity": "enclosing:sst-root->sst-self-builder",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection",
+          "parent:sst-root"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Design",
+        "tick": 1,
+        "coordinateKey": "sst://root/sst-self-builder/(Design,Being)@d=4",
+        "vector5d": [
+          0.2491,
+          0.1815,
+          0.2108,
+          0.2109,
+          0.1677
+        ]
+      },
+      "residentAppId": "res-self-builder",
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 6,
+          "timestamp": "2026-12-11T14:46:41.526Z",
+          "kind": "enter",
+          "fromCoordinates": "sst://root/d0-movement/z10:+5",
+          "toCoordinates": "sst://root/sst-self-builder/(Design,Being)@d=4",
+          "summary": "Nested inside sst-root preserving enclosing invariants & identity"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:41.526Z",
+      "updatedAt": "2026-12-11T14:46:41.526Z"
+    },
+    {
+      "id": "sst-indiverse",
+      "name": "YOU-N-I-VERSE Indiverse Sandbox",
+      "parentSpaceId": "sst-root",
+      "childSpaceIds": [],
+      "enclosingContext": {
+        "outerDimension": "Movement",
+        "innerDimension": "Evolution",
+        "orderedIntersectionKey": "(Movement,Evolution)@d=1",
+        "creisselsAnchorSlot": 5,
+        "ownerIdentity": "enclosing:sst-root->sst-indiverse",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection",
+          "parent:sst-root"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Movement",
+        "tick": 1,
+        "coordinateKey": "sst://root/sst-indiverse/(Movement,Evolution)@d=1",
+        "vector5d": [
+          0.2953,
+          0.2266,
+          0.1701,
+          0.1594,
+          0.1687
+        ]
+      },
+      "residentAppId": "res-indiverse-portal",
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 7,
+          "timestamp": "2026-12-11T14:46:41.526Z",
+          "kind": "enter",
+          "fromCoordinates": "sst://root/d0-movement/z10:+5",
+          "toCoordinates": "sst://root/sst-indiverse/(Movement,Evolution)@d=1",
+          "summary": "Nested inside sst-root preserving enclosing invariants & identity"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:41.526Z",
+      "updatedAt": "2026-12-11T14:46:41.526Z"
+    },
+    {
+      "id": "sst-resonance-sub-audit",
+      "name": "Nested Space (sst-resonance-sub-audit)",
+      "parentSpaceId": "sst-resonance-net",
+      "childSpaceIds": [],
+      "enclosingContext": {
+        "outerDimension": "Space",
+        "innerDimension": "Design",
+        "orderedIntersectionKey": "(Movement,Design)@d=3",
+        "creisselsAnchorSlot": 5,
+        "ownerIdentity": "enclosing:sst-root->sst-resonance-net",
+        "preservedInvariants": [
+          "zero-llm-native",
+          "256mb-ceiling",
+          "crt-z10-bijection",
+          "parent:sst-root",
+          "parent:sst-resonance-net"
+        ]
+      },
+      "currentPosition": {
+        "stage": "Evolution",
+        "tick": 6,
+        "coordinateKey": "sst-resonance-sub-audit@t6#25120f",
+        "vector5d": [
+          0.1604,
+          0.162,
+          0.1901,
+          0.2627,
+          0.2446
+        ]
+      },
+      "residentAppId": null,
+      "status": "active",
+      "transitions": [
+        {
+          "seq": 11,
+          "timestamp": "2026-12-11T14:46:46.988Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-net@t2#bd6e9a/sst-resonance-sub-audit",
+          "toCoordinates": "sst-resonance-sub-audit@t2#1b803d",
+          "summary": "Sub-phase transition inside Resonance Network"
+        },
+        {
+          "seq": 14,
+          "timestamp": "2026-12-11T14:46:59.549Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-sub-audit@t2#1b803d",
+          "toCoordinates": "sst-resonance-sub-audit@t3#9f39be",
+          "summary": "Sub-phase transition inside Resonance Network"
+        },
+        {
+          "seq": 17,
+          "timestamp": "2026-12-11T14:47:30.929Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-sub-audit@t3#9f39be",
+          "toCoordinates": "sst-resonance-sub-audit@t4#af774a",
+          "summary": "Sub-phase transition inside Resonance Network"
+        },
+        {
+          "seq": 25,
+          "timestamp": "2026-12-11T14:54:36.163Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-sub-audit@t4#af774a",
+          "toCoordinates": "sst-resonance-sub-audit@t5#8507aa",
+          "summary": "Sub-phase transition inside Resonance Network"
+        },
+        {
+          "seq": 29,
+          "timestamp": "2026-12-11T15:33:04.008Z",
+          "kind": "step",
+          "fromCoordinates": "sst-resonance-sub-audit@t5#8507aa",
+          "toCoordinates": "sst-resonance-sub-audit@t6#25120f",
+          "summary": "Sub-phase transition inside Resonance Network"
+        }
+      ],
+      "createdAt": "2026-12-11T14:46:46.988Z",
+      "updatedAt": "2026-12-11T15:33:04.008Z"
+    }
+  ]
+}

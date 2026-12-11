@@ -1,0 +1,25 @@
+{
+  "id": "res-resonance-network",
+  "name": "Resonance Network (Resident Social App)",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-resonance-net",
+  "ontologicalAddress": "sst://ku-flow/ba:resonance-network.an-is/e01@app002",
+  "checkpointVersion": 7,
+  "sharedData": {
+    "activeThesis": "13x2 planetary activations + time-gated harmonic creator mesh",
+    "notes": [
+      "Mounted inside AutoMind OS; unloads completely from RAM when closed without losing creator position state."
+    ],
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "Resonance Network (Resident Social App) Primary View",
+      "scrollOffset": 0,
+      "filterKey": "accepted-laws",
+      "savedAt": "2026-12-11T14:46:41.562Z"
+    }
+  },
+  "savedAt": "2026-12-11T15:33:04.027Z"
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "higher-order-telemetry-ratio",
+  "name": "higher-order-telemetry-ratio",
+  "ontologicalAddress": "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@43f158",
+  "modulePath": "/app/applet/runtime-store/modules/higher-order-telemetry-ratio.mjs",
+  "exportName": "execute",
+  "description": "Higher order telemetry ratio guarded pipeline",
+  "constituentDependencies": [
+    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d5d39b",
+    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@d6911e",
+    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@5210dc",
+    "sst://pa-mount/ba:higher-order-telemetry-ratio.an/e02@5cb626"
+  ]
+}

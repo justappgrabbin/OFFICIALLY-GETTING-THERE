@@ -1,0 +1,8 @@
+{
+  "name": "AutoMind",
+  "description": "Personal Semantic SpaceTime computer with five-base Generative Address System, Resonance Network, interactive BodyGraph, and laboratory Notebook.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

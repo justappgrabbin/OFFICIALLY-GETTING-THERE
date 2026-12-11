@@ -1,0 +1,15 @@
+{
+  "activeInterfaceView": "os",
+  "houseSideMode": "12-house",
+  "timeGateEnforced": true,
+  "updatedAt": "2026-12-11T15:33:19.321Z",
+  "legacyAuditRecords": [
+    {
+      "recordedAt": "2026-12-11T15:31:28.988Z",
+      "sourceFile": "runtime-store/host-settings.json",
+      "legacyField": "baseConvention",
+      "legacyValue": "6-base",
+      "resolution": "Preserved for historical audit only; active addressing migrated to strict 5-base."
+    }
+  ]
+}

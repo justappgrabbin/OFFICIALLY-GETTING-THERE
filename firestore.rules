@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users_private
+    // Document ID: {userId} (must match request.auth.uid)
+    // Fields: uid, email, displayName, activeInterfaceView, houseSideMode,
+    //         timeGateEnforced, driveConnected, birthDate, birthTime,
+    //         birthplace, timezone, timezoneOffset, lat, lon, updatedAt
+    //
+    // Collection: notebook_entries
+    // Document ID: {entryId}
+    // Fields: ownerId, title, section, body, linkedGate, linkedGasKey,
+    //         diagramKind, updatedAt
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource != null && resource.data.ownerId == request.auth.uid;
+    }
+
+    function isValidUserPrivateConfig(data, userId) {
+      let allowedKeys = [
+        'uid', 'email', 'displayName', 'activeInterfaceView', 'houseSideMode',
+        'timeGateEnforced', 'driveConnected', 'birthDate', 'birthTime',
+        'birthplace', 'timezone', 'timezoneOffset', 'lat', 'lon', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() <= 80
+        && data.activeInterfaceView in ['os', 'bodygraph', 'notebook']
+        && data.houseSideMode in ['12-house', '8-house']
+        && data.timeGateEnforced is bool
+        && data.driveConnected is bool
+        && data.birthDate is string && data.birthDate.size() <= 16
+        && data.birthTime is string && data.birthTime.size() <= 16
+        && data.birthplace is string && data.birthplace.size() <= 120
+        && data.timezone is string && data.timezone.size() <= 64
+        && data.timezoneOffset is number && data.timezoneOffset >= -14 && data.timezoneOffset <= 14
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lon is number && data.lon >= -180 && data.lon <= 180
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidNotebookEntry(data) {
+      let allowedKeys = [
+        'ownerId', 'title', 'section', 'body',
+        'linkedGate', 'linkedGasKey', 'diagramKind', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 140
+        && data.section in [
+          'Field Notes', 'Consciousness Lab', 'Positional Diagrams',
+          'Address Grammar', 'Indiverse Sketches'
+        ]
+        && data.body is string && data.body.size() <= 12000
+        && data.linkedGate is number && data.linkedGate >= 0 && data.linkedGate <= 64
+        && data.linkedGasKey is string && data.linkedGasKey.size() <= 160
+        && data.diagramKind in ['waveform', 'bodygraph-mini', 'phase-orbit', 'none']
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    match /users_private/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserPrivateConfig(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidUserPrivateConfig(request.resource.data, userId)
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if isOwner(userId);
+    }
+
+    match /notebook_entries/{entryId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidNotebookEntry(request.resource.data);
+      allow update: if isDocOwner()
+        && isValidNotebookEntry(request.resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isDocOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

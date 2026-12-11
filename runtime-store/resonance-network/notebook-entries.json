@@ -1,0 +1,15 @@
+[
+  {
+    "id": "note-welcome-verify-u",
+    "userId": "verify-user-1",
+    "title": "Research Log & Positional Baseline",
+    "section": "Field Notes",
+    "body": "Welcome to your AutoMind Laboratory Notebook.\n\nEvery entry saved here persists to your personal profile and shares state directly with the OS Desktop and BodyGraph interfaces.\n\n• Register your birth date, exact birth time, and birthplace in Settings to anchor your natal BodyGraph and 9 Consciousness Fields.\n• Switch to the Consciousness Lab tab to run the six Resonance Network observation experiments against live planetary transits.\n• Use Positional Diagrams and Address Grammar tabs to attach strict 5-base coordinates (Gate · Line · Color · Tone · Base 1–5) directly to your notes.",
+    "linkedGate": null,
+    "linkedGasKey": null,
+    "linkedExperimentId": null,
+    "diagramKind": "waveform",
+    "createdAt": "2026-12-11T15:33:03.017Z",
+    "updatedAt": "2026-12-11T15:33:03.017Z"
+  }
+]

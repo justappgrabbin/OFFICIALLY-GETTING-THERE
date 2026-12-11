@@ -1,0 +1,9 @@
+{
+  "slug": "order-pricing-scaffold-044f",
+  "name": "order-pricing-scaffold",
+  "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+  "modulePath": "/app/applet/runtime-store/ingested/ing-c883044f/completed-v1/index.ts.bundle.mjs",
+  "exportName": "priceOrder",
+  "description": "Completed & mounted ingested scaffold 'order-pricing-scaffold'",
+  "constituentDependencies": []
+}

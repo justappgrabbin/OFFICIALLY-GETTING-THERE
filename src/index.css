@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --am-canvas: #09070f;
+  --am-surface: #120e1c;
+  --am-surface-elevated: #1a1428;
+  --am-surface-plum: #211833;
+  --am-border: #2f2345;
+  --am-border-strong: #473569;
+  --am-text: #f3eef9;
+  --am-text-muted: #b6a4cc;
+  --am-text-dim: #8873a3;
+  --am-mauve: #c88fb8;
+  --am-purple: #7b2cbf;
+  --am-uv: #a855f7;
+  --am-uv-soft: #d8b4fe;
+  --am-available: #34d399;
+  --am-available-deep: #064e3b;
+  --am-waiting: #d8a373;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background-color: var(--am-canvas);
+  color: var(--am-text);
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile dark ruled laboratory notebook page */
+.notebook-paper {
+  background-color: #140f20;
+  background-image:
+    linear-gradient(90deg, transparent 42px, rgba(200, 143, 184, 0.22) 42px, rgba(200, 143, 184, 0.22) 43px, transparent 43px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(168, 85, 247, 0.11) 31px,
+      rgba(168, 85, 247, 0.11) 32px
+    );
+  background-size: 100% 100%, 100% 32px;
+}
+
+.notebook-spine {
+  background: linear-gradient(
+    90deg,
+    rgba(9, 7, 15, 0.85) 0%,
+    rgba(56, 36, 84, 0.55) 45%,
+    rgba(200, 143, 184, 0.22) 50%,
+    rgba(56, 36, 84, 0.5) 55%,
+    rgba(9, 7, 15, 0.85) 100%
+  );
+}
+
+/* Custom dark plum scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0a16;
+}
+::-webkit-scrollbar-thumb {
+  background: #33254c;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #533c7c;
+}

@@ -1,0 +1,1319 @@
+[
+  {
+    "id": "ing-653b5b9c",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-653b5b9c/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-653b5b9c/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-5b9c",
+    "version": 1,
+    "createdAt": "2026-12-11T04:20:04.129Z"
+  },
+  {
+    "id": "ing-5a77026b",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-5a77026b/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-5a77026b/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-026b",
+    "version": 1,
+    "createdAt": "2026-12-11T04:20:05.277Z"
+  },
+  {
+    "id": "ing-fd82e0a5",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-fd82e0a5/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-fd82e0a5/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-e0a5",
+    "version": 1,
+    "createdAt": "2026-12-11T04:42:15.549Z"
+  },
+  {
+    "id": "ing-12aca2af",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-12aca2af/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-12aca2af/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-a2af",
+    "version": 1,
+    "createdAt": "2026-12-11T14:11:38.481Z"
+  },
+  {
+    "id": "ing-47097dbb",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-47097dbb/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-47097dbb/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-47097dbb/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-47097dbb/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T14:11:38.912Z"
+  },
+  {
+    "id": "ing-854d3645",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-854d3645/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-854d3645/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-3645",
+    "version": 1,
+    "createdAt": "2026-12-11T14:12:45.725Z"
+  },
+  {
+    "id": "ing-6ebbe44d",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-6ebbe44d/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-6ebbe44d/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-6ebbe44d/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-6ebbe44d/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T14:12:46.198Z"
+  },
+  {
+    "id": "ing-797a051c",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-797a051c/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-797a051c/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-051c",
+    "version": 1,
+    "createdAt": "2026-12-11T14:39:02.042Z"
+  },
+  {
+    "id": "ing-4bbbd8e8",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-4bbbd8e8/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-4bbbd8e8/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-4bbbd8e8/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-4bbbd8e8/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T14:39:02.501Z"
+  },
+  {
+    "id": "ing-efcf2ac1",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-efcf2ac1/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-efcf2ac1/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-2ac1",
+    "version": 1,
+    "createdAt": "2026-12-11T14:46:46.496Z"
+  },
+  {
+    "id": "ing-00b97e52",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-00b97e52/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-00b97e52/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-00b97e52/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-00b97e52/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T14:46:46.944Z"
+  },
+  {
+    "id": "ing-c883044f",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-c883044f/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-c883044f/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-044f",
+    "version": 1,
+    "createdAt": "2026-12-11T14:46:59.095Z"
+  },
+  {
+    "id": "ing-e4e3d524",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-e4e3d524/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-e4e3d524/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-e4e3d524/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-e4e3d524/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T14:46:59.510Z"
+  },
+  {
+    "id": "ing-cb838780",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-cb838780/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-cb838780/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-8780",
+    "version": 1,
+    "createdAt": "2026-12-11T14:47:30.418Z"
+  },
+  {
+    "id": "ing-73b93bbf",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-73b93bbf/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-73b93bbf/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-73b93bbf/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-73b93bbf/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T14:47:30.877Z"
+  },
+  {
+    "id": "ing-eaf8adc1",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-eaf8adc1/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-eaf8adc1/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-adc1",
+    "version": 1,
+    "createdAt": "2026-12-11T14:54:35.664Z"
+  },
+  {
+    "id": "ing-d8c58ddc",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-d8c58ddc/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-d8c58ddc/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-d8c58ddc/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-d8c58ddc/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T14:54:36.103Z"
+  },
+  {
+    "id": "ing-5f536b19",
+    "name": "order-pricing-scaffold",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-5f536b19/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-5f536b19/completed-v1",
+    "originalFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  // TODO: implement regional tax calculation\n  throw new Error('Not implemented: computeTaxDollars');\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      }
+    ],
+    "completedFiles": [
+      {
+        "path": "types.ts",
+        "content": "export interface OrderLine {\n  sku: string;\n  unitPriceCents: number;\n  quantity: number;\n}\n\nexport interface PricedOrder {\n  orderId: string;\n  subtotalDollars: number;\n  discountDollars: number;\n  taxDollars: number;\n  totalDollars: number;\n  lineCount: number;\n}\n"
+      },
+      {
+        "path": "taxRules.ts",
+        "content": "// Incomplete tax module: stub needs deterministic completion\nexport function computeTaxDollars(taxableAmount: number, regionCode: string): number {\n  const rates: Record<string, number> = { 'US-CA': 0.0825, 'US-NY': 0.08875, 'US-TX': 0.0625, 'EU-DE': 0.19 };\n  const amount = Number.isFinite(Number(taxableAmount)) ? Number(taxableAmount) : 0;\n  const rate = rates[String(regionCode)] ?? 0.07;\n  return Number((amount * rate).toFixed(2));\n}\n"
+      },
+      {
+        "path": "index.ts",
+        "content": "import type { OrderLine, PricedOrder } from './types';\nimport { computeTaxDollars } from './taxRules';\nimport { computeBulkDiscount } from './discountEngine';\n\nexport function priceOrder(input: {\n  orderId: string;\n  regionCode?: string;\n  lines: OrderLine[];\n}): PricedOrder {\n  const lines = Array.isArray(input?.lines) ? input.lines : [];\n  const subtotalDollars = Number(\n    lines.reduce((sum, l) => sum + (Number(l.unitPriceCents) / 100) * Number(l.quantity), 0).toFixed(2)\n  );\n  const totalQty = lines.reduce((acc, l) => acc + Number(l.quantity), 0);\n  const discountDollars = computeBulkDiscount(subtotalDollars, totalQty);\n  const taxable = Math.max(0, Number((subtotalDollars - discountDollars).toFixed(2)));\n  const taxDollars = computeTaxDollars(taxable, input?.regionCode ?? 'US-CA');\n  const totalDollars = Number((taxable + taxDollars).toFixed(2));\n  return {\n    orderId: input?.orderId ?? 'ORD-000',\n    subtotalDollars,\n    discountDollars,\n    taxDollars,\n    totalDollars,\n    lineCount: lines.length,\n  };\n}\n"
+      },
+      {
+        "path": "discountEngine.ts",
+        "content": "// Autonomously synthesized missing module: discountEngine.ts\n\nexport function computeBulkDiscount(subtotal: number, totalQty: number): number {\n  const base = Number.isFinite(subtotal) ? subtotal : 0;\n  const qty = Number.isFinite(totalQty) ? totalQty : 0;\n  const rate = qty >= 10 ? 0.15 : qty >= 5 ? 0.1 : qty >= 3 ? 0.05 : 0;\n  return Number((base * rate).toFixed(2));\n}\n"
+      }
+    ],
+    "status": "completed",
+    "analysis": {
+      "implementedCapabilities": [
+        "index.ts:priceOrder"
+      ],
+      "incompleteStubs": [
+        {
+          "file": "taxRules.ts",
+          "symbol": "computeTaxDollars",
+          "reason": "Stub body throws Not implemented or contains TODO marker"
+        }
+      ],
+      "missingDependencies": [
+        "discountEngine.ts"
+      ],
+      "inferredExports": [
+        "OrderLine",
+        "PricedOrder",
+        "computeTaxDollars",
+        "priceOrder"
+      ]
+    },
+    "testResults": {
+      "passed": 2,
+      "failed": 0,
+      "details": [
+        {
+          "name": "esbuild-bundle",
+          "passed": true,
+          "output": "Bundled cleanly to index.ts.bundle.mjs"
+        },
+        {
+          "name": "execute:priceOrder",
+          "passed": true,
+          "output": "{\"orderId\":\"ORD-2026-01\",\"subtotalDollars\":120,\"discountDollars\":6,\"taxDollars\":9.41,\"totalDollars\":123.41,\"lineCount\":2}"
+        }
+      ]
+    },
+    "mountedSlug": "order-pricing-scaffold-6b19",
+    "version": 1,
+    "createdAt": "2026-12-11T15:33:03.332Z"
+  },
+  {
+    "id": "ing-5f940d02",
+    "name": "unsupported-opaque-artifact",
+    "ontologicalAddress": "sst://mu-scope/vi:unsupported-opaque-artifact.il/e02@c96490",
+    "originalDir": "/app/applet/runtime-store/ingested/ing-5f940d02/original",
+    "completedDir": "/app/applet/runtime-store/ingested/ing-5f940d02/completed-v1",
+    "originalFiles": [
+      {
+        "path": "telemetry_payload.bin",
+        "content": "AUTOMIND_OPAQUE_BIN_v1\u0000\u0001\u0002\u0003_RAW_SENSOR_FRAME_CRC9F"
+      },
+      {
+        "path": "notes.unknown",
+        "content": "Unrecognized grammar blob: <<SYS_FRAME_0x7F>> without executable TypeScript exports"
+      }
+    ],
+    "completedFiles": [],
+    "status": "unresolved",
+    "unresolvedDiagnostics": [
+      {
+        "file": "telemetry_payload.bin",
+        "reason": "Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-5f940d02/original/telemetry_payload.bin"
+      },
+      {
+        "file": "notes.unknown",
+        "reason": "Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication.",
+        "preservedOriginalPath": "/app/applet/runtime-store/ingested/ing-5f940d02/original/notes.unknown"
+      }
+    ],
+    "analysis": {
+      "implementedCapabilities": [],
+      "incompleteStubs": [],
+      "missingDependencies": [],
+      "inferredExports": []
+    },
+    "testResults": {
+      "passed": 0,
+      "failed": 0,
+      "details": [
+        {
+          "name": "preserve:telemetry_payload.bin",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Contains binary/control bytes; native TypeScript AST completion refuses to guess or corrupt binary payload."
+        },
+        {
+          "name": "preserve:notes.unknown",
+          "passed": true,
+          "output": "Preserved original intact as unresolved: Extension '.unknown' is not a natively compilable JS/TS module; preserved intact without fabrication."
+        }
+      ]
+    },
+    "version": 1,
+    "createdAt": "2026-12-11T15:33:03.900Z"
+  }
+]
