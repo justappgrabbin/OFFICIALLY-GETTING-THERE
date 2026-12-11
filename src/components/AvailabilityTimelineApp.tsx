@@ -422,7 +422,7 @@ export function AvailabilityTimelineApp({
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
-                {liveTransit.activations.slice(0, 8).map((act) => (
+                {(Array.isArray(liveTransit.activations) ? liveTransit.activations : []).slice(0, 8).map((act) => (
                   <div
                     key={act.planet}
                     className="px-2.5 py-1.5 rounded-lg bg-[#100B1C] border border-[#281D3E] flex items-center justify-between"

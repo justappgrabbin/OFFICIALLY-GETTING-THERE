@@ -1,16 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import { Calendar, Compass, Layers, Radio, Settings, Sparkles } from 'lucide-react';
 import type {
+  EvaluatedAppAvailability,
   LiveTransitState,
   PersonalResonanceProfile,
   PlanetaryActivation,
+  ZodiacSystemKey,
 } from '../types/automind.ts';
 
 interface BodyGraphExperienceProps {
   profile: PersonalResonanceProfile | null;
   liveTransit: LiveTransitState | null;
+  defaultZodiac?: ZodiacSystemKey;
+  appsAvailability?: EvaluatedAppAvailability[];
   standalone?: boolean;
   onOpenSettings: (section?: string) => void;
+  onQuickOpenApp?: (appId: string) => void;
   onSendGateToNotebook?: (gate: number, summary: string) => void;
 }
 
@@ -255,13 +260,17 @@ function renderCenterPolygon(
 export function BodyGraphExperience({
   profile,
   liveTransit,
+  defaultZodiac = 'tropical',
+  appsAvailability = [],
   standalone = false,
   onOpenSettings,
+  onQuickOpenApp,
   onSendGateToNotebook,
 }: BodyGraphExperienceProps) {
   const [selectedGate, setSelectedGate] = useState<number | null>(null);
   const [selectedCenter, setSelectedCenter] = useState<string | null>(null);
   const [showTransitOverlay, setShowTransitOverlay] = useState<boolean>(true);
+  const [activeZodiac, setActiveZodiac] = useState<ZodiacSystemKey>(defaultZodiac);
 
   const provenance = profile?.humanDesign.gateProvenance ?? {};
   const definedCenters = useMemo(() => {
@@ -383,7 +392,26 @@ export function BodyGraphExperience({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {standalone && onQuickOpenApp && (
+            <div className="hidden md:flex items-center gap-1 mr-1">
+              {[
+                { id: 'app-terminal', label: 'Terminal' },
+                { id: 'app-youniverse-browser', label: 'Studio' },
+                { id: 'app-resonance-network', label: 'Network' },
+                { id: 'app-notebook', label: 'Notebook' },
+              ].map((qa) => (
+                <button
+                  key={qa.id}
+                  type="button"
+                  onClick={() => onQuickOpenApp(qa.id)}
+                  className="px-2.5 py-1.5 text-[11px] rounded-lg bg-[#1A1329] hover:bg-[#281D3F] border border-[#342652] text-[#C8B4E3]"
+                >
+                  {qa.label}
+                </button>
+              ))}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setShowTransitOverlay((v) => !v)}
@@ -476,15 +504,42 @@ export function BodyGraphExperience({
         {/* Central 9-Center / 64-Gate / 36-Channel Interactive SVG Graph */}
         <section className="xl:col-span-6 bg-[#120E1C] border border-[#2B2040] rounded-xl p-4 flex flex-col items-center order-1 xl:order-2">
           <div className="w-full flex flex-wrap items-center justify-between gap-2 pb-3 mb-2 border-b border-[#251B38] text-xs text-[#B6A4CC]">
-            <span>
-              9 Centers · 64 Gates · 36 Channels · Strict 5-Base
-            </span>
+            <span>9 Centers · 64 Gates · 36 Channels · Strict 5-Base</span>
             <div className="flex items-center gap-3 text-[11px]">
               <span className="text-[#E8A4BD]">■ Design</span>
               <span className="text-[#C084FC]">■ Personality</span>
               <span className="text-[#34D399]">■ Live Transit</span>
             </div>
           </div>
+
+          {profile && (
+            <div className="w-full mb-2 flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#181128] border border-[#2D2047] text-[11px]">
+              <div className="flex items-center gap-1">
+                {(['tropical', 'sidereal', 'draconic', 'heliocentric'] as ZodiacSystemKey[]).map((z) => (
+                  <button
+                    key={z}
+                    type="button"
+                    onClick={() => setActiveZodiac(z)}
+                    className={`px-2 py-0.5 rounded capitalize ${
+                      activeZodiac === z ? 'bg-[#7B2CBF] text-white' : 'text-[#A592BA] hover:text-white'
+                    }`}
+                  >
+                    {z === 'heliocentric' ? 'Helio' : z}
+                  </button>
+                ))}
+              </div>
+              <span className="font-mono text-[#E0AAFF]">
+                {(() => {
+                  const list =
+                    activeZodiac === 'heliocentric'
+                      ? profile.astrology.heliocentric?.positions ?? []
+                      : profile.astrology[activeZodiac].positions;
+                  const anchor = list.find((p) => p.planet === (activeZodiac === 'heliocentric' ? 'Earth' : 'Sun'));
+                  return anchor ? `${anchor.planet}: ${anchor.sign} ${anchor.degree.toFixed(1)}°` : '4-Zodiac Active';
+                })()}
+              </span>
+            </div>
+          )}
 
           <div className="w-full max-w-[520px]">
             <svg
@@ -736,6 +791,14 @@ export function BodyGraphExperience({
                           {String(act.second).padStart(2, '0')}″.{String(act.arcSubdivision).padStart(2, '0')} ·
                           H{act.house12}/12 · H{act.house8}/8 · Base {act.base}/5
                         </div>
+                        <div className="text-[10px] text-[#B6A4CC] pt-1 border-t border-[#291E40]">
+                          <span className="text-[#34D399]">Harmony: {act.line}↔{act.line}</span>
+                          {' · '}
+                          <span className="text-[#C88FB8]">
+                            Resonance: {act.line}↔{act.line <= 3 ? act.line + 3 : act.line - 3}
+                          </span>
+                          {' (context-dependent)'}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -784,6 +847,62 @@ export function BodyGraphExperience({
                     );
                   })}
                 </div>
+
+                {/* Navigable Positional Resource & Application Portal */}
+                {onQuickOpenApp && (
+                  <div className="pt-2.5 border-t border-[#251B38] space-y-2">
+                    <div className="text-[11px] font-semibold text-[#34D399] flex items-center justify-between">
+                      <span>Gate {activeGateToInspect} Access Portal</span>
+                      <span className="text-[10px] text-[#9A84B8]">Shared Computer</span>
+                    </div>
+                    {(() => {
+                      const gateApps = appsAvailability.filter(
+                        (a) =>
+                          (Array.isArray(a.linkedGates) && a.linkedGates.includes(activeGateToInspect)) ||
+                          (a.activeRelationships ?? []).some(
+                            (r) => r.natalGate === activeGateToInspect || r.transitGate === activeGateToInspect
+                          )
+                      );
+                      return (
+                        <div className="space-y-1.5">
+                          {gateApps.length > 0 ? (
+                            gateApps.slice(0, 4).map((ga) => (
+                              <button
+                                key={ga.appId}
+                                type="button"
+                                onClick={() => onQuickOpenApp(ga.appId)}
+                                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#161028] hover:bg-[#23193E] border border-[#352659] text-left text-xs"
+                              >
+                                <span className="text-[#F3EEF9] truncate">{ga.name}</span>
+                                <span className="text-[10px] text-[#34D399] shrink-0">Open →</span>
+                              </button>
+                            ))
+                          ) : (
+                            <p className="text-[11px] text-[#9A84B8]">
+                              No specialized tool bound to Gate {activeGateToInspect} yet — construct one in Studio or explore peers in Resonance Network.
+                            </p>
+                          )}
+                          <div className="grid grid-cols-2 gap-1.5 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => onQuickOpenApp('app-resonance-network')}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#1B132C] hover:bg-[#271C40] border border-[#352554] text-[11px] text-[#DFC8F7]"
+                            >
+                              Mesh &amp; Peers →
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onQuickOpenApp('app-youniverse-browser')}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#1B132C] hover:bg-[#271C40] border border-[#352554] text-[11px] text-[#6EE7B7]"
+                            >
+                              Construct Tool →
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
 
                 {onSendGateToNotebook && (
                   <button

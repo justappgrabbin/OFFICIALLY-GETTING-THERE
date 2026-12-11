@@ -1,0 +1,29 @@
+{
+  "id": "res-app-610dbf75",
+  "name": "Resonance Field Workbench",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-app-610dbf75",
+  "ontologicalAddress": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+  "checkpointVersion": 1,
+  "sharedData": {
+    "activeThesis": "Installed multi-file app (4 files, Design)",
+    "notes": [
+      "Installed multi-file app (4 files, Design)"
+    ],
+    "modulePath": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/completed/index.ts.bundle.mjs",
+    "exportName": "runFieldWorkbench",
+    "gasCanonicalKey": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+    "morphologyScopeKey": "core-experientialprotocol::A∘R",
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "Resonance Field Workbench Resident View",
+      "scrollOffset": 0,
+      "filterKey": "executable",
+      "savedAt": "2026-12-11T17:06:02.045Z"
+    }
+  },
+  "savedAt": "2026-12-11T17:06:02.056Z"
+}

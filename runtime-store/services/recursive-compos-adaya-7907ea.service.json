@@ -1,0 +1,16 @@
+{
+  "slug": "recursive-compos-adaya-7907ea",
+  "name": "Recursive Synthesis Proof",
+  "ontologicalAddress": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+  "modulePath": "/app/applet/runtime-store/modules/recursive-compos-adaya-7907ea.mjs",
+  "exportName": "execute",
+  "description": "Rolled back to version 0",
+  "constituentDependencies": [
+    "scaffold-decision-compass",
+    "node-84b97397f4",
+    "node-d6108399ab",
+    "node-943edba7d9",
+    "node-7c9a3cb214"
+  ],
+  "lastInvokedAt": "2026-12-11T16:51:11.555Z"
+}

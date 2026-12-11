@@ -1,0 +1,15 @@
+{
+  "slug": "decision-clarity-adaya-9b5cc2",
+  "name": "Decision Compass · Clarity Proof",
+  "ontologicalAddress": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+  "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-9b5cc2.mjs",
+  "exportName": "execute",
+  "description": "Personalized decision-clarity composition (Evolution)",
+  "constituentDependencies": [
+    "scaffold-decision-compass",
+    "node-84b97397f4",
+    "node-d6108399ab",
+    "node-943edba7d9"
+  ],
+  "lastInvokedAt": "2026-12-11T16:51:11.124Z"
+}

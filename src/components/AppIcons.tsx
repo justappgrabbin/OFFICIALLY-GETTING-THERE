@@ -3,6 +3,7 @@ import {
   Clock,
   Cpu,
   FolderInput,
+  Globe,
   HardDrive,
   Lock,
   Moon,
@@ -10,6 +11,7 @@ import {
   Settings,
   Sparkles,
   Sun,
+  Terminal,
 } from 'lucide-react';
 import type { ResonanceAvailabilityState } from '../types/automind.ts';
 
@@ -59,6 +61,10 @@ export function AppIconArtwork({
 
   const renderFallbackGlyph = () => {
     switch (iconKey) {
+      case 'terminal':
+        return <Terminal className={`${iconSizeClass} text-[#34D399]`} />;
+      case 'youniverse-browser':
+        return <Globe className={`${iconSizeClass} text-[#E0AAFF]`} />;
       case 'availability':
         return <Clock className={`${iconSizeClass} text-[#34D399]`} />;
       case 'ingestor':

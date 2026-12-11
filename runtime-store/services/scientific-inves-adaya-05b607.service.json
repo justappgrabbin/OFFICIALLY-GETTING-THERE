@@ -1,0 +1,15 @@
+{
+  "slug": "scientific-inves-adaya-05b607",
+  "name": "Decision Compass · Science Proof",
+  "ontologicalAddress": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+  "modulePath": "/app/applet/runtime-store/modules/scientific-inves-adaya-05b607.mjs",
+  "exportName": "execute",
+  "description": "Personalized scientific-investigation composition (Design)",
+  "constituentDependencies": [
+    "scaffold-decision-compass",
+    "node-84b97397f4",
+    "node-d6108399ab",
+    "node-943edba7d9"
+  ],
+  "lastInvokedAt": "2026-12-11T16:51:11.269Z"
+}

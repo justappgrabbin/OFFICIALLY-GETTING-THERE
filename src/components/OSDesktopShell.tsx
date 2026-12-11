@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarClock,
-  Clock,
+  LayoutGrid,
   Lock,
   Maximize2,
   Minimize2,
@@ -14,10 +14,13 @@ import {
 import type { User } from 'firebase/auth';
 import type {
   EvaluatedAppAvailability,
+  HostSettings,
   NotebookEntry,
   PersonalResonanceProfile,
+  PositionalClockSnapshot,
 } from '../types/automind.ts';
 import { AppIconArtwork, WALLPAPER_URL } from './AppIcons.tsx';
+import { MandalaClockWidget } from './MandalaClock.tsx';
 
 export interface OSWindowItem {
   appId: string;
@@ -31,6 +34,8 @@ export interface OSWindowItem {
 interface OSDesktopShellProps {
   user: User | null;
   profile: PersonalResonanceProfile | null;
+  settings: HostSettings;
+  positionalClock: PositionalClockSnapshot | null;
   apps: EvaluatedAppAvailability[];
   notebookEntries: NotebookEntry[];
   windows: OSWindowItem[];
@@ -61,6 +66,8 @@ function formatShortTime(iso: string | null): string {
 export function OSDesktopShell({
   user,
   profile,
+  settings,
+  positionalClock,
   apps,
   notebookEntries,
   windows,
@@ -75,15 +82,9 @@ export function OSDesktopShell({
   onOpenSettings,
   renderWindowContent,
 }: OSDesktopShellProps) {
-  const [clock, setClock] = useState(() => new Date());
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [wallpaperFailed, setWallpaperFailed] = useState(false);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setClock(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -107,13 +108,13 @@ export function OSDesktopShell({
     [apps]
   );
 
+  // Simplified essential bottom dock (full catalog lives cleanly in the Launcher)
   const pinnedDockIds = [
+    'app-terminal',
+    'app-youniverse-browser',
     'app-resonance-network',
     'app-notebook',
     'app-bodygraph',
-    'app-availability',
-    'app-indiverse',
-    'app-drive-vault',
     'app-settings',
   ];
 
@@ -128,6 +129,31 @@ export function OSDesktopShell({
       .filter((a): a is EvaluatedAppAvailability => Boolean(a));
     return [...pinned, ...extraOpen];
   }, [apps, windows]);
+
+  const availableNowApps = useMemo(
+    () =>
+      apps.filter(
+        (a) =>
+          a.state === 'available-now' &&
+          (!searchTerm.trim() ||
+            a.name.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
+            a.subtitle.toLowerCase().includes(searchTerm.trim().toLowerCase()))
+      ),
+    [apps, searchTerm]
+  );
+
+  const installedOtherApps = useMemo(
+    () =>
+      apps.filter(
+        (a) =>
+          a.state !== 'available-now' &&
+          (!searchTerm.trim() ||
+            a.name.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
+            a.subtitle.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
+            a.statusLabel.toLowerCase().includes(searchTerm.trim().toLowerCase()))
+      ),
+    [apps, searchTerm]
+  );
 
   const filteredApps = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -239,13 +265,13 @@ export function OSDesktopShell({
             <Settings className="w-4 h-4" />
           </button>
 
-          {/* System Clock */}
-          <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums text-[#EFE5FA] pl-1">
-            <Clock className="w-3.5 h-3.5 text-[#C88FB8] hidden sm:block" />
-            <span>
-              {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-          </div>
+          {/* Positional Mandala Clock */}
+          <MandalaClockWidget
+            clock={positionalClock}
+            clockStyle={settings.clockStyle ?? 'mandala'}
+            defaultZodiac={settings.defaultZodiac ?? 'tropical'}
+            onOpenSettings={() => onOpenSettings('interface')}
+          />
         </div>
       </header>
 
@@ -271,76 +297,86 @@ export function OSDesktopShell({
             </div>
           )}
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4 max-w-5xl">
-            {apps.map((app) => {
-              const isGated = app.category === 'resonance-gated';
-              const isRunning = windows.some((w) => w.appId === app.appId);
-              return (
-                <button
-                  key={app.appId}
-                  type="button"
-                  onClick={() => void onLaunchApp(app.appId)}
-                  className="group flex flex-col items-center text-center gap-2 p-3 rounded-2xl hover:bg-[#1E1433]/70 border border-transparent hover:border-[#422E66]/70 transition-all focus:outline-none"
-                >
-                  <div className="group-hover:scale-105 transition-transform">
-                    <AppIconArtwork
-                      iconKey={app.iconKey}
-                      size="lg"
-                      availabilityState={app.state}
-                      showAvailabilityIndicator={isGated}
-                    />
-                  </div>
-                  <div className="space-y-0.5 w-full">
-                    <p className="text-xs font-medium text-[#F7F1FC] leading-tight line-clamp-2 drop-shadow">
-                      {app.shortName}
-                    </p>
-                    {isGated ? (
-                      <p
-                        className={`text-[10px] leading-tight truncate ${
-                          app.state === 'available-now'
-                            ? 'text-[#34D399]'
-                            : app.state === 'waiting-resonance'
-                            ? 'text-[#E8B89A]'
-                            : 'text-[#B5A0CB]'
-                        }`}
-                      >
-                        {app.state === 'available-now' && app.availableUntil
-                          ? `Open til ${formatShortTime(app.availableUntil)}`
-                          : app.state === 'waiting-resonance' && app.nextOpeningAt
-                          ? `Opens ${formatShortTime(app.nextOpeningAt)}`
-                          : app.statusLabel}
+          {settings.showDesktopIcons !== false ? (
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4 max-w-5xl">
+              {apps.map((app) => {
+                const isGated = app.category === 'resonance-gated';
+                const isRunning = windows.some((w) => w.appId === app.appId);
+                return (
+                  <button
+                    key={app.appId}
+                    type="button"
+                    onClick={() => void onLaunchApp(app.appId)}
+                    className="group flex flex-col items-center text-center gap-2 p-3 rounded-2xl hover:bg-[#1E1433]/70 border border-transparent hover:border-[#422E66]/70 transition-all focus:outline-none"
+                  >
+                    <div className="group-hover:scale-105 transition-transform">
+                      <AppIconArtwork
+                        iconKey={app.iconKey}
+                        size="lg"
+                        availabilityState={app.state}
+                        showAvailabilityIndicator={isGated}
+                      />
+                    </div>
+                    <div className="space-y-0.5 w-full">
+                      <p className="text-xs font-medium text-[#F7F1FC] leading-tight line-clamp-2 drop-shadow">
+                        {app.shortName}
                       </p>
-                    ) : isRunning ? (
-                      <p className="text-[10px] text-[#C084FC]">Open</p>
-                    ) : null}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                      {isGated ? (
+                        <p
+                          className={`text-[10px] leading-tight truncate ${
+                            app.state === 'available-now'
+                              ? 'text-[#34D399]'
+                              : app.state === 'waiting-resonance'
+                              ? 'text-[#E8B89A]'
+                              : 'text-[#B5A0CB]'
+                          }`}
+                        >
+                          {app.state === 'available-now' && app.availableUntil
+                            ? `Open til ${formatShortTime(app.availableUntil)}`
+                            : app.state === 'waiting-resonance' && app.nextOpeningAt
+                            ? `Opens ${formatShortTime(app.nextOpeningAt)}`
+                            : app.statusLabel}
+                        </p>
+                      ) : isRunning ? (
+                        <p className="text-[10px] text-[#C084FC]">Open</p>
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="h-[60vh] flex flex-col items-center justify-center text-center">
+              <button
+                type="button"
+                onClick={() => setLauncherOpen(true)}
+                className="px-4 py-2.5 rounded-2xl bg-[#161026]/85 hover:bg-[#22183B] border border-[#45306F] text-xs text-[#EFE5FA] flex items-center gap-2 backdrop-blur-md"
+              >
+                <LayoutGrid className="w-4 h-4 text-[#C084FC]" />
+                Open Application Launcher ({apps.length} installed)
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Open Application Windows */}
         {visibleWindows.map((win, idx) => {
           const isFocused = win.appId === activeWindowId;
-          const offset = (idx % 5) * 24;
+          const offset = (idx % 5) * 20;
           const desktopStyle = win.maximized
             ? 'md:inset-2'
-            : 'md:top-6 md:left-10 md:right-10 md:bottom-20';
+            : 'md:top-6 md:left-10 md:right-10 md:bottom-20 md:mt-[var(--win-offset)] md:ml-[var(--win-offset)]';
           return (
             <div
               key={win.appId}
               onMouseDown={() => onFocusWindow(win.appId)}
-              style={{
-                zIndex: win.zIndex,
-                ...(win.maximized
-                  ? {}
-                  : {
-                      marginTop: `${offset}px`,
-                      marginLeft: `${offset}px`,
-                    }),
-              }}
-              className={`absolute inset-0 ${desktopStyle} md:max-w-[1160px] md:mx-auto flex flex-col rounded-none md:rounded-2xl overflow-hidden bg-[#0E0A17] border transition-shadow ${
+              style={
+                {
+                  zIndex: win.zIndex,
+                  '--win-offset': win.maximized ? '0px' : `${offset}px`,
+                } as React.CSSProperties
+              }
+              className={`absolute inset-x-0 top-0 bottom-16 ${desktopStyle} md:max-w-[1160px] md:mx-auto flex flex-col rounded-none md:rounded-2xl overflow-hidden bg-[#0E0A17] border transition-shadow ${
                 isFocused
                   ? 'border-[#63439C] shadow-[0_24px_70px_rgba(6,3,14,0.88)]'
                   : 'border-[#332450] shadow-[0_14px_40px_rgba(6,3,14,0.65)]'
@@ -421,12 +457,15 @@ export function OSDesktopShell({
                 </button>
               </div>
 
-              <div className="max-h-96 overflow-y-auto p-3 space-y-3">
+              <div className="max-h-96 overflow-y-auto p-3 space-y-4">
                 <div className="space-y-1">
-                  <p className="px-2 text-[10px] font-semibold uppercase tracking-wider text-[#9E8AB5]">
-                    Applications
-                  </p>
-                  {filteredApps.map((app) => (
+                  <div className="px-2 flex items-center justify-between">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#34D399]">
+                      Available &amp; Relevant Now ({availableNowApps.length})
+                    </p>
+                    <span className="text-[10px] text-[#8E7AA6]">Ready to launch</span>
+                  </div>
+                  {availableNowApps.map((app) => (
                     <button
                       key={app.appId}
                       type="button"
@@ -449,16 +488,49 @@ export function OSDesktopShell({
                           <p className="text-[11px] text-[#A592BA] truncate">{app.subtitle}</p>
                         </div>
                       </div>
-                      <span
-                        className={`shrink-0 text-[11px] ${
-                          app.state === 'available-now' ? 'text-[#34D399]' : 'text-[#E8B89A]'
-                        }`}
-                      >
-                        {app.statusLabel}
-                      </span>
+                      <span className="shrink-0 text-[11px] text-[#34D399]">{app.statusLabel}</span>
                     </button>
                   ))}
                 </div>
+
+                {installedOtherApps.length > 0 && (
+                  <div className="space-y-1 pt-2 border-t border-[#2A1E40]">
+                    <div className="px-2 flex items-center justify-between">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#C88FB8]">
+                        Installed in Computer · Waiting Window ({installedOtherApps.length})
+                      </p>
+                      <span className="text-[10px] text-[#8E7AA6]">Exists on host</span>
+                    </div>
+                    {installedOtherApps.map((app) => (
+                      <button
+                        key={app.appId}
+                        type="button"
+                        onClick={() => {
+                          setLauncherOpen(false);
+                          setSearchTerm('');
+                          void onLaunchApp(app.appId);
+                        }}
+                        className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-[#23173A] text-left transition-colors opacity-85"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <AppIconArtwork
+                            iconKey={app.iconKey}
+                            size="sm"
+                            availabilityState={app.state}
+                            showAvailabilityIndicator
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[#F7F1FC] truncate">{app.name}</p>
+                            <p className="text-[11px] text-[#A592BA] truncate">
+                              {app.nextOpeningAt ? `Next window: ${formatShortTime(app.nextOpeningAt)}` : app.subtitle}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-[11px] text-[#E8B89A]">{app.statusLabel}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 {filteredEntries.length > 0 && (
                   <div className="space-y-1 pt-2 border-t border-[#2A1E40]">
@@ -569,6 +641,15 @@ export function OSDesktopShell({
           aria-label="AutoMind Dock"
           className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl bg-[#130D21]/90 backdrop-blur-xl border border-[#392859] shadow-[0_12px_40px_rgba(4,2,10,0.85)] overflow-x-auto max-w-full"
         >
+          <button
+            type="button"
+            onClick={() => setLauncherOpen((v) => !v)}
+            title="All Installed Applications (⌘K)"
+            className="p-2 rounded-xl bg-[#221638] hover:bg-[#312050] border border-[#442F6B] text-[#E0AAFF] transition-transform hover:-translate-y-1 shrink-0"
+          >
+            <LayoutGrid className="w-4 h-4" />
+          </button>
+          <span className="w-px h-6 bg-[#32234F] mx-0.5 shrink-0" />
           {dockApps.map((app) => {
             const win = windows.find((w) => w.appId === app.appId);
             const isActive = win && !win.minimized && activeWindowId === app.appId;

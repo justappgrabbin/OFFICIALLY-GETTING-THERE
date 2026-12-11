@@ -1,0 +1,29 @@
+{
+  "id": "res-ing-f845395a",
+  "name": "order-pricing-scaffold",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-ingestor",
+  "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+  "checkpointVersion": 1,
+  "sharedData": {
+    "activeThesis": "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident",
+    "notes": [
+      "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident"
+    ],
+    "modulePath": "/app/applet/runtime-store/ingested/ing-f845395a/completed-v1/index.ts.bundle.mjs",
+    "exportName": "priceOrder",
+    "gasCanonicalKey": "D06/Dim:Design/G13.3.3.1.4(b5)/Deg19[1-20]/47m56s.31/Vertical/Z03/H12/12",
+    "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "order-pricing-scaffold Resident View",
+      "scrollOffset": 0,
+      "filterKey": "executable",
+      "savedAt": "2026-12-11T16:53:08.860Z"
+    }
+  },
+  "savedAt": "2026-12-11T16:53:08.875Z"
+}

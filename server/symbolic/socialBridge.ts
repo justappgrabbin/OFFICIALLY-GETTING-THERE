@@ -6,6 +6,8 @@ import type {
 } from '../resonance-network/nodeRuntimeBridge.ts';
 import {
   LAB_EXPERIMENTS,
+  analyzeHarmonyVsResonance,
+  classifyLineHarmonyOrResonance,
   comparePersonalProfiles,
 } from '../resonance-network/nodeRuntimeBridge.ts';
 import { CHANNELS } from '../resonance-network/original/HumanDesignEngine.js';
@@ -18,6 +20,9 @@ export interface PositionMeshPeerLink {
   hdType: string;
   relationship: 'shared-gate' | 'channel-bridge';
   peerGate: number;
+  peerLine?: number;
+  lineDynamics?: 'Harmony' | 'Resonance' | 'Cross-Line';
+  linePairLabel?: string;
   channelLabel?: string;
   centers?: string;
 }
@@ -69,6 +74,12 @@ export interface IndividualPositionMesh {
     name: string;
     locus: string;
   }>;
+  connectedPods: Array<{
+    id: string;
+    name: string;
+    topic: string;
+    memberCount: number;
+  }>;
   totalMeshConnections: number;
 }
 
@@ -115,12 +126,34 @@ export class SocialBridge {
                 electromagneticChannels: comparison.electromagneticChannels,
                 electromagneticDetails: comparison.electromagneticDetails,
                 topFields: comparison.fields.slice(0, 3),
+                harmonyVsResonance: currentProfile ? analyzeHarmonyVsResonance(currentProfile, peer) : null,
               }
             : null,
         };
       });
 
+    const harmonyVsResonance = currentProfile
+      ? peers
+          .map((peer) => {
+            const hvr = peer.resonance?.harmonyVsResonance;
+            if (!hvr) return null;
+            return {
+              peerUserId: peer.userId,
+              peerName: peer.name,
+              peerHdType: peer.hdType,
+              harmonyCount: hvr.harmonyLinks.length,
+              resonanceCount: hvr.resonanceLinks.length,
+              crossLineCount: hvr.crossLineLinks.length,
+              neutralityNote: hvr.principleNote,
+              links: [...hvr.harmonyLinks, ...hvr.resonanceLinks, ...hvr.crossLineLinks],
+            };
+          })
+          .filter((item): item is NonNullable<typeof item> => Boolean(item))
+      : [];
+
     const posts: ResonanceMeshPost[] = this.rnStore.listMeshPosts();
+    const pods = this.rnStore.listPods();
+    const dailyLogs = this.rnStore.listDailyLogs(currentUserId);
     return {
       currentProfileRegistered: Boolean(currentProfile),
       currentProfileSummary: currentProfile
@@ -133,7 +166,10 @@ export class SocialBridge {
           }
         : null,
       peers,
+      harmonyVsResonance,
       posts,
+      pods,
+      dailyLogs,
     };
   }
 
@@ -169,6 +205,7 @@ export class SocialBridge {
     const allPeers = this.rnStore.listProfiles().filter((p) => p.userId !== params.currentUserId);
     const notes = this.rnStore.listNotebookEntries(params.currentUserId);
     const posts = this.rnStore.listMeshPosts();
+    const pods = this.rnStore.listPods();
 
     // Map Gate -> list of self position keys for overlap awareness
     const selfByGate = new Map<number, string[]>();
@@ -200,24 +237,35 @@ export class SocialBridge {
 
       const connectedPeers: PositionMeshPeerLink[] = [];
       for (const peer of allPeers) {
+        const peerActs = [...peer.humanDesign.personality, ...peer.humanDesign.design];
+        const peerMatch = peerActs.find((pa) => pa.gate === gate);
         const peerGates = new Set(peer.humanDesign.activeGates);
-        if (peerGates.has(gate)) {
+        if (peerMatch) {
+          const lineCls = classifyLineHarmonyOrResonance(act.line, peerMatch.line);
           connectedPeers.push({
             userId: peer.userId,
             name: peer.name,
             hdType: peer.humanDesign.type,
             relationship: 'shared-gate',
             peerGate: gate,
+            peerLine: peerMatch.line,
+            lineDynamics: lineCls.kind,
+            linePairLabel: lineCls.pairLabel,
           });
         }
         for (const bridge of channelPartners.get(gate) ?? []) {
           if (peerGates.has(bridge.partner)) {
+            const partnerAct = peerActs.find((pa) => pa.gate === bridge.partner);
+            const lineCls = partnerAct ? classifyLineHarmonyOrResonance(act.line, partnerAct.line) : null;
             connectedPeers.push({
               userId: peer.userId,
               name: peer.name,
               hdType: peer.humanDesign.type,
               relationship: 'channel-bridge',
               peerGate: bridge.partner,
+              peerLine: partnerAct?.line,
+              lineDynamics: lineCls?.kind,
+              linePairLabel: lineCls?.pairLabel,
               channelLabel: bridge.channelLabel,
               centers: bridge.centers,
             });
@@ -244,6 +292,16 @@ export class SocialBridge {
             name: app.name,
             state: app.state,
             linkKind: 'next-window-match',
+          });
+        } else if (
+          (Array.isArray(app.linkedGates) && app.linkedGates.includes(gate)) ||
+          (Array.isArray(app.linkedCenters) && app.linkedCenters.includes(act.center))
+        ) {
+          connectedApps.push({
+            appId: app.appId,
+            name: app.name,
+            state: app.state,
+            linkKind: 'planet-rule-anchor',
           });
         }
       }
@@ -286,13 +344,30 @@ export class SocialBridge {
           locus: c.locus,
         }));
 
+      const connectedPods = pods
+        .filter(
+          (pod) =>
+            pod.anchorGate === gate ||
+            pod.theme.toLowerCase().includes(act.center.toLowerCase()) ||
+            pod.theme.toLowerCase().includes(`gate ${gate}`) ||
+            pod.anchorGate === null
+        )
+        .slice(0, 4)
+        .map((pod) => ({
+          id: pod.id,
+          name: pod.name,
+          topic: pod.theme,
+          memberCount: pod.members.length,
+        }));
+
       const totalMeshConnections =
         connectedPeers.length +
         connectedApps.length +
         connectedLabExperiments.length +
         connectedNotebookEntries.length +
         connectedPosts.length +
-        connectedConstituents.length;
+        connectedConstituents.length +
+        connectedPods.length;
 
       return {
         positionIndex: idx + 1,
@@ -318,6 +393,7 @@ export class SocialBridge {
         connectedNotebookEntries,
         connectedPosts,
         connectedConstituents,
+        connectedPods,
         totalMeshConnections,
       };
     });

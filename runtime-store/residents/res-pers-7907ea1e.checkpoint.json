@@ -1,0 +1,29 @@
+{
+  "id": "res-pers-7907ea1e",
+  "name": "Recursive Synthesis Proof",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-comp-7907ea1e",
+  "ontologicalAddress": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+  "checkpointVersion": 1,
+  "sharedData": {
+    "activeThesis": "recursive-composition (Being) · 5 constituents",
+    "notes": [
+      "recursive-composition (Being) · 5 constituents"
+    ],
+    "modulePath": "/app/applet/runtime-store/modules/recursive-compos-adaya-7907ea.mjs",
+    "exportName": "execute",
+    "gasCanonicalKey": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+    "morphologyScopeKey": "scaffold-decision-compass-recursive-composition::C∘R∘S",
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "Recursive Synthesis Proof Resident View",
+      "scrollOffset": 0,
+      "filterKey": "executable",
+      "savedAt": "2026-12-11T16:51:11.417Z"
+    }
+  },
+  "savedAt": "2026-12-11T16:51:11.431Z"
+}

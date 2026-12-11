@@ -20,13 +20,15 @@ interface GasResolvedResult {
       | 'execution-derived'
       | 'semantic-placement'
       | 'unresolved-candidate';
-    provenanceDigestSha256: string;
+    contentSha256?: string;
+    provenanceDigestSha256?: string;
     canonicalKey: string | null;
     grammar12SlotSentence: string | null;
     lazyBigInt12House: string | null;
     lazyBigInt8House: string | null;
     unresolvedReason?: string;
-    epistemicNotice: string;
+    provenanceNote?: string;
+    epistemicNotice?: string;
     address: {
       planetary: number;
       wheelSide: 'Design' | 'Personality';
@@ -263,7 +265,7 @@ export function IndiverseApp({
                       fontSize="10"
                       fontWeight={isActive ? 600 : 400}
                     >
-                      {sp.name.slice(0, 22)}
+                      {(sp.name ?? sp.id ?? 'Space').slice(0, 22)}
                     </text>
                   </g>
                 );
@@ -449,7 +451,7 @@ export function IndiverseApp({
                       : 'Unresolved Candidate'}
                   </span>
                   <span className="font-mono text-[#9E8AB5]">
-                    SHA-256: {gasResult.gasAddress.provenanceDigestSha256.slice(0, 12)}
+                    SHA-256: {(gasResult.gasAddress.contentSha256 ?? gasResult.gasAddress.provenanceDigestSha256 ?? 'unavailable').slice(0, 12)}
                   </span>
                 </div>
 
@@ -459,7 +461,7 @@ export function IndiverseApp({
                       Placement intentionally held unresolved (no hash-fabricated semantic address)
                     </p>
                     <p className="text-[#B5A0CB] leading-relaxed">
-                      {gasResult.gasAddress.unresolvedReason ?? gasResult.gasAddress.epistemicNotice}
+                      {gasResult.gasAddress.unresolvedReason ?? gasResult.gasAddress.provenanceNote ?? gasResult.gasAddress.epistemicNotice}
                     </p>
                   </div>
                 ) : (

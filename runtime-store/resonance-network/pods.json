@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pod-1797007947979-bmli",
+    "name": "Verification Pod",
+    "theme": "Positional Inquiry",
+    "description": "",
+    "anchorGate": null,
+    "creatorUserId": "local-user",
+    "creatorName": "Adaya",
+    "members": [
+      {
+        "userId": "local-user",
+        "name": "Adaya",
+        "hdType": "Generator",
+        "joinedAt": "2026-12-11T16:52:27.979Z"
+      }
+    ],
+    "messages": [
+      {
+        "id": "pmsg-1797007947995-l51",
+        "authorUserId": "local-user",
+        "authorName": "Adaya",
+        "authorHdType": "Generator",
+        "body": "Testing live pod exchange.",
+        "linkedGate": null,
+        "createdAt": "2026-12-11T16:52:27.995Z"
+      }
+    ],
+    "createdAt": "2026-12-11T16:52:27.979Z"
+  },
+  {
+    "id": "pod-1797007937532-51st",
+    "name": "Verification Pod",
+    "theme": "Positional Inquiry",
+    "description": "",
+    "anchorGate": null,
+    "creatorUserId": "local-user",
+    "creatorName": "Adaya",
+    "members": [
+      {
+        "userId": "local-user",
+        "name": "Adaya",
+        "hdType": "Generator",
+        "joinedAt": "2026-12-11T16:52:17.532Z"
+      }
+    ],
+    "messages": [],
+    "createdAt": "2026-12-11T16:52:17.532Z"
+  }
+]

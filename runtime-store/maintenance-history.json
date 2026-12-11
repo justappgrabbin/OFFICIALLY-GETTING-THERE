@@ -1,0 +1,527 @@
+[
+  {
+    "cycleId": "maint-ea351e7d",
+    "executedAt": "2026-12-11T16:51:11.599Z",
+    "actionTaken": true,
+    "reason": "Executed 1 bounded maintenance action(s) with verification.",
+    "actions": [
+      {
+        "target": "self-logic-audit",
+        "action": "verified-self-logic-boundaries",
+        "verified": true,
+        "detail": "Verified 3 self-logic module(s) intact with rollback snapshots."
+      }
+    ],
+    "postObservation": {
+      "observedAt": "2026-12-11T16:51:11.599Z",
+      "healthy": false,
+      "effectiveHostMb": 185.17,
+      "ceilingMb": 384,
+      "withinCeiling": true,
+      "openResidentsCount": 0,
+      "totalResidentsCount": 24,
+      "ingestedProjectsCount": 24,
+      "mountedServicesCount": 23,
+      "issues": [
+        {
+          "id": "issue-proj-ing-abdc3c30",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-abdc3c30",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-57d5737f",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-57d5737f",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-5f940d02",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-5f940d02",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-d8c58ddc",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-d8c58ddc",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-73b93bbf",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-73b93bbf",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-e4e3d524",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-e4e3d524",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-00b97e52",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-00b97e52",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-4bbbd8e8",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-4bbbd8e8",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-6ebbe44d",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-6ebbe44d",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-47097dbb",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-47097dbb",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-svc-assemble-harmonic-telemetry-verifier",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "assemble-harmonic-telemetry-verifier",
+          "summary": "Mounted service 'assemble-harmonic-telemetry-verifier' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-audit-signal-filter-158a",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "audit-signal-filter-158a",
+          "summary": "Mounted service 'audit-signal-filter' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-compute-telemetry-stream-statistics",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "compute-telemetry-stream-statistics",
+          "summary": "Mounted service 'compute-telemetry-stream-statistics' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-decision-clarity-adaya-923199",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "decision-clarity-adaya-923199",
+          "summary": "Mounted service 'Decision Compass · Clarity Proof' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-decision-clarity-adaya-9b5cc2",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "decision-clarity-adaya-9b5cc2",
+          "summary": "Mounted service 'Decision Compass · Clarity Proof' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-design-recurring-creator-revenue",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "design-recurring-creator-revenue",
+          "summary": "Mounted service 'design-recurring-creator-revenue' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-evaluate-guarded-ratio-quotient",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "evaluate-guarded-ratio-quotient",
+          "summary": "Mounted service 'evaluate-guarded-ratio-quotient' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-higher-order-telemetry-ratio",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "higher-order-telemetry-ratio",
+          "summary": "Mounted service 'higher-order-telemetry-ratio' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-026b",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-026b",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-044f",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-044f",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-051c",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-051c",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-0f53",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-0f53",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        }
+      ],
+      "summary": "Detected 22 operational item(s) eligible for bounded autonomous maintenance."
+    }
+  },
+  {
+    "cycleId": "maint-89d16103",
+    "executedAt": "2026-12-11T16:51:33.130Z",
+    "actionTaken": true,
+    "reason": "Executed 1 bounded maintenance action(s) with verification.",
+    "actions": [
+      {
+        "target": "self-logic-audit",
+        "action": "verified-self-logic-boundaries",
+        "verified": true,
+        "detail": "Verified 3 self-logic module(s) intact with rollback snapshots."
+      }
+    ],
+    "postObservation": {
+      "observedAt": "2026-12-11T16:51:33.130Z",
+      "healthy": false,
+      "effectiveHostMb": 185.17,
+      "ceilingMb": 384,
+      "withinCeiling": true,
+      "openResidentsCount": 0,
+      "totalResidentsCount": 24,
+      "ingestedProjectsCount": 24,
+      "mountedServicesCount": 23,
+      "issues": [
+        {
+          "id": "issue-proj-ing-abdc3c30",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-abdc3c30",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-57d5737f",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-57d5737f",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-5f940d02",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-5f940d02",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-d8c58ddc",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-d8c58ddc",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-73b93bbf",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-73b93bbf",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-e4e3d524",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-e4e3d524",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-00b97e52",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-00b97e52",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-4bbbd8e8",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-4bbbd8e8",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-6ebbe44d",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-6ebbe44d",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-proj-ing-47097dbb",
+          "severity": "action-needed",
+          "category": "ingested-project",
+          "targetId": "ing-47097dbb",
+          "summary": "Ingested project 'unsupported-opaque-artifact' did not pass verification tests.",
+          "recommendedAction": "Run Automind-wb deterministic diagnosis and bounded primitive repair."
+        },
+        {
+          "id": "issue-svc-assemble-harmonic-telemetry-verifier",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "assemble-harmonic-telemetry-verifier",
+          "summary": "Mounted service 'assemble-harmonic-telemetry-verifier' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-audit-signal-filter-158a",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "audit-signal-filter-158a",
+          "summary": "Mounted service 'audit-signal-filter' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-compute-telemetry-stream-statistics",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "compute-telemetry-stream-statistics",
+          "summary": "Mounted service 'compute-telemetry-stream-statistics' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-decision-clarity-adaya-923199",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "decision-clarity-adaya-923199",
+          "summary": "Mounted service 'Decision Compass · Clarity Proof' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-decision-clarity-adaya-9b5cc2",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "decision-clarity-adaya-9b5cc2",
+          "summary": "Mounted service 'Decision Compass · Clarity Proof' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-design-recurring-creator-revenue",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "design-recurring-creator-revenue",
+          "summary": "Mounted service 'design-recurring-creator-revenue' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-evaluate-guarded-ratio-quotient",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "evaluate-guarded-ratio-quotient",
+          "summary": "Mounted service 'evaluate-guarded-ratio-quotient' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-higher-order-telemetry-ratio",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "higher-order-telemetry-ratio",
+          "summary": "Mounted service 'higher-order-telemetry-ratio' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-026b",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-026b",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-044f",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-044f",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-051c",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-051c",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-0f53",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-0f53",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        }
+      ],
+      "summary": "Detected 22 operational item(s) eligible for bounded autonomous maintenance."
+    }
+  },
+  {
+    "cycleId": "maint-a38022f9",
+    "executedAt": "2026-12-11T16:51:54.940Z",
+    "actionTaken": false,
+    "reason": "Operational state is healthy; autonomous maintainer declined unnecessary generation.",
+    "actions": [],
+    "postObservation": {
+      "observedAt": "2026-12-11T16:51:54.940Z",
+      "healthy": true,
+      "effectiveHostMb": 172.59,
+      "ceilingMb": 384,
+      "withinCeiling": true,
+      "openResidentsCount": 0,
+      "totalResidentsCount": 24,
+      "ingestedProjectsCount": 24,
+      "mountedServicesCount": 23,
+      "issues": [
+        {
+          "id": "issue-svc-assemble-harmonic-telemetry-verifier",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "assemble-harmonic-telemetry-verifier",
+          "summary": "Mounted service 'assemble-harmonic-telemetry-verifier' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-audit-signal-filter-158a",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "audit-signal-filter-158a",
+          "summary": "Mounted service 'audit-signal-filter' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-compute-telemetry-stream-statistics",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "compute-telemetry-stream-statistics",
+          "summary": "Mounted service 'compute-telemetry-stream-statistics' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-decision-clarity-adaya-923199",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "decision-clarity-adaya-923199",
+          "summary": "Mounted service 'Decision Compass · Clarity Proof' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-decision-clarity-adaya-9b5cc2",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "decision-clarity-adaya-9b5cc2",
+          "summary": "Mounted service 'Decision Compass · Clarity Proof' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-design-recurring-creator-revenue",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "design-recurring-creator-revenue",
+          "summary": "Mounted service 'design-recurring-creator-revenue' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-evaluate-guarded-ratio-quotient",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "evaluate-guarded-ratio-quotient",
+          "summary": "Mounted service 'evaluate-guarded-ratio-quotient' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-higher-order-telemetry-ratio",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "higher-order-telemetry-ratio",
+          "summary": "Mounted service 'higher-order-telemetry-ratio' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-026b",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-026b",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-044f",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-044f",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-051c",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-051c",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        },
+        {
+          "id": "issue-svc-order-pricing-scaffold-0f53",
+          "severity": "warning",
+          "category": "module-defect",
+          "targetId": "order-pricing-scaffold-0f53",
+          "summary": "Mounted service 'order-pricing-scaffold' flagged: Module lacks an executable export signature",
+          "recommendedAction": "Snapshot original and verify export / whitespace hygiene."
+        }
+      ],
+      "summary": "Host healthy (172.59/384 MiB, 0 open resident(s), 23 mounted service(s)). No unnecessary generation required."
+    }
+  }
+]

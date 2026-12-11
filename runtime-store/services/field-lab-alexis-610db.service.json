@@ -1,0 +1,15 @@
+{
+  "slug": "field-lab-alexis-610db",
+  "name": "Resonance Field Workbench",
+  "ontologicalAddress": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+  "modulePath": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/completed/index.ts.bundle.mjs",
+  "exportName": "runFieldWorkbench",
+  "description": "Multi-file Field Science & Experiential Protocol workbench restored from Resonance-Network (recovered v2)",
+  "constituentDependencies": [
+    "Core/ExperientialProtocol.ts",
+    "Core/FieldAnalyzer.ts",
+    "Core/TransitWindowEngine.ts",
+    "index.ts"
+  ],
+  "lastInvokedAt": "2026-12-11T17:06:40.511Z"
+}

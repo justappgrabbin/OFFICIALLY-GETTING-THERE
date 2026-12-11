@@ -1,0 +1,397 @@
+[
+  {
+    "id": "app-inst-610dbf75",
+    "sourceLibraryId": "lib-resonance-field-workbench",
+    "slug": "field-lab-alexis-610db",
+    "name": "Resonance Field Workbench",
+    "shortName": "Field Lab",
+    "subtitle": "Multi-file Field Science & Experiential Protocol workbench restored from Resonance-Network",
+    "category": "science",
+    "ownerUserId": "local-user",
+    "ownerDisplayName": "Alexis",
+    "experientialKind": "field-workbench",
+    "originalDir": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/original",
+    "completedDir": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/completed",
+    "entryFile": "index.ts",
+    "bundlePath": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/completed/index.ts.bundle.mjs",
+    "exportName": "runFieldWorkbench",
+    "mountedEndpoint": "/api/mounted/field-lab-alexis-610db",
+    "residentId": "res-app-610dbf75",
+    "phaseSpaceId": "sst-app-610dbf75",
+    "dimension": "Design",
+    "gasAddress": {
+      "authorityMode": "execution-derived",
+      "canonicalKey": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+      "grammar12SlotSentence": "Already complete, Virgo blends the field as Standstill through Completion, forcefully, I speak in a declarative register — my throat declares it.",
+      "contentSha256": "ff410aefa24d5f9fc929756731fdc1a88f1195fabc253ed740ad5cea9acd84ae",
+      "sourceAuthorityCommit": "ce1704d5d53d5729b499463f7eeaf5dcd5091550"
+    },
+    "morphology": {
+      "scopeKey": "core-experientialprotocol::A∘R",
+      "agreementClass": "vi-8",
+      "orderedValencyFormula": "A ∘ R ∘ C ∘ S ∘ C ∘ S ∘ A ∘ R",
+      "compatibilityVerified": true,
+      "constituentFiles": [
+        {
+          "relativePath": "Core/ExperientialProtocol.ts",
+          "exports": [
+            "personalizeExperientialGuidance",
+            "ExperientialGuidance"
+          ],
+          "imports": [],
+          "scopeKey": "core-experientialprotocol::A∘R",
+          "hadStubs": true,
+          "hadDefect": true
+        },
+        {
+          "relativePath": "Core/FieldAnalyzer.ts",
+          "exports": [
+            "extractObservationTags",
+            "computeFieldBalanceScore",
+            "FieldReading"
+          ],
+          "imports": [],
+          "scopeKey": "core-fieldanalyzer::C∘S",
+          "hadStubs": false,
+          "hadDefect": true
+        },
+        {
+          "relativePath": "Core/TransitWindowEngine.ts",
+          "exports": [
+            "evaluateExperimentWindow",
+            "FieldExperimentSpec"
+          ],
+          "imports": [],
+          "scopeKey": "core-transitwindowengine::C∘S",
+          "hadStubs": false,
+          "hadDefect": false
+        },
+        {
+          "relativePath": "index.ts",
+          "exports": [
+            "runFieldWorkbench",
+            "FieldWorkbenchInput"
+          ],
+          "imports": [
+            "./Core/FieldAnalyzer",
+            "./Core/TransitWindowEngine",
+            "./Core/ExperientialProtocol"
+          ],
+          "scopeKey": "index::A∘R",
+          "hadStubs": false,
+          "hadDefect": false
+        }
+      ]
+    },
+    "personalization": {
+      "personalized": true,
+      "hdType": "Projector",
+      "authority": "Emotional",
+      "profile": "6/3",
+      "dominantField": "Mind",
+      "linkedGates": [
+        46,
+        43,
+        29,
+        1,
+        15,
+        36,
+        23,
+        60,
+        19,
+        33,
+        24
+      ],
+      "linkedCenters": [
+        "Ajna",
+        "G Center",
+        "Sacral",
+        "Solar Plexus"
+      ],
+      "summary": "Calibrated for Alexis (Projector, Emotional Authority, 6/3, dominant field Mind) with 11 linked Gates in Design dimension."
+    },
+    "crossInterfaceBindings": {
+      "os": {
+        "windowTitle": "Resonance Field Workbench",
+        "launchable": true
+      },
+      "notebook": {
+        "labInstrumentTitle": "Resonance Field Workbench Instrument",
+        "linkedExperiments": [
+          "gate46-joy",
+          "gate43-clarity",
+          "gate29-perseverance",
+          "gate1-manifestation",
+          "gate15-synchronicity",
+          "gate36-crisis"
+        ]
+      },
+      "bodygraph": {
+        "linkedGates": [
+          46,
+          43,
+          29,
+          1,
+          15,
+          36,
+          23,
+          60,
+          19,
+          33,
+          24
+        ],
+        "linkedCenters": [
+          "Ajna",
+          "G Center",
+          "Sacral",
+          "Solar Plexus"
+        ],
+        "portalDescription": "Access Resonance Field Workbench directly from Gates 46, 43, 29, 1, 15, 36 or your 26 Positional Meshes."
+      }
+    },
+    "lifecycleSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Ingest Original Multi-File Application (Unflattened)",
+        "status": "passed",
+        "detail": "Preserved 4 original files verbatim under installed-apps/field-lab-alexis-610db/original (Core/ExperientialProtocol.ts, Core/FieldAnalyzer.ts, Core/TransitWindowEngine.ts, index.ts).",
+        "durationMs": 5,
+        "evidence": {
+          "fileCount": 4,
+          "preservedTree": [
+            "Core/ExperientialProtocol.ts",
+            "Core/FieldAnalyzer.ts",
+            "Core/TransitWindowEngine.ts",
+            "index.ts"
+          ]
+        }
+      },
+      {
+        "stepNumber": 2,
+        "title": "Analyze Functional & Experiential Architecture",
+        "status": "passed",
+        "detail": "Parsed 4 constituents via AST & Creissels 10-slot morphology (A ∘ R ∘ C ∘ S ∘ C ∘ S ∘ A ∘ R). Detected 1 unimplemented personalization stub(s) and 2 structural/runtime defect(s).",
+        "durationMs": 2,
+        "evidence": {
+          "orderedValencyFormula": "A ∘ R ∘ C ∘ S ∘ C ∘ S ∘ A ∘ R",
+          "stubFiles": [
+            "Core/ExperientialProtocol.ts"
+          ],
+          "defectFiles": [
+            "Core/ExperientialProtocol.ts (UNIMPLEMENTED_STUB)",
+            "Core/FieldAnalyzer.ts (WHITESPACE_SPLIT_BUG)"
+          ]
+        }
+      },
+      {
+        "stepNumber": 3,
+        "title": "Determine Personalized Functional Completions",
+        "status": "passed",
+        "detail": "Calibrated for Alexis (Projector, Emotional Authority, 6/3, dominant field Mind) with 11 linked Gates in Design dimension.",
+        "durationMs": 0,
+        "evidence": {
+          "personalized": true,
+          "dimension": "Design",
+          "linkedGates": [
+            46,
+            43,
+            29,
+            1,
+            15,
+            36,
+            23,
+            60
+          ]
+        }
+      },
+      {
+        "stepNumber": 4,
+        "title": "Construct & Test Personalized Completions",
+        "status": "passed",
+        "detail": "Completed 4 files, bundled with esbuild, and executed in isolated Node sandbox (80 ms).",
+        "durationMs": 891,
+        "evidence": {
+          "tagsVerified": [
+            "clarity",
+            "gate43",
+            "transit"
+          ],
+          "guidanceVerified": true
+        }
+      },
+      {
+        "stepNumber": 5,
+        "title": "Resolve Actual Execution Failures",
+        "status": "repaired",
+        "detail": "Observed real pre-repair failure (\"Not implemented: personalizeExperientialGuidance\"), diagnosed & repaired 2 constituent fault(s) deterministically via Automind-wb + Personalized Protocol, and verified passing execution.",
+        "durationMs": 80,
+        "evidence": {
+          "observedPreFailure": "Not implemented: personalizeExperientialGuidance",
+          "repairsCount": 2,
+          "repairedFiles": [
+            "Core/ExperientialProtocol.ts: UNIMPLEMENTED_STUB",
+            "Core/FieldAnalyzer.ts: WHITESPACE_SPLIT_BUG"
+          ]
+        }
+      },
+      {
+        "stepNumber": 6,
+        "title": "Register Canonical 5-Base GAS Address & Lineage",
+        "status": "passed",
+        "detail": "Registered execution-derived 5-Base GAS coordinate (D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12) and 4 constituent nodes in Hypergraph + Semantic SpaceTime (sst-app-610dbf75).",
+        "durationMs": 60,
+        "evidence": {
+          "gasCanonicalKey": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+          "compositeNodeId": "node-9ff2101870",
+          "constituentCount": 4
+        }
+      },
+      {
+        "stepNumber": 7,
+        "title": "Install into Shared Application Environment",
+        "status": "passed",
+        "detail": "Mounted live callable endpoint /api/mounted/field-lab-alexis-610db, registered Resident res-app-610dbf75, and published to the Shared Application Library.",
+        "durationMs": 14,
+        "evidence": {
+          "mountedEndpoint": "/api/mounted/field-lab-alexis-610db",
+          "residentId": "res-app-610dbf75"
+        }
+      },
+      {
+        "stepNumber": 8,
+        "title": "Bind OS, Notebook & BodyGraph Access",
+        "status": "passed",
+        "detail": "Bound same underlying resource across OS Launcher, Notebook Lab Instruments, and BodyGraph Gates [46, 43, 29, 1, 15, 36].",
+        "durationMs": 1
+      },
+      {
+        "stepNumber": 9,
+        "title": "Persist State & Executables Across Restarts",
+        "status": "passed",
+        "detail": "Persisted original source, completed bundle (index.ts.bundle.mjs), and registry entry to runtime-store/installed-apps/registry.json for automatic remounting on restart.",
+        "durationMs": 1
+      },
+      {
+        "stepNumber": 10,
+        "title": "Enable Autonomous Maintenance & Verified Recovery",
+        "status": "repaired",
+        "detail": "Detected live regression (\"Tag extraction regression detected: expected ['clarity','gate43','transit'], received [\"\",\"\",\"clarity\",\"\",\"\",\"gate43\",\"\",\"\",\"transit\",\"\",\"\"]\"), repaired deterministically, re-bundled, and verified healthy execution (v2).",
+        "durationMs": 1
+      }
+    ],
+    "repairHistory": [
+      {
+        "timestamp": "2026-12-11T17:06:01.583Z",
+        "file": "Core/ExperientialProtocol.ts",
+        "faultCategory": "UNIMPLEMENTED_STUB",
+        "observedFailure": "Not implemented: personalizeExperientialGuidance",
+        "repairApplied": "Synthesized personalized ExperientialProtocol for Alexis (Projector)",
+        "verifiedAfterRepair": true
+      },
+      {
+        "timestamp": "2026-12-11T17:06:01.848Z",
+        "file": "Core/FieldAnalyzer.ts",
+        "faultCategory": "WHITESPACE_SPLIT_BUG",
+        "observedFailure": "Naive .split(' ') returned empty strings on multi-space input.",
+        "repairApplied": "Automind-wb repaired via pipeline [TRIM -> SPLIT_WS]",
+        "verifiedAfterRepair": true,
+        "pipelineIds": [
+          "TRIM",
+          "SPLIT_WS"
+        ]
+      },
+      {
+        "timestamp": "2026-12-11T17:06:40.512Z",
+        "file": "Core/FieldAnalyzer.ts",
+        "faultCategory": "WHITESPACE_SPLIT_BUG",
+        "observedFailure": "Tag extraction regression detected: expected ['clarity','gate43','transit'], received [\"\",\"\",\"clarity\",\"\",\"\",\"gate43\",\"\",\"\",\"transit\",\"\",\"\"]",
+        "repairApplied": "Autonomous Maintenance diagnosed defect, repaired via Automind-wb, re-bundled & re-verified in sandbox.",
+        "verifiedAfterRepair": true
+      }
+    ],
+    "verificationOutput": {
+      "ok": true,
+      "appName": "Resonance Field Workbench",
+      "experiment": {
+        "id": "gate43-clarity",
+        "field": "Mind",
+        "gate": 43,
+        "planet": "Jupiter",
+        "title": "Gate 43 Insight Clarity",
+        "hypothesis": "When Gate 43 activates with Jupiter, conceptual clarity and breakthrough density shift measurably.",
+        "metric": "clarity"
+      },
+      "windowState": "natal-gate-active",
+      "natalActive": true,
+      "transitAligned": false,
+      "extractedTags": [
+        "clarity",
+        "gate43",
+        "transit"
+      ],
+      "fieldBalance": {
+        "averageEnergy": 0.713,
+        "coherence": 0.947,
+        "dominantField": "Mind"
+      },
+      "meanMetric": 7,
+      "guidance": {
+        "personalizedFor": "Alexis",
+        "hdType": "Projector",
+        "authority": "Emotional",
+        "profile": "6/3",
+        "strategyCue": "Observe the field deeply and share guidance where recognition and invitation are clear.",
+        "authorityCheck": "Allow the emotional wave to settle across at least one full cycle before locking conclusions.",
+        "inquiryPrompt": "During natal gate active on Gate 43 Insight Clarity, log baseline evidence around Mind so transit shifts stay measurable.",
+        "suggestedActions": [
+          "Capture a concrete 7-metric observation for Gate 43 Insight Clarity in Science Notebook.",
+          "Cross-check Gate alignment (Gates 23, 43, 60, 19) inside your BodyGraph portal.",
+          "Compare your current note (\"Verifying completed multi-file Resonance Field Workbench in isolated san\") against your previous 3 daily check-ins."
+        ],
+        "linkedGates": [
+          23,
+          43,
+          60,
+          19,
+          33,
+          24,
+          21,
+          22
+        ],
+        "liveSunGate": 26,
+        "harmonicPolarityNote": "Harmony (identical lines 1↔1..6↔6) brings shared wavelength; Resonance (complementary lines 1↔4, 2↔5, 3↔6) brings catalytic complementarity. Neither is universally superior."
+      },
+      "recordedAt": "2026-12-11T17:06:01.956Z"
+    },
+    "sessionRuns": [
+      {
+        "runAt": "2026-12-11T17:07:03.578Z",
+        "inputSummary": "gate43-clarity",
+        "outputSummary": "Executed cleanly (66 ms)",
+        "ok": true
+      },
+      {
+        "runAt": "2026-12-11T17:06:39.528Z",
+        "inputSummary": "exp-1",
+        "outputSummary": "Executed cleanly (105 ms)",
+        "ok": true
+      },
+      {
+        "runAt": "2026-12-11T17:06:02.189Z",
+        "inputSummary": "exp-1",
+        "outputSummary": "Executed cleanly (86 ms)",
+        "ok": true
+      },
+      {
+        "runAt": "2026-12-11T17:06:02.058Z",
+        "inputSummary": "Initial verification (gate43-clarity)",
+        "outputSummary": "Verified tags=[clarity, gate43, transit] · window=natal-gate-active",
+        "ok": true
+      }
+    ],
+    "healthStatus": "healthy",
+    "version": 2,
+    "installedAt": "2026-12-11T17:06:02.058Z",
+    "updatedAt": "2026-12-11T17:07:03.578Z"
+  }
+]

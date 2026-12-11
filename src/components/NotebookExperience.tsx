@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
 import type {
+  InstalledSharedAppRecord,
   LabExperimentEval,
   LabObservation,
   LiveTransitState,
@@ -17,15 +18,38 @@ import type {
   PersonalResonanceProfile,
 } from '../types/automind.ts';
 
+const LAB_SEVEN_METRICS = [
+  { key: 'joy', label: 'Joy' },
+  { key: 'trust', label: 'Trust' },
+  { key: 'clarity', label: 'Clarity' },
+  { key: 'energy', label: 'Energy' },
+  { key: 'completion', label: 'Completion' },
+  { key: 'synchronicity', label: 'Synchronicity' },
+  { key: 'volatility', label: 'Volatility' },
+] as const;
+
+function computeEvidenceStage(count: number): {
+  stage: 'Predicted' | 'Observed' | 'Replicated' | 'Generalized' | 'Established';
+  color: string;
+} {
+  if (count >= 12) return { stage: 'Established', color: 'text-[#34D399]' };
+  if (count >= 7) return { stage: 'Generalized', color: 'text-[#6EE7B7]' };
+  if (count >= 4) return { stage: 'Replicated', color: 'text-[#E0AAFF]' };
+  if (count >= 1) return { stage: 'Observed', color: 'text-[#C88FB8]' };
+  return { stage: 'Predicted', color: 'text-[#9A84B8]' };
+}
+
 interface NotebookExperienceProps {
   userId: string;
   profile: PersonalResonanceProfile | null;
   liveTransit: LiveTransitState | null;
   entries: NotebookEntry[];
+  installedApps?: InstalledSharedAppRecord[];
   standalone?: boolean;
   onSaveEntry: (entry: Partial<NotebookEntry> & { title: string; section: NotebookEntry['section']; body: string }) => Promise<void>;
   onDeleteEntry: (entryId: string) => Promise<void>;
   onOpenSettings: (section?: string) => void;
+  onQuickOpenApp?: (appId: string) => void;
   draftSeed?: { gate?: number; note?: string } | null;
 }
 
@@ -42,10 +66,12 @@ export function NotebookExperience({
   profile,
   liveTransit,
   entries,
+  installedApps = [],
   standalone = false,
   onSaveEntry,
   onDeleteEntry,
   onOpenSettings,
+  onQuickOpenApp,
   draftSeed,
 }: NotebookExperienceProps) {
   const [activeSection, setActiveSection] = useState<NotebookEntry['section']>('Field Notes');
@@ -57,11 +83,21 @@ export function NotebookExperience({
   const [saving, setSaving] = useState(false);
   const [saveToast, setSaveToast] = useState<string | null>(null);
 
-  // Consciousness Lab state (Original Resonance-Network LabEngine)
+  // Consciousness Lab state (Original Resonance-Network LabEngine + 7 observation metrics)
   const [labExperiments, setLabExperiments] = useState<LabExperimentEval[]>([]);
   const [labObservations, setLabObservations] = useState<LabObservation[]>([]);
   const [selectedExpId, setSelectedExpId] = useState<string>('gate46-joy');
   const [metricScore, setMetricScore] = useState<number>(7);
+  const [extraMetrics, setExtraMetrics] = useState<Record<string, number>>({
+    joy: 7,
+    trust: 6,
+    clarity: 7,
+    energy: 6,
+    completion: 6,
+    synchronicity: 5,
+    volatility: 3,
+  });
+  const [showAllSevenMetrics, setShowAllSevenMetrics] = useState<boolean>(false);
   const [labNotes, setLabNotes] = useState<string>('');
   const [loggingObs, setLoggingObs] = useState(false);
 
@@ -161,13 +197,16 @@ export function NotebookExperience({
     if (!exp) return;
     setLoggingObs(true);
     try {
+      const metricsPayload: Record<string, number> = showAllSevenMetrics
+        ? { ...extraMetrics, [exp.experiment.metric]: metricScore }
+        : { [exp.experiment.metric]: metricScore };
       const res = await authFetch('/api/resonance/lab/observations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId,
           experimentId: exp.experiment.id,
-          metrics: { [exp.experiment.metric]: metricScore },
+          metrics: metricsPayload,
           notes: labNotes,
         }),
       });
@@ -257,6 +296,25 @@ export function NotebookExperience({
             <Plus className="w-3.5 h-3.5" />
             New Page
           </button>
+          {standalone && onQuickOpenApp && (
+            <div className="hidden md:flex items-center gap-1 mr-1">
+              {[
+                { id: 'app-terminal', label: 'Terminal' },
+                { id: 'app-youniverse-browser', label: 'Studio' },
+                { id: 'app-resonance-network', label: 'Network' },
+                { id: 'app-bodygraph', label: 'BodyGraph' },
+              ].map((qa) => (
+                <button
+                  key={qa.id}
+                  type="button"
+                  onClick={() => onQuickOpenApp(qa.id)}
+                  className="px-2.5 py-1.5 text-[11px] rounded-lg bg-[#1A1329] hover:bg-[#281D3F] border border-[#342652] text-[#C8B4E3]"
+                >
+                  {qa.label}
+                </button>
+              ))}
+            </div>
+          )}
           {standalone && (
             <button
               type="button"
@@ -295,11 +353,37 @@ export function NotebookExperience({
       </nav>
 
       {/* Open Two-Page Spread */}
-      <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div className="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-w-0">
         {/* Left Folio: Page Index or Lab Experiment Selector */}
-        <aside className="lg:col-span-4 bg-[#120D1E] border-b lg:border-b-0 lg:border-r border-[#2D2145] overflow-y-auto p-4 space-y-4">
+        <aside className="lg:col-span-4 bg-[#120D1E] border-b lg:border-b-0 lg:border-r border-[#2D2145] lg:overflow-y-auto p-4 space-y-4 min-w-0">
           {activeSection === 'Consciousness Lab' ? (
             <div className="space-y-3">
+              {installedApps.length > 0 && onQuickOpenApp && (
+                <div className="p-3 rounded-xl bg-[#161028] border border-[#3B2860] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#34D399]">
+                      Installed Lab Instruments ({installedApps.length})
+                    </span>
+                    <span className="text-[10px] text-[#A592BA]">Shared Library</span>
+                  </div>
+                  {installedApps.map((inst) => (
+                    <button
+                      key={inst.id}
+                      type="button"
+                      onClick={() => onQuickOpenApp(inst.id)}
+                      className="w-full text-left p-2.5 rounded-lg bg-[#100B1C] hover:bg-[#1E1534] border border-[#2E204A] flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-[#F5EEFC] truncate">{inst.name}</div>
+                        <div className="text-[10px] text-[#9A84B8] truncate">
+                          {inst.dimension} · v{inst.version} · {inst.morphology.constituentFiles.length} files
+                        </div>
+                      </div>
+                      <span className="text-[11px] text-[#6EE7B7] shrink-0">Open →</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-lg font-semibold text-[#F3EEF9] flex items-center gap-2">
                   <FlaskConical className="w-4 h-4 text-[#C084FC]" />
@@ -468,11 +552,77 @@ export function NotebookExperience({
                 </div>
               </div>
 
+              {/* Stellar Lab Empirical Evidence Stage + Trend */}
+              {(() => {
+                const expLogs = labObservations.filter(
+                  (o) => o.experimentId === activeExperiment.experiment.id
+                );
+                const ev = computeEvidenceStage(expLogs.length);
+                const points = [...expLogs]
+                  .reverse()
+                  .map((o) => Number(o.metrics[activeExperiment.experiment.metric] ?? Object.values(o.metrics)[0] ?? 5));
+                return (
+                  <div className="bg-[#150F24]/95 border border-[#32244F] rounded-xl p-4 max-w-2xl space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-[#B6A4CC]">
+                        Stellar Lab Evidence Stage:{' '}
+                        <strong className={ev.color}>{ev.stage}</strong>
+                      </span>
+                      <span className="font-mono text-[11px] text-[#9A84B8]">
+                        {expLogs.length} observation{expLogs.length === 1 ? '' : 's'} logged
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-5 gap-1 text-[10px] text-center">
+                      {(['Predicted', 'Observed', 'Replicated', 'Generalized', 'Established'] as const).map(
+                        (st) => (
+                          <div
+                            key={st}
+                            className={`py-1 rounded border ${
+                              ev.stage === st
+                                ? 'bg-[#2C1E4B] border-[#C084FC]/70 text-[#F5EEFF] font-medium'
+                                : 'bg-[#100B1C] border-[#261B3E] text-[#846FA3]'
+                            }`}
+                          >
+                            {st}
+                          </div>
+                        )
+                      )}
+                    </div>
+                    {points.length >= 2 && (
+                      <svg viewBox="0 0 360 56" className="w-full h-14 pt-1">
+                        <line x1="0" y1="28" x2="360" y2="28" stroke="#2D2047" strokeDasharray="3 3" />
+                        <polyline
+                          fill="none"
+                          stroke="#34D399"
+                          strokeWidth="2"
+                          points={points
+                            .map((val, i) => {
+                              const x = (i / Math.max(1, points.length - 1)) * 350 + 5;
+                              const y = 50 - (Math.max(1, Math.min(10, val)) / 10) * 44;
+                              return `${x.toFixed(1)},${y.toFixed(1)}`;
+                            })
+                            .join(' ')}
+                        />
+                      </svg>
+                    )}
+                  </div>
+                );
+              })()}
+
               {/* Log Observation Form */}
               <div className="bg-[#181128]/90 border border-[#382857] rounded-xl p-5 space-y-4 max-w-2xl">
-                <h3 className="text-sm font-semibold text-[#F3EEF9]">
-                  Record Empirical Observation
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-[#F3EEF9]">
+                    Record Empirical Observation
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSevenMetrics((v) => !v)}
+                    className="text-[11px] text-[#D8B4FE] hover:underline"
+                  >
+                    {showAllSevenMetrics ? 'Primary metric only' : 'Expand all 7 lab metrics'}
+                  </button>
+                </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <label htmlFor="lab-metric-slider" className="text-[#CBBCE0] capitalize">
@@ -492,6 +642,29 @@ export function NotebookExperience({
                     className="w-full accent-[#A855F7]"
                   />
                 </div>
+
+                {showAllSevenMetrics && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#2E2148]">
+                    {LAB_SEVEN_METRICS.map((m) => (
+                      <div key={m.key} className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] text-[#B6A4CC]">
+                          <span>{m.label}</span>
+                          <span className="font-mono text-[#E0AAFF]">{extraMetrics[m.key]}/10</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={1}
+                          max={10}
+                          value={extraMetrics[m.key]}
+                          onChange={(e) =>
+                            setExtraMetrics((prev) => ({ ...prev, [m.key]: Number(e.target.value) }))
+                          }
+                          className="w-full accent-[#34D399]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <textarea
                   rows={4}

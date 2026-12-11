@@ -18,6 +18,7 @@ import {
 import type { User } from 'firebase/auth';
 import type {
   BirthConfiguration,
+  CalculationAuditItem,
   EvaluatedAppAvailability,
   HostInterfaceView,
   HostSettings,
@@ -41,6 +42,7 @@ interface SettingsAppProps {
   settings: HostSettings;
   profile: PersonalResonanceProfile | null;
   appsAvailability: EvaluatedAppAvailability[];
+  calculationAudit?: CalculationAuditItem[];
   onUpdateSettings: (patch: Partial<HostSettings>) => Promise<void>;
   onSaveBirthProfile: (config: Omit<BirthConfiguration, 'userId'>) => Promise<void>;
   onClearPersonalData: () => Promise<void>;
@@ -64,6 +66,7 @@ export function SettingsApp({
   settings,
   profile,
   appsAvailability,
+  calculationAudit = [],
   onUpdateSettings,
   onSaveBirthProfile,
   onClearPersonalData,
@@ -108,13 +111,15 @@ export function SettingsApp({
   const [diagMathReport, setDiagMathReport] = useState<Record<string, unknown> | null>(null);
   const [diagAcceptance, setDiagAcceptance] = useState<Record<string, unknown> | null>(null);
   const [diagAudit, setDiagAudit] = useState<Record<string, unknown> | null>(null);
+  const [diagMaintenance, setDiagMaintenance] = useState<Record<string, unknown> | null>(null);
   const [runningDiag, setRunningDiag] = useState<string | null>(null);
 
   const loadDiagnostics = useCallback(async () => {
-    const [memRes, resRes, audRes] = await Promise.all([
+    const [memRes, resRes, audRes, maintRes] = await Promise.all([
       authFetch('/api/runtime/memory'),
       authFetch('/api/runtime/residents'),
       authFetch('/api/runtime/audit'),
+      authFetch('/api/runtime/maintenance/observe'),
     ]);
     if (memRes.ok) setDiagMemory((await memRes.json()) as Record<string, unknown>);
     if (resRes.ok) {
@@ -122,6 +127,7 @@ export function SettingsApp({
       setDiagResidents(data.residents ?? []);
     }
     if (audRes.ok) setDiagAudit((await audRes.json()) as Record<string, unknown>);
+    if (maintRes.ok) setDiagMaintenance((await maintRes.json()) as Record<string, unknown>);
   }, []);
 
   useEffect(() => {
@@ -145,6 +151,23 @@ export function SettingsApp({
     try {
       const res = await authFetch('/api/runtime/verify-acceptance', { method: 'POST' });
       if (res.ok) setDiagAcceptance((await res.json()) as Record<string, unknown>);
+    } finally {
+      setRunningDiag(null);
+    }
+  };
+
+  const handleRunMaintenance = async () => {
+    setRunningDiag('maintenance');
+    try {
+      const res = await authFetch('/api/runtime/maintenance/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user?.uid ?? 'local-user' }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as Record<string, unknown>;
+        setDiagMaintenance(data);
+      }
     } finally {
       setRunningDiag(null);
     }
@@ -296,6 +319,107 @@ export function SettingsApp({
                   </button>
                 );
               })}
+            </div>
+
+            {/* Consolidated Presentation & System Preferences */}
+            <div className="p-5 rounded-2xl bg-[#161026] border border-[#2F2248] space-y-4">
+              <div>
+                <h4 className="text-sm font-semibold text-[#F7F1FC]">Display, Clock &amp; Ephemeris Preferences</h4>
+                <p className="text-xs text-[#AD98C4] mt-0.5">
+                  Consolidated presentation settings shared across OS, Notebook, BodyGraph, and Resonance Network.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#2A1E40]">
+                <div>
+                  <p className="text-xs font-medium text-[#F6EFFC]">Default Zodiac Frame</p>
+                  <p className="text-[11px] text-[#A592BA]">Used by the Positional Clock, BodyGraph, and Resonance Network</p>
+                </div>
+                <div className="flex items-center gap-1 bg-[#0F0A1A] p-1 rounded-lg border border-[#2E2147]">
+                  {(['tropical', 'sidereal', 'draconic', 'heliocentric'] as const).map((z) => (
+                    <button
+                      key={z}
+                      type="button"
+                      onClick={() => void onUpdateSettings({ defaultZodiac: z })}
+                      className={`px-2.5 py-1 rounded text-xs capitalize ${
+                        (settings.defaultZodiac ?? 'tropical') === z
+                          ? 'bg-[#7B2CBF] text-white'
+                          : 'text-[#A592BA] hover:text-white'
+                      }`}
+                    >
+                      {z === 'heliocentric' ? 'Heliocentric' : z}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#2A1E40]">
+                <div>
+                  <p className="text-xs font-medium text-[#F6EFFC]">Top Bar Positional Clock</p>
+                  <p className="text-[11px] text-[#A592BA]">Show live 64-Gate Mandala dial or compact time indicator</p>
+                </div>
+                <div className="flex items-center gap-1 bg-[#0F0A1A] p-1 rounded-lg border border-[#2E2147]">
+                  {([
+                    { id: 'mandala', label: 'Positional Mandala' },
+                    { id: 'compact', label: 'Compact' },
+                  ] as const).map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => void onUpdateSettings({ clockStyle: c.id })}
+                      className={`px-2.5 py-1 rounded text-xs ${
+                        (settings.clockStyle ?? 'mandala') === c.id
+                          ? 'bg-[#7B2CBF] text-white'
+                          : 'text-[#A592BA] hover:text-white'
+                      }`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#2A1E40]">
+                <div>
+                  <p className="text-xs font-medium text-[#F6EFFC]">Desktop Icon Grid</p>
+                  <p className="text-[11px] text-[#A592BA]">Toggle desktop icons while keeping the Launcher and Dock accessible</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void onUpdateSettings({ showDesktopIcons: !(settings.showDesktopIcons !== false) })
+                  }
+                  className={`px-3 py-1 rounded-lg text-xs border ${
+                    settings.showDesktopIcons !== false
+                      ? 'bg-[#12332B] border-[#34D399] text-[#34D399]'
+                      : 'bg-[#26193E] border-[#4B3573] text-[#DFC8F7]'
+                  }`}
+                >
+                  {settings.showDesktopIcons !== false ? 'Visible' : 'Clean Wallpaper'}
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#2A1E40]">
+                <div>
+                  <p className="text-xs font-medium text-[#F6EFFC]">Need-Driven Autonomous Maintenance</p>
+                  <p className="text-[11px] text-[#A592BA]">Observes memory &amp; module health and intervenes only when needed</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void onUpdateSettings({
+                      autonomousMaintenanceEnabled: !(settings.autonomousMaintenanceEnabled !== false),
+                    })
+                  }
+                  className={`px-3 py-1 rounded-lg text-xs border ${
+                    settings.autonomousMaintenanceEnabled !== false
+                      ? 'bg-[#12332B] border-[#34D399] text-[#34D399]'
+                      : 'bg-[#26193E] border-[#4B3573] text-[#DFC8F7]'
+                  }`}
+                >
+                  {settings.autonomousMaintenanceEnabled !== false ? 'Bounded Auto' : 'Manual Only'}
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -608,6 +732,36 @@ export function SettingsApp({
                   ))}
               </div>
             </div>
+
+            {calculationAudit.length > 0 && (
+              <div className="space-y-2.5 pt-2">
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#C88FB8]">
+                    Engine Provenance &amp; Calculation Conventions
+                  </h4>
+                  <p className="text-xs text-[#A592BA] mt-0.5">
+                    Original astronomical, Human Design, and consciousness engines preserved verbatim from source authorities, with experimental derivations clearly labeled.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  {calculationAudit.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-3.5 rounded-xl bg-[#150F24] border border-[#2C1F45] space-y-1 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-[#F6EFFC]">{item.module}</span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#25183D] text-[#C88FB8] border border-[#3F2B63]">
+                          {item.status}
+                        </span>
+                      </div>
+                      <p className="text-[#E1D5EF]">{item.summary}</p>
+                      <p className="text-[#9E8AB5]">{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -696,8 +850,28 @@ export function SettingsApp({
                   <Cpu className="w-3.5 h-3.5" />
                   {runningDiag === 'acceptance' ? 'Running Probes...' : 'Run 19-Probe Acceptance Suite'}
                 </button>
+                <button
+                  type="button"
+                  disabled={runningDiag !== null}
+                  onClick={() => void handleRunMaintenance()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#142D26] hover:bg-[#1B3E34] text-[#6EE7B7] border border-[#2C6151]"
+                >
+                  <Wrench className="w-3.5 h-3.5" />
+                  {runningDiag === 'maintenance' ? 'Observing...' : 'Run Bounded Maintenance Check'}
+                </button>
               </div>
             </div>
+
+            {diagMaintenance && (
+              <div className="p-4 rounded-xl bg-[#140E21] border border-[#2C6151] space-y-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#34D399]">
+                  Need-Driven Autonomous Maintenance &amp; Rollback Observer
+                </h4>
+                <pre className="text-[11px] font-mono text-[#C7EAE0] overflow-x-auto max-h-60 whitespace-pre-wrap">
+                  {JSON.stringify(diagMaintenance, null, 2)}
+                </pre>
+              </div>
+            )}
 
             {/* Historical Base-6 Read-Only Audit Records */}
             {settings.legacyAuditRecords && settings.legacyAuditRecords.length > 0 && (

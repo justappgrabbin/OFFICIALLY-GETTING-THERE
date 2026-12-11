@@ -63,6 +63,38 @@ import { SelfLogicManager } from './server/symbolic/selfEditor.ts';
 import { SocialBridge } from './server/symbolic/socialBridge.ts';
 import { ensureRuntimeDirectories } from './server/symbolic/storage.ts';
 import { SymbolicSynthesizer } from './server/symbolic/synthesizer.ts';
+import { AppLifecycleEngine } from './server/symbolic/appLifecycleEngine.ts';
+import {
+  deleteLinuxFile,
+  executeLinuxCommand,
+  getLinuxQuota,
+  initLinuxWorkspace,
+  listLinuxTree,
+  mutateWorkspacePackage,
+  readLinuxFile,
+  readWorkspacePackages,
+  writeLinuxFile,
+  type TerminalHostBridge,
+} from './server/linux/terminalEngine.ts';
+import {
+  listServedStudioPages,
+  navigateYouniverseBrowser,
+  readBrowserBookmarks,
+  resolveServedStudioFile,
+  saveBrowserBookmarks,
+  type BrowserBookmark,
+} from './server/linux/browserStudioEngine.ts';
+import {
+  diagnoseSourceFault,
+  loadLearnedCapabilities,
+  repairAndComposeModule,
+} from './server/symbolic/repairBridge.ts';
+import {
+  EXISTING_SCAFFOLDS,
+  PersonalizedConstructor,
+  type ConstructionContextKind,
+} from './server/symbolic/personalizedConstructor.ts';
+import { AutonomousMaintainer } from './server/symbolic/autonomousMaintainer.ts';
 
 async function startServer(): Promise<void> {
   ensureRuntimeDirectories();
@@ -104,6 +136,18 @@ async function startServer(): Promise<void> {
   });
   const rnStore = new ResonanceNetworkStore();
   const socialBridge = new SocialBridge(rnStore);
+  const personalizedConstructor = new PersonalizedConstructor({
+    hypergraph,
+    mounter,
+    phaseSpaces,
+    residency,
+  });
+  const autonomousMaintainer = new AutonomousMaintainer({
+    residency,
+    ingestor,
+    mounter,
+    selfLogic,
+  });
   const evolution = new EvolutionEngine({
     hypergraph,
     selfLogic,
@@ -114,6 +158,101 @@ async function startServer(): Promise<void> {
     residency,
     phaseSpaces,
   });
+  const appLifecycleEngine = new AppLifecycleEngine({
+    hypergraph,
+    phaseSpaces,
+    mounter,
+    residency,
+  });
+
+  initLinuxWorkspace();
+
+  function buildUnifiedAppsAvailability(userId: string, at: Date) {
+    const profile = rnStore.getProfile(userId);
+    const settings = residency.getSettings(userId);
+    const coreApps = evaluateAllAppsAvailability({
+      profile,
+      timeGateEnforced: settings.timeGateEnforced,
+      at,
+    });
+    const dynamicInstalled = appLifecycleEngine.listInstalledApps(userId).map((inst) => ({
+      appId: inst.id,
+      name: inst.name,
+      shortName: inst.shortName,
+      subtitle: inst.subtitle,
+      category: inst.category,
+      iconKey: 'assembler' as const,
+      residentId: inst.residentId,
+      phaseSpaceId: inst.phaseSpaceId,
+      state: 'available-now' as const,
+      ruleAuthority: 'always-open-core-tool' as const,
+      registeredPositionalRequirements: {
+        transitPlanets: ['Sun'],
+        matchMode: 'installed-shared-application',
+      },
+      statusLabel: inst.healthStatus === 'recovered' ? 'Installed · Verified Recovery' : 'Installed · Ready',
+      launchPermitted: true,
+      timeGateEnforced: settings.timeGateEnforced,
+      availableUntil: null,
+      nextOpeningAt: null,
+      nextClosingAt: null,
+      nextOpeningRelationship: null,
+      activeRelationships: [],
+      ruleSummary: `Constructed & installed via 10-step lifecycle (${inst.dimension}, v${inst.version}).`,
+      explanation: inst.personalization.summary,
+      evaluatedAt: at.toISOString(),
+      isDynamicApp: true,
+      installedAppId: inst.id,
+      mountedEndpoint: inst.mountedEndpoint,
+      linkedGates: inst.personalization.linkedGates,
+      linkedCenters: inst.personalization.linkedCenters,
+      gasCanonicalKey: inst.gasAddress.canonicalKey,
+      sourceOrigin: 'installed-lifecycle' as const,
+    }));
+
+    const dynamicComps = personalizedConstructor
+      .listCompositions(userId)
+      .filter((c) => c.functionalVerification.passed)
+      .slice(0, 12)
+      .map((comp) => ({
+        appId: comp.id,
+        name: comp.name,
+        shortName: comp.name.split('·')[0]?.trim().slice(0, 16) || comp.slug.slice(0, 14),
+        subtitle: `Personalized ${comp.contextKind.replace(/-/g, ' ')} (${comp.dimension})`,
+        category: 'science' as const,
+        iconKey: 'youniverse-browser' as const,
+        residentId: comp.residentId,
+        phaseSpaceId: comp.phaseSpaceId,
+        state: 'available-now' as const,
+        ruleAuthority: 'always-open-core-tool' as const,
+        registeredPositionalRequirements: {
+          transitPlanets: ['Sun'],
+          matchMode: 'personalized-composition',
+        },
+        statusLabel: 'Constructed · Live',
+        launchPermitted: true,
+        timeGateEnforced: settings.timeGateEnforced,
+        availableUntil: null,
+        nextOpeningAt: null,
+        nextClosingAt: null,
+        nextOpeningRelationship: null,
+        activeRelationships: [],
+        ruleSummary: `Personalized composition (${comp.transformationKind}, ${comp.morphologyProfile.scopeKey}).`,
+        explanation: comp.personalizationBasis.rationale,
+        evaluatedAt: at.toISOString(),
+        isDynamicApp: true,
+        compositionId: comp.id,
+        mountedEndpoint: comp.mountedEndpoint,
+        linkedGates: comp.personalizationBasis.anchorGates,
+        linkedCenters: comp.morphologyProfile.creisselsCenterAnchor
+          ? [comp.morphologyProfile.creisselsCenterAnchor]
+          : [],
+        gasCanonicalKey: comp.gasAddress.canonicalKey,
+        sourceOrigin: 'personalized-composition' as const,
+      }));
+
+    return [...coreApps, ...dynamicInstalled, ...dynamicComps];
+  }
 
   // Bootstrap initial deterministic state on first boot so runtime is immediately alive
   if (hypergraph.getEvolutionCyclesCompleted() === 0) {
@@ -528,6 +667,10 @@ async function startServer(): Promise<void> {
       baseConvention?: string;
       houseSideMode?: '12-house' | '8-house';
       timeGateEnforced?: boolean;
+      defaultZodiac?: 'tropical' | 'sidereal' | 'draconic' | 'heliocentric';
+      clockStyle?: 'mandala' | 'compact';
+      showDesktopIcons?: boolean;
+      autonomousMaintenanceEnabled?: boolean;
     };
     const ownerUid = enforceOwnerScope(req, res, body.userId);
     if (!ownerUid) return;
@@ -542,6 +685,10 @@ async function startServer(): Promise<void> {
         activeInterfaceView: body.activeInterfaceView,
         houseSideMode: body.houseSideMode,
         timeGateEnforced: body.timeGateEnforced,
+        defaultZodiac: body.defaultZodiac,
+        clockStyle: body.clockStyle,
+        showDesktopIcons: body.showDesktopIcons,
+        autonomousMaintenanceEnabled: body.autonomousMaintenanceEnabled,
       },
       ownerUid
     );
@@ -665,11 +812,7 @@ async function startServer(): Promise<void> {
     const atIso = typeof req.query.at === 'string' ? req.query.at : undefined;
     const parsedAt = atIso ? new Date(atIso) : new Date();
     const at = Number.isNaN(parsedAt.getTime()) ? new Date() : parsedAt;
-    const apps = evaluateAllAppsAvailability({
-      profile,
-      timeGateEnforced: settings.timeGateEnforced,
-      at,
-    });
+    const apps = buildUnifiedAppsAvailability(userId, at);
     const liveTransit = rnStore.getLiveTransitState(profile, at);
     res.json({
       userId,
@@ -678,23 +821,58 @@ async function startServer(): Promise<void> {
       evaluatedAt: at.toISOString(),
       liveTransit,
       apps,
+      installedApps: appLifecycleEngine.listInstalledApps(userId),
     });
   });
 
   app.post('/api/runtime/apps/:appId/launch', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as { userId?: string; authIdentity?: string; at?: string };
+    const userId = enforceOwnerScope(req, res, body.userId);
+    if (!userId) return;
+    const authIdentity = req.verifiedIdentity?.uid ?? userId;
+    const parsedAt = body.at ? new Date(body.at) : new Date();
+    const at = Number.isNaN(parsedAt.getTime()) ? new Date() : parsedAt;
+
+    // Support dynamically constructed & installed shared apps seamlessly
+    const dynamicInst = appLifecycleEngine.getInstalledApp(req.params.appId);
+    const dynamicComp = personalizedConstructor.getComposition(req.params.appId);
+    if (dynamicInst || dynamicComp) {
+      const residentId = dynamicInst?.residentId ?? dynamicComp!.residentId;
+      const phaseSpaceId = dynamicInst?.phaseSpaceId ?? dynamicComp!.phaseSpaceId;
+      const appName = dynamicInst?.name ?? dynamicComp!.name;
+      const lifecycle = residency.executeLifecycleStep({
+        residentId,
+        action: residency.isResidentLoadedInMemory(residentId) ? 'open' : 'reopen',
+        note: `Launched constructed app ${appName} for ${userId}`,
+      });
+      try {
+        phaseSpaces.enterNestedPhaseSpace({
+          spaceId: phaseSpaceId,
+          ownerIdentity: authIdentity,
+          stepNote: `Entered constructed app ${appName}`,
+        });
+      } catch {
+        // Phase space optional
+      }
+      const unified = buildUnifiedAppsAvailability(userId, at).find((a) => a.appId === req.params.appId);
+      res.json({
+        ok: true,
+        enforcedBy: 'server-resonance-gate',
+        authorizationSatisfied: Boolean(req.verifiedIdentity?.authenticated),
+        resonancePermitted: true,
+        availability: unified,
+        resident: lifecycle.resident,
+      });
+      return;
+    }
+
     const appSpec = AUTOMIND_APP_REGISTRY.find((a) => a.id === req.params.appId);
     if (!appSpec) {
       res.status(404).json({ error: `Unknown application: ${req.params.appId}` });
       return;
     }
-    const body = (req.body ?? {}) as { userId?: string; authIdentity?: string; at?: string };
-    const userId = enforceOwnerScope(req, res, body.userId);
-    if (!userId) return;
-    const authIdentity = req.verifiedIdentity?.uid ?? userId;
     const profile = rnStore.getProfile(userId);
     const settings = residency.getSettings(userId);
-    const parsedAt = body.at ? new Date(body.at) : new Date();
-    const at = Number.isNaN(parsedAt.getTime()) ? new Date() : parsedAt;
     const availability = evaluateAppAvailability({
       app: appSpec,
       profile,
@@ -808,8 +986,12 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/runtime/apps/:appId/suspend', (req: AuthenticatedRequest, res) => {
+    const dynamicInst = appLifecycleEngine.getInstalledApp(req.params.appId);
+    const dynamicComp = personalizedConstructor.getComposition(req.params.appId);
     const appSpec = AUTOMIND_APP_REGISTRY.find((a) => a.id === req.params.appId);
-    if (!appSpec) {
+    const targetResidentId = appSpec?.residentId ?? dynamicInst?.residentId ?? dynamicComp?.residentId;
+    const targetName = appSpec?.name ?? dynamicInst?.name ?? dynamicComp?.name;
+    if (!targetResidentId || !targetName) {
       res.status(404).json({ error: `Unknown application: ${req.params.appId}` });
       return;
     }
@@ -818,20 +1000,20 @@ async function startServer(): Promise<void> {
     if (!userId) return;
     if (body.workStateNote) {
       residency.executeLifecycleStep({
-        residentId: appSpec.residentId,
+        residentId: targetResidentId,
         action: 'mutate',
         note: body.workStateNote,
       });
     }
     residency.executeLifecycleStep({
-      residentId: appSpec.residentId,
+      residentId: targetResidentId,
       action: 'checkpoint',
-      note: body.reason || `Preserved ${appSpec.name} state before unload`,
+      note: body.reason || `Preserved ${targetName} state before unload`,
     });
     const closed = residency.executeLifecycleStep({
-      residentId: appSpec.residentId,
+      residentId: targetResidentId,
       action: 'close',
-      note: body.reason || `Unloaded ${appSpec.name} resident cleanly with state preserved`,
+      note: body.reason || `Unloaded ${targetName} resident cleanly with state preserved`,
     });
     res.json({ ok: closed.ok, resident: closed.resident, message: closed.message });
   });
@@ -914,11 +1096,7 @@ async function startServer(): Promise<void> {
     const userId = enforceOwnerScope(req, res, requestedUid);
     if (!userId) return;
     const profile = rnStore.getProfile(userId);
-    const settings = residency.getSettings(userId);
-    const evaluatedApps = evaluateAllAppsAvailability({
-      profile,
-      timeGateEnforced: settings.timeGateEnforced,
-    });
+    const evaluatedApps = buildUnifiedAppsAvailability(userId, new Date());
     res.json(
       socialBridge.get26PositionOverlappingMeshes({
         currentUserId: userId,
@@ -1080,6 +1258,629 @@ async function startServer(): Promise<void> {
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
+  });
+
+  // =========================================================================
+  // Native Linux Terminal, File Manager & Package Manager (Automind- Engine)
+  // =========================================================================
+  const buildTerminalBridge = (userId: string): TerminalHostBridge => ({
+    listApps: () => {
+      const profile = rnStore.getProfile(userId);
+      const settings = residency.getSettings(userId);
+      const evaluated = evaluateAllAppsAvailability({
+        profile,
+        timeGateEnforced: settings.timeGateEnforced,
+      });
+      return evaluated.map((a) => ({
+        id: a.appId,
+        name: a.name,
+        category: a.category,
+        state: a.state,
+      }));
+    },
+    listResidents: () =>
+      residency.listResidents().map((r) => ({
+        id: r.id,
+        name: r.name,
+        status: r.status,
+        sourceOrigin: r.sourceOrigin,
+        gasCanonicalKey: r.gasCanonicalKey ?? null,
+      })),
+    listConstituents: () =>
+      hypergraph.listNodes().map((n) => ({
+        id: n.id,
+        name: n.name,
+        locus: n.locus,
+        ontologicalAddress: n.ontologicalAddress,
+      })),
+    getMemorySummary: () => {
+      const t = residency.getMemoryTelemetry();
+      const effectiveHostMb = Number((t.current.effectiveHostBytes / (1024 * 1024)).toFixed(2));
+      const ceilingMb = Math.round(t.current.ceilingBytes / (1024 * 1024));
+      return {
+        effectiveHostMb,
+        ceilingMb,
+        utilizationPct: Number(((effectiveHostMb / Math.max(1, ceilingMb)) * 100).toFixed(1)),
+      };
+    },
+    runMaintenanceObserve: () => {
+      const obs = autonomousMaintainer.observeOperationalState();
+      return {
+        healthy: obs.healthy,
+        issueCount: obs.issues.length,
+        summary: obs.summary,
+      };
+    },
+  });
+
+  app.get('/api/terminal/status', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    initLinuxWorkspace();
+    res.json({
+      quota: getLinuxQuota(),
+      tree: listLinuxTree('/workspace', 4),
+      packages: readWorkspacePackages(),
+    });
+  });
+
+  app.post('/api/terminal/exec', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { command?: string; cwd?: string; userId?: string };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      if (typeof body.command !== 'string') {
+        res.status(400).json({ error: 'command string is required' });
+        return;
+      }
+      const result = await executeLinuxCommand(
+        body.command,
+        typeof body.cwd === 'string' && body.cwd.trim() ? body.cwd : '/workspace',
+        buildTerminalBridge(ownerUid)
+      );
+      res.json({
+        result,
+        quota: getLinuxQuota(),
+        tree: listLinuxTree('/workspace', 4),
+        packages: readWorkspacePackages(),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.get('/api/terminal/file', (req: AuthenticatedRequest, res) => {
+    try {
+      const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+      const ownerUid = enforceOwnerScope(req, res, requestedUid);
+      if (!ownerUid) return;
+      const target = typeof req.query.path === 'string' ? req.query.path : '';
+      if (!target.trim()) {
+        res.status(400).json({ error: 'path query parameter required' });
+        return;
+      }
+      res.json(readLinuxFile(target));
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/terminal/file', (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { path?: string; content?: string; userId?: string };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      if (!body.path?.trim() || typeof body.content !== 'string') {
+        res.status(400).json({ error: 'path and content are required' });
+        return;
+      }
+      const saved = writeLinuxFile(body.path, body.content);
+      res.json({ ...saved, tree: listLinuxTree('/workspace', 4) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.delete('/api/terminal/file', (req: AuthenticatedRequest, res) => {
+    try {
+      const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+      const ownerUid = enforceOwnerScope(req, res, requestedUid);
+      if (!ownerUid) return;
+      const target = typeof req.query.path === 'string' ? req.query.path : '';
+      if (!target.trim()) {
+        res.status(400).json({ error: 'path query parameter required' });
+        return;
+      }
+      const deleted = deleteLinuxFile(target);
+      res.json({ ...deleted, tree: listLinuxTree('/workspace', 4) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/terminal/pkg', (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { action?: 'install' | 'remove'; name?: string; userId?: string };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      if ((body.action !== 'install' && body.action !== 'remove') || !body.name?.trim()) {
+        res.status(400).json({ error: 'action (install|remove) and package name are required' });
+        return;
+      }
+      const result = mutateWorkspacePackage(body.action, body.name.trim());
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // =========================================================================
+  // YOU-N-I-VERSE Browser & Studio Portal (SSRF-Guarded + Self-Served /serve)
+  // =========================================================================
+  app.get('/api/browser/bookmarks', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    res.json({ bookmarks: readBrowserBookmarks() });
+  });
+
+  app.post('/api/browser/bookmarks', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as { bookmarks?: BrowserBookmark[]; userId?: string };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
+    if (!Array.isArray(body.bookmarks)) {
+      res.status(400).json({ error: 'bookmarks array required' });
+      return;
+    }
+    res.json({ bookmarks: saveBrowserBookmarks(body.bookmarks) });
+  });
+
+  app.post('/api/browser/navigate', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { url?: string; userId?: string };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      if (!body.url?.trim()) {
+        res.status(400).json({ error: 'url is required' });
+        return;
+      }
+      const page = await navigateYouniverseBrowser(body.url, {
+        getGasCanonJson: () => getGasAuthorityCanonAudit(),
+      });
+      res.json(page);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.get('/api/studio/pages', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    res.json({ pages: listServedStudioPages() });
+  });
+
+  app.post('/api/studio/pages', (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { fileName?: string; content?: string; userId?: string };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      const cleanName = (body.fileName ?? '').replace(/^\/+/, '').replace(/\.\./g, '');
+      if (!cleanName || typeof body.content !== 'string') {
+        res.status(400).json({ error: 'fileName and content are required' });
+        return;
+      }
+      const saved = writeLinuxFile(`/workspace/www/${cleanName}`, body.content);
+      res.json({
+        saved,
+        serveUrl: `/serve/${cleanName}`,
+        pages: listServedStudioPages(),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.get('/serve/*', (req, res) => {
+    try {
+      const rel = (req.params as Record<string, string>)['0'] || 'index.html';
+      const resolved = resolveServedStudioFile(rel);
+      if (!resolved) {
+        res.status(404).send('Studio page not found');
+        return;
+      }
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
+      );
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.sendFile(resolved.hostPath);
+    } catch (err) {
+      res.status(400).send(err instanceof Error ? err.message : 'Invalid path');
+    }
+  });
+
+  // =========================================================================
+  // Personalized Generative Construction & Automind-wb Repair Bridge
+  // =========================================================================
+  app.get('/api/runtime/construct/scaffolds', (_req, res) => {
+    res.json({
+      scaffolds: EXISTING_SCAFFOLDS,
+      learnedRepairCapabilities: loadLearnedCapabilities(),
+    });
+  });
+
+  app.get('/api/runtime/construct/list', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    res.json({
+      compositions: personalizedConstructor.listCompositions(ownerUid),
+      allCompositionsCount: personalizedConstructor.listCompositions().length,
+    });
+  });
+
+  app.post('/api/runtime/construct', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as {
+        userId?: string;
+        scaffoldId?: string;
+        parentCompositionIds?: string[];
+        extraConstituentAddresses?: string[];
+        contextKind?: ConstructionContextKind;
+        contextPrompt?: string;
+        customName?: string;
+        customSampleInput?: Record<string, unknown>;
+      };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      const contextKind: ConstructionContextKind = body.contextKind ?? 'decision-clarity';
+      const contextPrompt =
+        typeof body.contextPrompt === 'string' && body.contextPrompt.trim()
+          ? body.contextPrompt.trim()
+          : 'Complete and personalize this scaffold for my current context';
+      const profile = rnStore.getProfile(ownerUid);
+      const liveTransit = rnStore.getLiveTransitState(profile, new Date());
+      const liveSunGate = liveTransit.gatesByPlanet.Sun?.gate ?? null;
+
+      const record = await personalizedConstructor.constructPersonalizedCapability({
+        ownerUserId: ownerUid,
+        profile,
+        liveSunGate,
+        scaffoldId: body.scaffoldId,
+        parentCompositionIds: body.parentCompositionIds,
+        extraConstituentAddresses: body.extraConstituentAddresses,
+        contextKind,
+        contextPrompt,
+        customName: body.customName,
+        customSampleInput: body.customSampleInput,
+      });
+
+      res.json({
+        composition: record,
+        compositions: personalizedConstructor.listCompositions(ownerUid),
+        overview: buildOverview(),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/runtime/construct/:id/rollback', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { targetVersion?: number; userId?: string };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      const targetVersion = typeof body.targetVersion === 'number' ? body.targetVersion : 0;
+      const updated = await personalizedConstructor.rollbackComposition(req.params.id, targetVersion);
+      res.json({
+        composition: updated,
+        compositions: personalizedConstructor.listCompositions(ownerUid),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/runtime/repair-compose', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as {
+        source?: string;
+        sampleInput?: unknown;
+        expectedOutput?: unknown;
+        exportName?: string;
+      };
+      if (typeof body.source !== 'string' || !body.source.trim()) {
+        res.status(400).json({ error: 'source TypeScript/JavaScript code is required' });
+        return;
+      }
+      const diagnosisOnly = body.expectedOutput === undefined;
+      if (diagnosisOnly) {
+        res.json({
+          diagnosis: diagnoseSourceFault(body.source),
+          learnedCapabilities: loadLearnedCapabilities(),
+        });
+        return;
+      }
+      const result = await repairAndComposeModule({
+        source: body.source,
+        sampleInput: body.sampleInput,
+        expectedOutput: body.expectedOutput,
+        exportName: body.exportName,
+      });
+      res.json({
+        ...result,
+        learnedCapabilities: loadLearnedCapabilities(),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // =========================================================================
+  // Need-Driven Autonomous Maintenance & Rollback
+  // =========================================================================
+  app.get('/api/runtime/maintenance/observe', (_req, res) => {
+    res.json({
+      observation: autonomousMaintainer.observeOperationalState(),
+      history: autonomousMaintainer.listHistory(),
+      snapshots: autonomousMaintainer.listSnapshots(),
+    });
+  });
+
+  app.post('/api/runtime/maintenance/run', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as {
+        userId?: string;
+        targetSourceCode?: string;
+        sampleInput?: unknown;
+        expectedOutput?: unknown;
+      };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      const report = await autonomousMaintainer.runBoundedMaintenance({
+        targetSourceCode: body.targetSourceCode,
+        sampleInput: body.sampleInput,
+        expectedOutput: body.expectedOutput,
+      });
+      res.json({
+        report,
+        history: autonomousMaintainer.listHistory(),
+        snapshots: autonomousMaintainer.listSnapshots(),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // =========================================================================
+  // 10-Step Substantive Application Construction, Shared Library & Recovery
+  // =========================================================================
+  app.get('/api/runtime/lifecycle/library', (_req, res) => {
+    res.json({ libraryApps: appLifecycleEngine.listLibrarySources() });
+  });
+
+  app.get('/api/runtime/lifecycle/installed', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    res.json({
+      installedApps: appLifecycleEngine.listInstalledApps(ownerUid),
+    });
+  });
+
+  app.post('/api/runtime/lifecycle/construct', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as {
+        userId?: string;
+        libraryAppId?: string;
+        customApp?: {
+          name: string;
+          subtitle: string;
+          entryFile: string;
+          exportName: string;
+          files: Array<{ relativePath: string; content: string }>;
+        };
+      };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      const profile = rnStore.getProfile(ownerUid);
+      const liveTransit = rnStore.getLiveTransitState(profile, new Date());
+      const liveSunGate = liveTransit.gatesByPlanet.Sun?.gate ?? null;
+
+      const installed = await appLifecycleEngine.constructAndInstallApplication({
+        ownerUserId: ownerUid,
+        profile,
+        liveSunGate,
+        libraryAppId: body.libraryAppId,
+        customApp: body.customApp,
+      });
+
+      res.json({
+        installedApp: installed,
+        installedApps: appLifecycleEngine.listInstalledApps(ownerUid),
+        apps: buildUnifiedAppsAvailability(ownerUid, new Date()),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/runtime/lifecycle/:id/execute', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { userId?: string; input?: Record<string, unknown> };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      const profile = rnStore.getProfile(ownerUid);
+      const liveTransit = rnStore.getLiveTransitState(profile, new Date());
+      const mergedInput: Record<string, unknown> = {
+        ...(body.input ?? {}),
+        natalActiveGates:
+          body.input?.natalActiveGates ?? profile?.humanDesign.activeGates ?? [43, 26],
+        liveSunGate:
+          body.input?.liveSunGate ?? liveTransit.gatesByPlanet.Sun?.gate ?? null,
+        fieldReadings:
+          body.input?.fieldReadings ??
+          (profile
+            ? Object.values(profile.fields).map((f) => ({
+                field: f.field,
+                energy: f.energy,
+                gate: f.primary.gate,
+                line: f.primary.line,
+              }))
+            : undefined),
+      };
+      const execRes = await appLifecycleEngine.executeInstalledApp(req.params.id, mergedInput);
+      res.json(execRes);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/runtime/lifecycle/:id/verify-recovery', async (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { userId?: string; simulateFault?: boolean };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      const profile = rnStore.getProfile(ownerUid);
+      const liveTransit = rnStore.getLiveTransitState(profile, new Date());
+      const liveSunGate = liveTransit.gatesByPlanet.Sun?.gate ?? null;
+      const recovery = await appLifecycleEngine.verifyAndRecoverApplication({
+        idOrSlug: req.params.id,
+        profile,
+        liveSunGate,
+        simulateFault: Boolean(body.simulateFault),
+      });
+      res.json({
+        ...recovery,
+        installedApps: appLifecycleEngine.listInstalledApps(ownerUid),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/runtime/maintenance/rollback', (req: AuthenticatedRequest, res) => {
+    try {
+      const body = (req.body ?? {}) as { snapshotId?: string; userId?: string };
+      const ownerUid = enforceOwnerScope(req, res, body.userId);
+      if (!ownerUid) return;
+      if (!body.snapshotId?.trim()) {
+        res.status(400).json({ error: 'snapshotId is required' });
+        return;
+      }
+      const result = autonomousMaintainer.rollbackSnapshot(body.snapshotId.trim());
+      res.json({
+        ...result,
+        snapshots: autonomousMaintainer.listSnapshots(),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // =========================================================================
+  // Positional Mandala Clock, Four-Zodiac Snapshot, Resonance Pods & Daily Check-Ins
+  // =========================================================================
+  app.get('/api/resonance/clock', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    const profile = rnStore.getProfile(ownerUid);
+    const atIso = typeof req.query.at === 'string' ? req.query.at : undefined;
+    const parsed = atIso ? new Date(atIso) : new Date();
+    const at = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+    res.json(rnStore.getPositionalClockSnapshot(profile, at));
+  });
+
+  app.get('/api/resonance/pods', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    res.json({ pods: rnStore.listPods() });
+  });
+
+  app.post('/api/resonance/pods', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as {
+      userId?: string;
+      name?: string;
+      theme?: string;
+      description?: string;
+      anchorGate?: number | null;
+    };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
+    if (!body.name?.trim()) {
+      res.status(400).json({ error: 'Pod name is required' });
+      return;
+    }
+    const pod = rnStore.createPod({
+      userId: ownerUid,
+      name: body.name,
+      theme: body.theme ?? 'Positional Inquiry',
+      description: body.description ?? '',
+      anchorGate: body.anchorGate ?? null,
+    });
+    res.json({ pod, pods: rnStore.listPods() });
+  });
+
+  app.post('/api/resonance/pods/:podId/join', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as { userId?: string };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
+    const pod = rnStore.joinPod(req.params.podId, ownerUid);
+    if (!pod) {
+      res.status(404).json({ error: 'Pod not found' });
+      return;
+    }
+    res.json({ pod, pods: rnStore.listPods() });
+  });
+
+  app.post('/api/resonance/pods/:podId/messages', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as { userId?: string; body?: string; linkedGate?: number | null };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
+    if (!body.body?.trim()) {
+      res.status(400).json({ error: 'Message body is required' });
+      return;
+    }
+    const pod = rnStore.addPodMessage(req.params.podId, ownerUid, body.body, body.linkedGate ?? null);
+    if (!pod) {
+      res.status(404).json({ error: 'Pod not found' });
+      return;
+    }
+    res.json({ pod, pods: rnStore.listPods() });
+  });
+
+  app.get('/api/resonance/daily-logs', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    res.json({ dailyLogs: rnStore.listDailyLogs(ownerUid) });
+  });
+
+  app.post('/api/resonance/daily-logs', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as {
+      userId?: string;
+      logDate?: string;
+      resonanceLevel?: number;
+      clarityLevel?: number;
+      note?: string;
+      tags?: string[];
+    };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
+    const logDate = body.logDate?.trim() || new Date().toISOString().slice(0, 10);
+    const entry = rnStore.saveDailyLog({
+      userId: ownerUid,
+      logDate,
+      resonanceLevel: Number(body.resonanceLevel ?? 3),
+      clarityLevel: Number(body.clarityLevel ?? 3),
+      note: body.note ?? '',
+      tags: Array.isArray(body.tags) ? body.tags : [],
+    });
+    res.json({ entry, dailyLogs: rnStore.listDailyLogs(ownerUid) });
   });
 
   const isProd = process.env.NODE_ENV === 'production';

@@ -16,10 +16,13 @@
         "Gate-E atomic durability check",
         "Gate-E atomic durability check",
         "Gate-E atomic durability check",
+        "Gate-E atomic durability check",
+        "Gate-E atomic durability check",
+        "Gate-E atomic durability check",
         "Gate-E atomic durability check"
       ],
-      "entryCount": 10,
-      "lastModifiedAt": "2026-12-11T16:08:20.739Z"
+      "entryCount": 13,
+      "lastModifiedAt": "2026-12-11T17:06:41.422Z"
     },
     "savedViews": {
       "default": {
@@ -27,18 +30,222 @@
         "label": "Primary Research View",
         "scrollOffset": 42,
         "filterKey": "gate-e",
-        "savedAt": "2026-12-11T16:08:20.739Z"
+        "savedAt": "2026-12-11T17:06:41.422Z"
       }
     },
-    "activeBufferBytes": 795,
+    "activeBufferBytes": 894,
     "openTempHandles": [
       "/app/applet/runtime-store/ephemeral/res-notebook-core/active-session.lock"
     ],
-    "checkpointVersion": 19,
-    "lastCheckpointAt": "2026-12-11T16:08:20.776Z",
-    "lastCheckpointHash": "da1d97437076",
-    "lastInterruptedRecoveryNote": "Detected truncated staging file (res-notebook-core.checkpoint.partial.tmp) at 2026-12-11T16:08:20.768Z; last atomic checkpoint v18 (da1d97437076) remained intact.",
+    "checkpointVersion": 35,
+    "lastCheckpointAt": "2026-12-11T17:06:41.470Z",
+    "lastCheckpointHash": "41f97ef01b35",
+    "lastInterruptedRecoveryNote": "Detected truncated staging file (res-notebook-core.checkpoint.partial.tmp) at 2026-12-11T17:06:41.454Z; last atomic checkpoint v34 (41f97ef01b35) remained intact.",
     "history": [
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T17:06:41.521Z",
+        "detail": "Discarded corrupt partial tmp & reconstructed resident from durable checkpoint v35",
+        "memoryRssBytes": 186643326
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T17:06:41.495Z",
+        "detail": "Unloaded resident state cache (836 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 186642432
+      },
+      {
+        "action": "interrupted-checkpoint",
+        "timestamp": "2026-12-11T17:06:41.468Z",
+        "detail": "Simulated mid-write checkpoint crash; last good checkpoint intact",
+        "memoryRssBytes": 186643268
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T17:06:41.447Z",
+        "detail": "Atomic checkpoint v34 (41f97ef01b35)",
+        "memoryRssBytes": 186643268
+      },
+      {
+        "action": "mutate",
+        "timestamp": "2026-12-11T17:06:41.431Z",
+        "detail": "Mutated in-memory sharedData (13 entries) & savedViews",
+        "memoryRssBytes": 186643268
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T17:06:41.420Z",
+        "detail": "Loaded resident state (836 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 186643268
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:53:09.635Z",
+        "detail": "Discarded corrupt partial tmp & reconstructed resident from durable checkpoint v33",
+        "memoryRssBytes": 180974429
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:53:09.608Z",
+        "detail": "Unloaded resident state cache (803 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 180973568
+      },
+      {
+        "action": "interrupted-checkpoint",
+        "timestamp": "2026-12-11T16:53:09.586Z",
+        "detail": "Simulated mid-write checkpoint crash; last good checkpoint intact",
+        "memoryRssBytes": 180974371
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:53:09.577Z",
+        "detail": "Atomic checkpoint v32 (7539f2c58419)",
+        "memoryRssBytes": 180974371
+      },
+      {
+        "action": "mutate",
+        "timestamp": "2026-12-11T16:53:09.566Z",
+        "detail": "Mutated in-memory sharedData (12 entries) & savedViews",
+        "memoryRssBytes": 180974371
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:53:09.548Z",
+        "detail": "Loaded resident state (803 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 180974371
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:37:03.826Z",
+        "detail": "Loaded resident state (803 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190392477
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:36:46.034Z",
+        "detail": "Discarded corrupt partial tmp & reconstructed resident from durable checkpoint v31",
+        "memoryRssBytes": 190391957
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:36:46.009Z",
+        "detail": "Unloaded resident state cache (770 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190391129
+      },
+      {
+        "action": "interrupted-checkpoint",
+        "timestamp": "2026-12-11T16:36:45.993Z",
+        "detail": "Simulated mid-write checkpoint crash; last good checkpoint intact",
+        "memoryRssBytes": 190391899
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:36:45.984Z",
+        "detail": "Atomic checkpoint v30 (e2c6defd841c)",
+        "memoryRssBytes": 190391899
+      },
+      {
+        "action": "mutate",
+        "timestamp": "2026-12-11T16:36:45.975Z",
+        "detail": "Mutated in-memory sharedData (11 entries) & savedViews",
+        "memoryRssBytes": 190391899
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:36:45.966Z",
+        "detail": "Loaded resident state (770 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190391899
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:34:55.153Z",
+        "detail": "Unloaded resident state cache (795 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390707
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:55.135Z",
+        "detail": "Atomic checkpoint v28 (da1d97437076)",
+        "memoryRssBytes": 190391502
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:34:54.223Z",
+        "detail": "Reconstructed resident from durable checkpoint v27 (795 B cache)",
+        "memoryRssBytes": 190391502
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:33:40.022Z",
+        "detail": "Unloaded resident state cache (795 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:33:40.007Z",
+        "detail": "Atomic checkpoint v26 (da1d97437076)",
+        "memoryRssBytes": 190391067
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:33:35.914Z",
+        "detail": "Reconstructed resident from durable checkpoint v25 (795 B cache)",
+        "memoryRssBytes": 190391067
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:32:50.730Z",
+        "detail": "Unloaded resident state cache (795 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390713
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:32:50.709Z",
+        "detail": "Atomic checkpoint v24 (da1d97437076)",
+        "memoryRssBytes": 190391508
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:32:44.266Z",
+        "detail": "Reconstructed resident from durable checkpoint v23 (795 B cache)",
+        "memoryRssBytes": 190391508
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:32:40.834Z",
+        "detail": "Unloaded resident state cache (795 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390713
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:32:40.817Z",
+        "detail": "Atomic checkpoint v22 (da1d97437076)",
+        "memoryRssBytes": 190391508
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:32:10.807Z",
+        "detail": "Reconstructed resident from durable checkpoint v21 (795 B cache)",
+        "memoryRssBytes": 190391508
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:32:06.250Z",
+        "detail": "Unloaded resident state cache (795 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190391168
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:32:06.232Z",
+        "detail": "Atomic checkpoint v20 (da1d97437076)",
+        "memoryRssBytes": 190391963
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:31:54.467Z",
+        "detail": "Reconstructed resident from durable checkpoint v19 (795 B cache)",
+        "memoryRssBytes": 190391963
+      },
       {
         "action": "reopen",
         "timestamp": "2026-12-11T16:08:20.822Z",
@@ -397,15 +604,69 @@
         "savedAt": "2026-12-11T14:46:41.562Z"
       }
     },
-    "activeBufferBytes": 520,
+    "activeBufferBytes": 521,
     "openTempHandles": [
       "/app/applet/runtime-store/ephemeral/res-resonance-network/active-session.lock"
     ],
-    "checkpointVersion": 8,
-    "lastCheckpointAt": "2026-12-11T16:08:20.856Z",
+    "checkpointVersion": 11,
+    "lastCheckpointAt": "2026-12-11T17:06:41.559Z",
     "lastCheckpointHash": "6d0dbcb8df05",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T17:06:41.602Z",
+        "detail": "Reconstructed resident from durable checkpoint v11 (521 B cache)",
+        "memoryRssBytes": 186643847
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T17:06:41.576Z",
+        "detail": "Unloaded resident state cache (500 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 186643326
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T17:06:41.558Z",
+        "detail": "Loaded resident state (500 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 186643826
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:53:09.722Z",
+        "detail": "Reconstructed resident from durable checkpoint v10 (521 B cache)",
+        "memoryRssBytes": 180974950
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:53:09.697Z",
+        "detail": "Unloaded resident state cache (500 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 180974429
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:53:09.677Z",
+        "detail": "Loaded resident state (500 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 180974929
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:36:46.119Z",
+        "detail": "Reconstructed resident from durable checkpoint v9 (520 B cache)",
+        "memoryRssBytes": 190392477
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:36:46.079Z",
+        "detail": "Unloaded resident state cache (500 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190391957
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:36:46.063Z",
+        "detail": "Loaded resident state (500 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190392457
+      },
       {
         "action": "reopen",
         "timestamp": "2026-12-11T16:08:20.898Z",
@@ -639,18 +900,127 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.574Z",
-    "lastCheckpointHash": "03f3d92e54c5",
+    "checkpointVersion": 13,
+    "lastCheckpointAt": "2026-12-11T16:37:07.379Z",
+    "lastCheckpointHash": "73ebbf2fc6dd",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:37:07.400Z",
+        "detail": "Unloaded resident state cache (456 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190392477
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:37:07.378Z",
+        "detail": "Atomic checkpoint v12 (73ebbf2fc6dd)",
+        "memoryRssBytes": 190392933
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:37:04.887Z",
+        "detail": "Reconstructed resident from durable checkpoint v11 (456 B cache)",
+        "memoryRssBytes": 190392933
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:36:11.083Z",
+        "detail": "Unloaded resident state cache (455 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390707
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:36:11.067Z",
+        "detail": "Atomic checkpoint v10 (73ebbf2fc6dd)",
+        "memoryRssBytes": 190391162
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:35:03.086Z",
+        "detail": "Reconstructed resident from durable checkpoint v9 (455 B cache)",
+        "memoryRssBytes": 190391162
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:34:59.841Z",
+        "detail": "Unloaded resident state cache (455 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390707
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:59.827Z",
+        "detail": "Atomic checkpoint v8 (73ebbf2fc6dd)",
+        "memoryRssBytes": 190391162
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:34:56.066Z",
+        "detail": "Reconstructed resident from durable checkpoint v7 (455 B cache)",
+        "memoryRssBytes": 190391162
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:32:07.619Z",
+        "detail": "Unloaded resident state cache (455 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390713
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:32:07.578Z",
+        "detail": "Atomic checkpoint v6 (73ebbf2fc6dd)",
+        "memoryRssBytes": 190391168
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:31:27.604Z",
+        "detail": "Reconstructed resident from durable checkpoint v5 (455 B cache)",
+        "memoryRssBytes": 190391168
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:31:16.834Z",
+        "detail": "Unloaded resident state cache (455 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390713
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:31:16.817Z",
+        "detail": "Atomic checkpoint v4 (73ebbf2fc6dd)",
+        "memoryRssBytes": 190391168
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:31:11.015Z",
+        "detail": "Reconstructed resident from durable checkpoint v3 (455 B cache)",
+        "memoryRssBytes": 190391168
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:31:07.850Z",
+        "detail": "Unloaded resident state cache (455 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390713
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:31:07.832Z",
+        "detail": "Atomic checkpoint v2 (73ebbf2fc6dd)",
+        "memoryRssBytes": 190391168
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:30:59.345Z",
+        "detail": "Reconstructed resident from durable checkpoint v1 (455 B cache)",
+        "memoryRssBytes": 190391168
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.574Z",
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-bodygraph",
@@ -677,12 +1047,20 @@
       }
     },
     "activeBufferBytes": 0,
-    "openTempHandles": [],
-    "checkpointVersion": 3,
+    "openTempHandles": [
+      "/app/applet/runtime-store/ephemeral/res-bodygraph/active-session.lock"
+    ],
+    "checkpointVersion": 5,
     "lastCheckpointAt": "2026-12-11T15:52:15.515Z",
     "lastCheckpointHash": "7909591d5dd0",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:37:02.000Z",
+        "detail": "Reconstructed resident from durable checkpoint v5 (447 B cache)",
+        "memoryRssBytes": 190392502
+      },
       {
         "action": "reopen",
         "timestamp": "2026-12-11T15:56:18.160Z",
@@ -713,7 +1091,8 @@
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": "/app/applet/runtime-store/ephemeral/res-bodygraph"
   },
   {
     "id": "res-indiverse",
@@ -740,12 +1119,26 @@
       }
     },
     "activeBufferBytes": 0,
-    "openTempHandles": [],
+    "openTempHandles": [
+      "/app/applet/runtime-store/ephemeral/res-indiverse/active-session.lock"
+    ],
     "checkpointVersion": 1,
     "lastCheckpointAt": "2026-12-11T15:31:29.575Z",
     "lastCheckpointHash": "0fe039fe76fe",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:34:27.817Z",
+        "detail": "Loaded resident state (435 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190390707
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:34:23.063Z",
+        "detail": "Reconstructed resident from durable checkpoint v1 (463 B cache)",
+        "memoryRssBytes": 190390735
+      },
       {
         "action": "reopen",
         "timestamp": "2026-12-11T15:52:24.300Z",
@@ -758,7 +1151,8 @@
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": "/app/applet/runtime-store/ephemeral/res-indiverse"
   },
   {
     "id": "res-availability",
@@ -786,11 +1180,65 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 9,
-    "lastCheckpointAt": "2026-12-11T15:56:22.389Z",
+    "checkpointVersion": 15,
+    "lastCheckpointAt": "2026-12-11T16:34:46.054Z",
     "lastCheckpointHash": "68792bc71ef4",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:34:46.066Z",
+        "detail": "Unloaded resident state cache (464 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390707
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:46.053Z",
+        "detail": "Atomic checkpoint v14 (68792bc71ef4)",
+        "memoryRssBytes": 190391171
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:34:42.760Z",
+        "detail": "Reconstructed resident from durable checkpoint v13 (464 B cache)",
+        "memoryRssBytes": 190391171
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:34:18.180Z",
+        "detail": "Unloaded resident state cache (464 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:18.168Z",
+        "detail": "Atomic checkpoint v12 (68792bc71ef4)",
+        "memoryRssBytes": 190390736
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:33:49.549Z",
+        "detail": "Reconstructed resident from durable checkpoint v11 (464 B cache)",
+        "memoryRssBytes": 190390736
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:30:20.547Z",
+        "detail": "Unloaded resident state cache (463 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:30:20.530Z",
+        "detail": "Atomic checkpoint v10 (68792bc71ef4)",
+        "memoryRssBytes": 190390735
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:30:16.158Z",
+        "detail": "Reconstructed resident from durable checkpoint v9 (463 B cache)",
+        "memoryRssBytes": 190390735
+      },
       {
         "action": "close",
         "timestamp": "2026-12-11T15:56:22.407Z",
@@ -869,7 +1317,8 @@
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-ingestor",
@@ -897,18 +1346,91 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.575Z",
-    "lastCheckpointHash": "f28142717020",
+    "checkpointVersion": 11,
+    "lastCheckpointAt": "2026-12-11T16:34:49.828Z",
+    "lastCheckpointHash": "d4424ea54ba7",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:34:49.842Z",
+        "detail": "Unloaded resident state cache (411 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390707
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:49.827Z",
+        "detail": "Atomic checkpoint v10 (d4424ea54ba7)",
+        "memoryRssBytes": 190391118
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:34:47.987Z",
+        "detail": "Reconstructed resident from durable checkpoint v9 (411 B cache)",
+        "memoryRssBytes": 190391118
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:33:47.607Z",
+        "detail": "Unloaded resident state cache (411 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:33:47.588Z",
+        "detail": "Atomic checkpoint v8 (d4424ea54ba7)",
+        "memoryRssBytes": 190390683
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:33:40.924Z",
+        "detail": "Reconstructed resident from durable checkpoint v7 (411 B cache)",
+        "memoryRssBytes": 190390683
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:33:34.562Z",
+        "detail": "Unloaded resident state cache (411 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:33:34.545Z",
+        "detail": "Atomic checkpoint v6 (d4424ea54ba7)",
+        "memoryRssBytes": 190390683
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:33:33.421Z",
+        "detail": "Reconstructed resident from durable checkpoint v5 (411 B cache)",
+        "memoryRssBytes": 190390683
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:30:14.912Z",
+        "detail": "Unloaded resident state cache (411 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:30:14.890Z",
+        "detail": "Atomic checkpoint v4 (d4424ea54ba7)",
+        "memoryRssBytes": 190390683
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:30:13.179Z",
+        "detail": "Reconstructed resident from durable checkpoint v3 (411 B cache)",
+        "memoryRssBytes": 190390683
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.575Z",
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-assembler",
@@ -936,18 +1458,37 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.575Z",
-    "lastCheckpointHash": "967596a8ae00",
+    "checkpointVersion": 3,
+    "lastCheckpointAt": "2026-12-11T16:30:29.063Z",
+    "lastCheckpointHash": "d0617955ca24",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:30:29.076Z",
+        "detail": "Unloaded resident state cache (444 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:30:29.062Z",
+        "detail": "Atomic checkpoint v2 (d0617955ca24)",
+        "memoryRssBytes": 190390716
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:30:24.005Z",
+        "detail": "Reconstructed resident from durable checkpoint v1 (444 B cache)",
+        "memoryRssBytes": 190390716
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.575Z",
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-drive-vault",
@@ -975,11 +1516,47 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 3,
-    "lastCheckpointAt": "2026-12-11T15:55:55.908Z",
+    "checkpointVersion": 9,
+    "lastCheckpointAt": "2026-12-11T16:34:52.790Z",
     "lastCheckpointHash": "08574f0c70d5",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:34:52.806Z",
+        "detail": "Unloaded resident state cache (441 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390707
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:52.789Z",
+        "detail": "Atomic checkpoint v8 (08574f0c70d5)",
+        "memoryRssBytes": 190391148
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:34:51.454Z",
+        "detail": "Reconstructed resident from durable checkpoint v7 (441 B cache)",
+        "memoryRssBytes": 190391148
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:33:08.272Z",
+        "detail": "Unloaded resident state cache (441 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:33:08.254Z",
+        "detail": "Atomic checkpoint v6 (08574f0c70d5)",
+        "memoryRssBytes": 190390713
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:30:37.518Z",
+        "detail": "Reconstructed resident from durable checkpoint v5 (441 B cache)",
+        "memoryRssBytes": 190390713
+      },
       {
         "action": "close",
         "timestamp": "2026-12-11T15:55:55.919Z",
@@ -1004,7 +1581,8 @@
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-lunar-chamber",
@@ -1056,9 +1634,11 @@
     "sharedData": {
       "activeThesis": "Sun/Mercury/Venus harmonic channel synthesis workspace",
       "notes": [
-        "Time-gated resident: preserves studio work across resonance windows."
+        "Time-gated resident: preserves studio work across resonance windows.",
+        "Synthesized Harmonic Channel study across Sun 26.3 (B4) · Mercury 9.3 (B4) · Venus 28.4 (B5)."
       ],
-      "entryCount": 1
+      "entryCount": 2,
+      "lastModifiedAt": "2026-12-11T16:34:06.038Z"
     },
     "savedViews": {
       "default": {
@@ -1071,18 +1651,49 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 1,
-    "lastCheckpointAt": "2026-12-11T15:31:29.576Z",
-    "lastCheckpointHash": "2457f4cfff3f",
+    "checkpointVersion": 4,
+    "lastCheckpointAt": "2026-12-11T16:34:11.403Z",
+    "lastCheckpointHash": "15bdd090ac97",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:34:11.416Z",
+        "detail": "Unloaded resident state cache (459 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390736
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:11.402Z",
+        "detail": "Atomic checkpoint v3 (15bdd090ac97)",
+        "memoryRssBytes": 190391195
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:34:06.055Z",
+        "detail": "Atomic checkpoint v2 (15bdd090ac97)",
+        "memoryRssBytes": 190391195
+      },
+      {
+        "action": "mutate",
+        "timestamp": "2026-12-11T16:34:06.047Z",
+        "detail": "Mutated in-memory sharedData (2 entries) & savedViews",
+        "memoryRssBytes": 190391195
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:33:56.281Z",
+        "detail": "Reconstructed resident from durable checkpoint v1 (459 B cache)",
+        "memoryRssBytes": 190391195
+      },
       {
         "action": "checkpoint",
         "timestamp": "2026-12-11T15:31:29.576Z",
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-solar-composer",
@@ -1195,11 +1806,71 @@
     },
     "activeBufferBytes": 0,
     "openTempHandles": [],
-    "checkpointVersion": 9,
-    "lastCheckpointAt": "2026-12-11T15:56:21.986Z",
+    "checkpointVersion": 15,
+    "lastCheckpointAt": "2026-12-11T16:36:54.518Z",
     "lastCheckpointHash": "4a006c711ae3",
     "lastInterruptedRecoveryNote": null,
     "history": [
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:36:54.532Z",
+        "detail": "Unloaded resident state cache (422 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190392055
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:36:54.513Z",
+        "detail": "Atomic checkpoint v14 (4a006c711ae3)",
+        "memoryRssBytes": 190392477
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:36:14.623Z",
+        "detail": "Reconstructed resident from durable checkpoint v13 (422 B cache)",
+        "memoryRssBytes": 190391129
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T16:33:30.354Z",
+        "detail": "Unloaded resident state cache (392 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 190390272
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:33:30.322Z",
+        "detail": "Atomic checkpoint v12 (4a006c711ae3)",
+        "memoryRssBytes": 190390664
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:33:13.955Z",
+        "detail": "Loaded resident state (392 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190390664
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:33:13.591Z",
+        "detail": "Loaded resident state (392 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190390664
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:33:13.031Z",
+        "detail": "Loaded resident state (392 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190390664
+      },
+      {
+        "action": "open",
+        "timestamp": "2026-12-11T16:33:12.311Z",
+        "detail": "Loaded resident state (392 B working cache) and mounted ephemeral workspace",
+        "memoryRssBytes": 190390664
+      },
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T16:33:10.818Z",
+        "detail": "Reconstructed resident from durable checkpoint v11 (422 B cache)",
+        "memoryRssBytes": 190390694
+      },
       {
         "action": "close",
         "timestamp": "2026-12-11T15:56:21.999Z",
@@ -1260,7 +1931,8 @@
         "detail": "Initial resident checkpoint persisted cleanly",
         "memoryRssBytes": 180760576
       }
-    ]
+    ],
+    "ephemeralWorkspaceDir": null
   },
   {
     "id": "res-ing-dbad158a",
@@ -1367,15 +2039,15 @@
     "name": "verified-composite-mesh",
     "category": "resident-program",
     "phaseSpaceId": "sst-assembler",
-    "ontologicalAddress": "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@90a571",
+    "ontologicalAddress": "sst://pa-mount/ba:verified-composite-mesh.an-is-ik/e02@f8371e",
     "status": "closed",
     "inMemoryResident": false,
     "sourceOrigin": "assembled",
     "modulePath": "/app/applet/runtime-store/services/verified-composite-mesh.composite.mjs",
     "exportName": "executeComposite",
-    "packageVersion": 1,
-    "gasCanonicalKey": "P09/Dim:Movement/G50.3.6.2.2(b5)/Deg05[4-06]/06m09s.29/Horizontal/Z08/H12/12",
-    "morphologyScopeKey": "C ∘ A ∘ S ∘ C",
+    "packageVersion": 4,
+    "gasCanonicalKey": "P13/Dim:Movement/G17.3.1.2.5(b5)/Deg28[3-29]/11m15s.44/Horizontal/Z03/H03/12",
+    "morphologyScopeKey": "C ∘ C ∘ A ∘ S",
     "ephemeralWorkspaceDir": null,
     "sharedData": {
       "activeThesis": "Assembled composite microservice 'verified-composite-mesh' (C ∘ A ∘ S ∘ C) mounted as executable resident",
@@ -1384,9 +2056,10 @@
       ],
       "modulePath": "/app/applet/runtime-store/services/verified-composite-mesh.composite.mjs",
       "exportName": "executeComposite",
-      "gasCanonicalKey": "P09/Dim:Movement/G50.3.6.2.2(b5)/Deg05[4-06]/06m09s.29/Horizontal/Z08/H12/12",
-      "morphologyScopeKey": "C ∘ A ∘ S ∘ C",
-      "entryCount": 1
+      "gasCanonicalKey": "P13/Dim:Movement/G17.3.1.2.5(b5)/Deg28[3-29]/11m15s.44/Horizontal/Z03/H03/12",
+      "morphologyScopeKey": "C ∘ C ∘ A ∘ S",
+      "entryCount": 1,
+      "lastRegisteredAt": "2026-12-11T17:06:40.990Z"
     },
     "savedViews": {
       "default": {
@@ -1409,6 +2082,407 @@
         "timestamp": "2026-12-11T16:08:20.251Z",
         "detail": "Registered executable assembled resident (verified-composite-mesh.composite.mjs::executeComposite)",
         "memoryRssBytes": 185032704
+      }
+    ]
+  },
+  {
+    "id": "res-ing-017a7e5c",
+    "name": "order-pricing-scaffold",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-ingestor",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "ingested",
+    "modulePath": "/app/applet/runtime-store/ingested/ing-017a7e5c/completed-v1/index.ts.bundle.mjs",
+    "exportName": "priceOrder",
+    "packageVersion": 1,
+    "gasCanonicalKey": "D04/Dim:Movement/G13.4.6.5.3(b5)/Deg26[5-27]/32m35s.74/Horizontal/Z05/H04/12",
+    "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident",
+      "notes": [
+        "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident"
+      ],
+      "modulePath": "/app/applet/runtime-store/ingested/ing-017a7e5c/completed-v1/index.ts.bundle.mjs",
+      "exportName": "priceOrder",
+      "gasCanonicalKey": "D04/Dim:Movement/G13.4.6.5.3(b5)/Deg26[5-27]/32m35s.74/Horizontal/Z05/H04/12",
+      "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "order-pricing-scaffold Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:36:45.271Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:36:45.271Z",
+    "lastCheckpointHash": "2205120943c4",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:36:45.271Z",
+        "detail": "Registered executable ingested resident (index.ts.bundle.mjs::priceOrder)",
+        "memoryRssBytes": 190391129
+      }
+    ]
+  },
+  {
+    "id": "res-pers-92319917",
+    "name": "Decision Compass · Clarity Proof",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-comp-92319917",
+    "ontologicalAddress": "P03/Dim:Design/G26.1.3.1.4(b5)/Deg17[2-18]/25m19s.43/Vertical/Z02/H03/12",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "assembled",
+    "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-923199.mjs",
+    "exportName": "execute",
+    "packageVersion": 1,
+    "gasCanonicalKey": "P03/Dim:Design/G26.1.3.1.4(b5)/Deg17[2-18]/25m19s.43/Vertical/Z02/H03/12",
+    "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "decision-clarity (Evolution) · 4 constituents",
+      "notes": [
+        "decision-clarity (Evolution) · 4 constituents"
+      ],
+      "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-923199.mjs",
+      "exportName": "execute",
+      "gasCanonicalKey": "P03/Dim:Design/G26.1.3.1.4(b5)/Deg17[2-18]/25m19s.43/Vertical/Z02/H03/12",
+      "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "Decision Compass · Clarity Proof Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:50:53.460Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:50:53.460Z",
+    "lastCheckpointHash": "6c99d30adc0e",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:50:53.460Z",
+        "detail": "Registered executable assembled resident (decision-clarity-adaya-923199.mjs::execute)",
+        "memoryRssBytes": 194162688
+      }
+    ]
+  },
+  {
+    "id": "res-pers-9b5cc292",
+    "name": "Decision Compass · Clarity Proof",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-comp-9b5cc292",
+    "ontologicalAddress": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "assembled",
+    "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-9b5cc2.mjs",
+    "exportName": "execute",
+    "packageVersion": 1,
+    "gasCanonicalKey": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+    "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "decision-clarity (Evolution) · 4 constituents",
+      "notes": [
+        "decision-clarity (Evolution) · 4 constituents"
+      ],
+      "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-9b5cc2.mjs",
+      "exportName": "execute",
+      "gasCanonicalKey": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+      "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "Decision Compass · Clarity Proof Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:51:11.127Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:51:11.127Z",
+    "lastCheckpointHash": "043c3188a241",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:51:11.127Z",
+        "detail": "Registered executable assembled resident (decision-clarity-adaya-9b5cc2.mjs::execute)",
+        "memoryRssBytes": 194162688
+      }
+    ]
+  },
+  {
+    "id": "res-pers-05b6075b",
+    "name": "Decision Compass · Science Proof",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-comp-05b6075b",
+    "ontologicalAddress": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "assembled",
+    "modulePath": "/app/applet/runtime-store/modules/scientific-inves-adaya-05b607.mjs",
+    "exportName": "execute",
+    "packageVersion": 1,
+    "gasCanonicalKey": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+    "morphologyScopeKey": "scaffold-decision-compass-scientific-investigation::C∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "scientific-investigation (Design) · 4 constituents",
+      "notes": [
+        "scientific-investigation (Design) · 4 constituents"
+      ],
+      "modulePath": "/app/applet/runtime-store/modules/scientific-inves-adaya-05b607.mjs",
+      "exportName": "execute",
+      "gasCanonicalKey": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+      "morphologyScopeKey": "scaffold-decision-compass-scientific-investigation::C∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "Decision Compass · Science Proof Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:51:11.274Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:51:11.274Z",
+    "lastCheckpointHash": "36bcd5807838",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:51:11.274Z",
+        "detail": "Registered executable assembled resident (scientific-inves-adaya-05b607.mjs::execute)",
+        "memoryRssBytes": 194162688
+      }
+    ]
+  },
+  {
+    "id": "res-pers-7907ea1e",
+    "name": "Recursive Synthesis Proof",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-comp-7907ea1e",
+    "ontologicalAddress": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "assembled",
+    "modulePath": "/app/applet/runtime-store/modules/recursive-compos-adaya-7907ea.mjs",
+    "exportName": "execute",
+    "packageVersion": 1,
+    "gasCanonicalKey": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+    "morphologyScopeKey": "scaffold-decision-compass-recursive-composition::C∘R∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "recursive-composition (Being) · 5 constituents",
+      "notes": [
+        "recursive-composition (Being) · 5 constituents"
+      ],
+      "modulePath": "/app/applet/runtime-store/modules/recursive-compos-adaya-7907ea.mjs",
+      "exportName": "execute",
+      "gasCanonicalKey": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+      "morphologyScopeKey": "scaffold-decision-compass-recursive-composition::C∘R∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "Recursive Synthesis Proof Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:51:11.417Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:51:11.417Z",
+    "lastCheckpointHash": "169633975547",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:51:11.417Z",
+        "detail": "Registered executable assembled resident (recursive-compos-adaya-7907ea.mjs::execute)",
+        "memoryRssBytes": 194162688
+      }
+    ]
+  },
+  {
+    "id": "res-ing-f845395a",
+    "name": "order-pricing-scaffold",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-ingestor",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "ingested",
+    "modulePath": "/app/applet/runtime-store/ingested/ing-f845395a/completed-v1/index.ts.bundle.mjs",
+    "exportName": "priceOrder",
+    "packageVersion": 1,
+    "gasCanonicalKey": "D06/Dim:Design/G13.3.3.1.4(b5)/Deg19[1-20]/47m56s.31/Vertical/Z03/H12/12",
+    "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident",
+      "notes": [
+        "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident"
+      ],
+      "modulePath": "/app/applet/runtime-store/ingested/ing-f845395a/completed-v1/index.ts.bundle.mjs",
+      "exportName": "priceOrder",
+      "gasCanonicalKey": "D06/Dim:Design/G13.3.3.1.4(b5)/Deg19[1-20]/47m56s.31/Vertical/Z03/H12/12",
+      "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "order-pricing-scaffold Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T16:53:08.860Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T16:53:08.860Z",
+    "lastCheckpointHash": "eef8f35187e8",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T16:53:08.860Z",
+        "detail": "Registered executable ingested resident (index.ts.bundle.mjs::priceOrder)",
+        "memoryRssBytes": 180973568
+      }
+    ]
+  },
+  {
+    "id": "res-app-610dbf75",
+    "name": "Resonance Field Workbench",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-app-610dbf75",
+    "ontologicalAddress": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "assembled",
+    "modulePath": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/completed/index.ts.bundle.mjs",
+    "exportName": "runFieldWorkbench",
+    "packageVersion": 2,
+    "gasCanonicalKey": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+    "morphologyScopeKey": "core-experientialprotocol::A∘R",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "Installed multi-file app (4 files, Design)",
+      "notes": [
+        "Installed multi-file app (4 files, Design)"
+      ],
+      "modulePath": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/completed/index.ts.bundle.mjs",
+      "exportName": "runFieldWorkbench",
+      "gasCanonicalKey": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
+      "morphologyScopeKey": "core-experientialprotocol::A∘R",
+      "entryCount": 1,
+      "lastRegisteredAt": "2026-12-11T17:06:29.451Z"
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "Resonance Field Workbench Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T17:06:02.045Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T17:06:02.045Z",
+    "lastCheckpointHash": "8727133f1233",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T17:06:02.045Z",
+        "detail": "Registered executable assembled resident (index.ts.bundle.mjs::runFieldWorkbench)",
+        "memoryRssBytes": 190816256
+      }
+    ]
+  },
+  {
+    "id": "res-ing-17d08d14",
+    "name": "order-pricing-scaffold",
+    "category": "resident-program",
+    "phaseSpaceId": "sst-ingestor",
+    "ontologicalAddress": "sst://pa-mount/vi:order-pricing-scaffold.il-is-ik/e02@2f5ce9",
+    "status": "closed",
+    "inMemoryResident": false,
+    "sourceOrigin": "ingested",
+    "modulePath": "/app/applet/runtime-store/ingested/ing-17d08d14/completed-v1/index.ts.bundle.mjs",
+    "exportName": "priceOrder",
+    "packageVersion": 1,
+    "gasCanonicalKey": "D07/Dim:Design/G37.2.6.2.5(b5)/Deg00[3-01]/14m48s.03/Diagonal/Z08/H06/12",
+    "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+    "ephemeralWorkspaceDir": null,
+    "sharedData": {
+      "activeThesis": "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident",
+      "notes": [
+        "Completed ingested module 'order-pricing-scaffold' mounted as executable AutoMind resident"
+      ],
+      "modulePath": "/app/applet/runtime-store/ingested/ing-17d08d14/completed-v1/index.ts.bundle.mjs",
+      "exportName": "priceOrder",
+      "gasCanonicalKey": "D07/Dim:Design/G37.2.6.2.5(b5)/Deg00[3-01]/14m48s.03/Diagonal/Z08/H06/12",
+      "morphologyScopeKey": "order-pricing-scaffold::C∘A∘S",
+      "entryCount": 1
+    },
+    "savedViews": {
+      "default": {
+        "viewId": "default",
+        "label": "order-pricing-scaffold Resident View",
+        "scrollOffset": 0,
+        "filterKey": "executable",
+        "savedAt": "2026-12-11T17:06:40.831Z"
+      }
+    },
+    "activeBufferBytes": 0,
+    "openTempHandles": [],
+    "checkpointVersion": 1,
+    "lastCheckpointAt": "2026-12-11T17:06:40.831Z",
+    "lastCheckpointHash": "66ce78362120",
+    "lastInterruptedRecoveryNote": null,
+    "history": [
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T17:06:40.831Z",
+        "detail": "Registered executable ingested resident (index.ts.bundle.mjs::priceOrder)",
+        "memoryRssBytes": 186642432
       }
     ]
   }

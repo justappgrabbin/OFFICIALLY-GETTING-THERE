@@ -1,0 +1,29 @@
+{
+  "id": "res-pers-9b5cc292",
+  "name": "Decision Compass · Clarity Proof",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-comp-9b5cc292",
+  "ontologicalAddress": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+  "checkpointVersion": 1,
+  "sharedData": {
+    "activeThesis": "decision-clarity (Evolution) · 4 constituents",
+    "notes": [
+      "decision-clarity (Evolution) · 4 constituents"
+    ],
+    "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-9b5cc2.mjs",
+    "exportName": "execute",
+    "gasCanonicalKey": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+    "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "Decision Compass · Clarity Proof Resident View",
+      "scrollOffset": 0,
+      "filterKey": "executable",
+      "savedAt": "2026-12-11T16:51:11.127Z"
+    }
+  },
+  "savedAt": "2026-12-11T16:51:11.135Z"
+}

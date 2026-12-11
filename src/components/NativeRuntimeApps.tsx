@@ -216,11 +216,11 @@ export function FileIngestorApp({
                   </span>
                 </div>
                 <p className="text-xs text-[#B5A0CB]">
-                  {proj.completedFiles.length} completed file(s) · {proj.analysis.incompleteStubs.length} stub(s) completed · {proj.testResults.passed} test(s) passed
+                  {(proj.completedFiles ?? []).length} completed file(s) · {(proj.analysis?.incompleteStubs ?? []).length} stub(s) completed · {proj.testResults?.passed ?? 0} test(s) passed
                 </p>
-                {proj.completedFiles.length > 0 && (
+                {(proj.completedFiles ?? []).length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    {proj.completedFiles.slice(0, 6).map((f) => (
+                    {(proj.completedFiles ?? []).slice(0, 6).map((f) => (
                       <span
                         key={f.path}
                         className="px-2 py-0.5 rounded text-[11px] bg-[#1F1534] text-[#DFC8F7] border border-[#362557]"

@@ -65,6 +65,7 @@ export interface CalculatedPersonalProfile {
     tropical: any;
     sidereal: any;
     draconic: any;
+    heliocentric?: any;
   };
   humanDesign: {
     type: string;
@@ -308,6 +309,159 @@ function enrichActivation(raw: any, side: 'Personality' | 'Design'): PlanetaryAc
   };
 }
 
+/**
+ * Computes the Fourth Zodiac (Heliocentric — Sun-centered ecliptic coordinates)
+ * using the exact J2000 Keplerian orbital mechanics matching AstroEngine.js.
+ */
+function calculateHeliocentricChart(date: Date, tropical: any) {
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const sin = (x: number) => Math.sin(x * DEG);
+  const cos = (x: number) => Math.cos(x * DEG);
+  const atan2 = (y: number, x: number) => normalize(Math.atan2(y, x) * RAD);
+
+  const d = (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
+
+  const solveE = (M: number, e: number) => {
+    let E = M + e * RAD * sin(M) * (1 + e * cos(M));
+    for (let i = 0; i < 4; i++) {
+      E -= (E - e * RAD * sin(E) - M) / (1 - e * cos(E));
+    }
+    return E;
+  };
+
+  const helioLon = (el: { N: number; i: number; w: number; a: number; e: number; M: number }) => {
+    const E = solveE(normalize(el.M), el.e);
+    const xv = el.a * (cos(E) - el.e);
+    const yv = el.a * Math.sqrt(1 - el.e * el.e) * sin(E);
+    const v = atan2(yv, xv);
+    const r = Math.sqrt(xv * xv + yv * yv);
+    const xh = r * (cos(el.N) * cos(v + el.w) - sin(el.N) * sin(v + el.w) * cos(el.i));
+    const yh = r * (sin(el.N) * cos(v + el.w) + cos(el.N) * sin(v + el.w) * cos(el.i));
+    return atan2(yh, xh);
+  };
+
+  const elements: Record<string, { N: number; i: number; w: number; a: number; e: number; M: number }> = {
+    Mercury: { N: 48.3313 + 3.24587e-5 * d, i: 7.0047 + 5e-8 * d, w: 29.1241 + 1.01444e-5 * d, a: 0.387098, e: 0.205635 + 5.59e-10 * d, M: 168.6562 + 4.0923344368 * d },
+    Venus: { N: 76.6799 + 2.4659e-5 * d, i: 3.3946 + 2.75e-8 * d, w: 54.891 + 1.38374e-5 * d, a: 0.72333, e: 0.006773 - 1.302e-9 * d, M: 48.0052 + 1.6021302244 * d },
+    Mars: { N: 49.5574 + 2.11081e-5 * d, i: 1.8497 - 1.78e-8 * d, w: 286.5016 + 2.92961e-5 * d, a: 1.523688, e: 0.093405 + 2.516e-9 * d, M: 18.6021 + 0.5240207766 * d },
+    Jupiter: { N: 100.4542 + 2.76854e-5 * d, i: 1.303 - 1.557e-7 * d, w: 273.8777 + 1.64505e-5 * d, a: 5.20256, e: 0.048498 + 4.469e-9 * d, M: 19.895 + 0.0830853001 * d },
+    Saturn: { N: 113.6634 + 2.3898e-5 * d, i: 2.4886 - 1.081e-7 * d, w: 339.3939 + 2.97661e-5 * d, a: 9.55475, e: 0.055546 - 9.499e-9 * d, M: 316.967 + 0.0334442282 * d },
+    Uranus: { N: 74.0005 + 1.3978e-5 * d, i: 0.7733 + 1.9e-8 * d, w: 96.6612 + 3.0565e-5 * d, a: 19.18171, e: 0.047318 + 7.45e-9 * d, M: 142.5905 + 0.011725806 * d },
+    Neptune: { N: 131.7806 + 3.0173e-5 * d, i: 1.77 - 2.55e-7 * d, w: 272.8461 - 6.027e-6 * d, a: 30.05826, e: 0.008606 + 2.15e-9 * d, M: 260.2471 + 0.005995147 * d },
+    Pluto: { N: 110.30347, i: 17.14175, w: 113.76329, a: 39.481686, e: 0.24880766, M: 14.53 + 0.003975709 * d },
+  };
+
+  const tropSun = tropical?.positions?.find((p: any) => p.planet === 'Sun')?.longitude ?? 0;
+  const earthLon = normalize(tropSun + 180);
+  const toZodiac = (planet: string, lon: number) => {
+    const z = astrology.zodiac(lon);
+    return { planet, ...z, house: Math.floor(normalize(lon) / 30) + 1 };
+  };
+
+  const positions = [
+    toZodiac('Earth', earthLon),
+    ...Object.entries(elements).map(([planet, el]) => toZodiac(planet, helioLon(el))),
+  ];
+
+  return {
+    system: 'Heliocentric',
+    referenceFrame: 'Sun-centered ecliptic (Earth opposite Tropical Sun)',
+    ascendant: toZodiac('Earth', earthLon),
+    northNode: tropical?.northNode ?? toZodiac('North Node', 0),
+    southNode: tropical?.southNode ?? toZodiac('South Node', 180),
+    positions,
+  };
+}
+
+export interface HarmonyResonanceLink {
+  gate: number;
+  hexagramName: string;
+  keyword: string;
+  lineA: number;
+  lineB: number;
+  planetA: string;
+  planetB: string;
+  kind: 'Harmony' | 'Resonance' | 'Cross-Line';
+  pairLabel: string;
+  qualitativeNote: string;
+}
+
+/**
+ * Classifies line-level structural relationship between two activations:
+ *  - Harmony: corresponding identical line positions (1↔1, 2↔2, 3↔3, 4↔4, 5↔5, 6↔6)
+ *  - Resonance: complementary harmonic positions (1↔4, 2↔5, 3↔6)
+ * Never assigns universal superiority to either Harmony or Resonance; qualitative fit
+ * depends on the specific Gate, hexagram, line archetype, and active context.
+ */
+export function classifyLineHarmonyOrResonance(lineA: number, lineB: number): {
+  kind: 'Harmony' | 'Resonance' | 'Cross-Line';
+  pairLabel: string;
+} {
+  const a = Math.max(1, Math.min(6, Math.round(lineA)));
+  const b = Math.max(1, Math.min(6, Math.round(lineB)));
+  if (a === b) return { kind: 'Harmony', pairLabel: `${a}↔${b}` };
+  if (Math.abs(a - b) === 3) {
+    return { kind: 'Resonance', pairLabel: `${Math.min(a, b)}↔${Math.max(a, b)}` };
+  }
+  return { kind: 'Cross-Line', pairLabel: `${a}↔${b}` };
+}
+
+export function analyzeHarmonyVsResonance(
+  profileA: CalculatedPersonalProfile,
+  profileB: CalculatedPersonalProfile
+): {
+  harmonyLinks: HarmonyResonanceLink[];
+  resonanceLinks: HarmonyResonanceLink[];
+  crossLineLinks: HarmonyResonanceLink[];
+  principleNote: string;
+} {
+  const actsA = [...profileA.humanDesign.personality, ...profileA.humanDesign.design];
+  const actsB = [...profileB.humanDesign.personality, ...profileB.humanDesign.design];
+  const harmonyLinks: HarmonyResonanceLink[] = [];
+  const resonanceLinks: HarmonyResonanceLink[] = [];
+  const crossLineLinks: HarmonyResonanceLink[] = [];
+  const seen = new Set<string>();
+
+  for (const a of actsA) {
+    for (const b of actsB) {
+      if (a.gate !== b.gate) continue;
+      const dedupKey = `${a.gate}:${a.line}:${b.line}:${a.planet}:${b.planet}`;
+      if (seen.has(dedupKey)) continue;
+      seen.add(dedupKey);
+      const cls = classifyLineHarmonyOrResonance(a.line, b.line);
+      const item: HarmonyResonanceLink = {
+        gate: a.gate,
+        hexagramName: a.hexagramName,
+        keyword: a.keyword,
+        lineA: a.line,
+        lineB: b.line,
+        planetA: `${a.side} ${a.planet}`,
+        planetB: `${b.side} ${b.planet}`,
+        kind: cls.kind,
+        pairLabel: cls.pairLabel,
+        qualitativeNote:
+          cls.kind === 'Harmony'
+            ? `Harmony (${cls.pairLabel}) in Gate ${a.gate} (${a.hexagramName}): shared ${a.lineArchetype} vantage; qualitative fit depends on context.`
+            : cls.kind === 'Resonance'
+            ? `Resonance (${cls.pairLabel}) in Gate ${a.gate} (${a.hexagramName}): complementary lower/upper trigram lines (${a.lineArchetype} ↔ ${b.lineArchetype}); neither Harmony nor Resonance is universally superior.`
+            : `Cross-Line (${cls.pairLabel}) in Gate ${a.gate} (${a.hexagramName}): contrasting line mechanics (${a.lineArchetype} vs ${b.lineArchetype}).`,
+      };
+      if (cls.kind === 'Harmony') harmonyLinks.push(item);
+      else if (cls.kind === 'Resonance') resonanceLinks.push(item);
+      else crossLineLinks.push(item);
+    }
+  }
+
+  return {
+    harmonyLinks: harmonyLinks.slice(0, 16),
+    resonanceLinks: resonanceLinks.slice(0, 16),
+    crossLineLinks: crossLineLinks.slice(0, 12),
+    principleNote:
+      'Harmony = identical line positions (e.g., 4↔4). Resonance = complementary harmonic lines (1↔4, 2↔5, 3↔6). Neither is universally superior; qualitative compatibility depends on the specific Gate, hexagram, line, and lived context.',
+  };
+}
+
 export async function calculateFullResonanceProfile(
   birth: BirthConfiguration
 ): Promise<CalculatedPersonalProfile> {
@@ -343,13 +497,27 @@ export async function calculateFullResonanceProfile(
     }
   }
 
+  const birthDateObj = new Date(
+    Date.UTC(
+      Number(normalizedBirth.date.split('-')[0] || 2000),
+      Number(normalizedBirth.date.split('-')[1] || 1) - 1,
+      Number(normalizedBirth.date.split('-')[2] || 1),
+      Number(normalizedBirth.time.split(':')[0] || 12) - normalizedBirth.timezoneOffset,
+      Number(normalizedBirth.time.split(':')[1] || 0)
+    )
+  );
+  const heliocentric = calculateHeliocentricChart(birthDateObj, rawProfile.astrology?.tropical);
+
   return {
     id: normalizedBirth.id!,
     userId: normalizedBirth.userId,
     name: normalizedBirth.name,
     birthData: normalizedBirth,
     savedAt: new Date().toISOString(),
-    astrology: rawProfile.astrology,
+    astrology: {
+      ...rawProfile.astrology,
+      heliocentric,
+    },
     humanDesign: {
       ...rawProfile.humanDesign,
       gateProvenance,
@@ -459,15 +627,55 @@ export interface ResonanceMeshPost {
   createdAt: string;
 }
 
+export interface ResonancePodMessage {
+  id: string;
+  authorUserId: string;
+  authorName: string;
+  authorHdType: string;
+  body: string;
+  linkedGate?: number | null;
+  createdAt: string;
+}
+
+export interface ResonancePodRecord {
+  id: string;
+  name: string;
+  theme: string;
+  description: string;
+  anchorGate: number | null;
+  creatorUserId: string;
+  creatorName: string;
+  members: Array<{ userId: string; name: string; hdType: string; joinedAt: string }>;
+  messages: ResonancePodMessage[];
+  createdAt: string;
+}
+
+export interface DailyResonanceCheckIn {
+  id: string;
+  userId: string;
+  logDate: string;
+  resonanceLevel: number; // 1..4
+  clarityLevel: number; // 1..4
+  sunTransitGate: number;
+  sunTransitLine: number;
+  note: string;
+  tags: string[];
+  updatedAt: string;
+}
+
 const RN_DIR = path.resolve(RUNTIME_ROOT, 'resonance-network');
 const PROFILES_FILE = resolveConfinedPath(RN_DIR, 'profiles.json');
 const LAB_OBS_FILE = resolveConfinedPath(RN_DIR, 'lab-observations.json');
 const NOTEBOOK_FILE = resolveConfinedPath(RN_DIR, 'notebook-entries.json');
 const MESH_POSTS_FILE = resolveConfinedPath(RN_DIR, 'mesh-posts.json');
+const PODS_FILE = resolveConfinedPath(RN_DIR, 'pods.json');
+const DAILY_LOGS_FILE = resolveConfinedPath(RN_DIR, 'daily-logs.json');
 
 export class ResonanceNetworkStore {
   private profiles: Map<string, CalculatedPersonalProfile> = new Map();
   private observations: LabObservationRecord[] = [];
+  private pods: ResonancePodRecord[] = [];
+  private dailyLogs: DailyResonanceCheckIn[] = [];
   private notebookEntries: NotebookEntryRecord[] = [];
   private meshPosts: ResonanceMeshPost[] = [];
 
@@ -575,11 +783,56 @@ export class ResonanceNetworkStore {
       gatesByPlanet[act.planet] = act;
     }
 
+    const heliocentric = calculateHeliocentricChart(at, triad.tropical);
     return {
       at: at.toISOString(),
-      triad,
+      triad: {
+        ...triad,
+        heliocentric,
+      },
+      fourZodiacs: {
+        tropical: triad.tropical,
+        sidereal: triad.sidereal,
+        draconic: triad.draconic,
+        heliocentric,
+      },
       activations,
       gatesByPlanet,
+    };
+  }
+
+  getPositionalClockSnapshot(profile: CalculatedPersonalProfile | null, at: Date = new Date()) {
+    const transit = this.getLiveTransitState(profile, at);
+    const sun = transit.gatesByPlanet.Sun;
+    const earth = transit.gatesByPlanet.Earth;
+    const moon = transit.gatesByPlanet.Moon;
+    const northNode = transit.gatesByPlanet.NorthNode;
+
+    const findSunSign = (chart: any, planet = 'Sun') => {
+      const p = chart?.positions?.find((x: any) => x.planet === planet) ?? chart?.positions?.[0];
+      return p
+        ? {
+            planet: p.planet,
+            sign: p.sign,
+            degreeInSign: Number((p.degreeInSign ?? (p.longitude % 30)).toFixed(2)),
+            longitude: Number((p.longitude ?? 0).toFixed(3)),
+          }
+        : null;
+    };
+
+    return {
+      timestampIso: at.toISOString(),
+      sun,
+      earth,
+      moon,
+      northNode,
+      fourZodiacSun: {
+        tropical: findSunSign(transit.fourZodiacs.tropical, 'Sun'),
+        sidereal: findSunSign(transit.fourZodiacs.sidereal, 'Sun'),
+        draconic: findSunSign(transit.fourZodiacs.draconic, 'Sun'),
+        heliocentric: findSunSign(transit.fourZodiacs.heliocentric, 'Earth'),
+      },
+      ayanamsa: Number((transit.triad.ayanamsa ?? 24.2).toFixed(3)),
     };
   }
 
@@ -802,4 +1055,143 @@ export class ResonanceNetworkStore {
     this.persistMeshPosts();
     return post;
   }
+
+  private loadPodsAndDailyLogs(): void {
+    if (this.pods.length === 0 && fs.existsSync(PODS_FILE)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(PODS_FILE, 'utf8'));
+        if (Array.isArray(parsed)) this.pods = parsed;
+      } catch {
+        // ignore
+      }
+    }
+    if (this.dailyLogs.length === 0 && fs.existsSync(DAILY_LOGS_FILE)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(DAILY_LOGS_FILE, 'utf8'));
+        if (Array.isArray(parsed)) this.dailyLogs = parsed;
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  private persistPods(): void {
+    atomicWriteFile(PODS_FILE, JSON.stringify(this.pods, null, 2));
+  }
+
+  private persistDailyLogs(): void {
+    atomicWriteFile(DAILY_LOGS_FILE, JSON.stringify(this.dailyLogs.slice(0, 400), null, 2));
+  }
+
+  listPods(): ResonancePodRecord[] {
+    this.loadPodsAndDailyLogs();
+    return this.pods;
+  }
+
+  createPod(params: {
+    userId: string;
+    name: string;
+    theme: string;
+    description: string;
+    anchorGate?: number | null;
+  }): ResonancePodRecord {
+    this.loadPodsAndDailyLogs();
+    const profile = this.getProfile(params.userId);
+    const now = new Date().toISOString();
+    const pod: ResonancePodRecord = {
+      id: `pod-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: params.name.trim().slice(0, 80),
+      theme: params.theme.trim().slice(0, 80) || 'Positional Inquiry',
+      description: params.description.trim().slice(0, 400),
+      anchorGate: params.anchorGate ?? null,
+      creatorUserId: params.userId,
+      creatorName: profile?.name ?? 'Registered Member',
+      members: [
+        {
+          userId: params.userId,
+          name: profile?.name ?? 'Registered Member',
+          hdType: profile?.humanDesign.type ?? 'Chart Unregistered',
+          joinedAt: now,
+        },
+      ],
+      messages: [],
+      createdAt: now,
+    };
+    this.pods.unshift(pod);
+    this.persistPods();
+    return pod;
+  }
+
+  joinPod(podId: string, userId: string): ResonancePodRecord | null {
+    this.loadPodsAndDailyLogs();
+    const pod = this.pods.find((p) => p.id === podId);
+    if (!pod) return null;
+    if (!pod.members.some((m) => m.userId === userId)) {
+      const profile = this.getProfile(userId);
+      pod.members.push({
+        userId,
+        name: profile?.name ?? 'Registered Member',
+        hdType: profile?.humanDesign.type ?? 'Chart Unregistered',
+        joinedAt: new Date().toISOString(),
+      });
+      this.persistPods();
+    }
+    return pod;
+  }
+
+  addPodMessage(podId: string, userId: string, body: string, linkedGate?: number | null): ResonancePodRecord | null {
+    this.loadPodsAndDailyLogs();
+    const pod = this.pods.find((p) => p.id === podId);
+    if (!pod) return null;
+    const profile = this.getProfile(userId);
+    pod.messages.push({
+      id: `pmsg-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      authorUserId: userId,
+      authorName: profile?.name ?? 'Member',
+      authorHdType: profile?.humanDesign.type ?? 'Unregistered',
+      body: body.trim().slice(0, 1200),
+      linkedGate: linkedGate ?? null,
+      createdAt: new Date().toISOString(),
+    });
+    this.persistPods();
+    return pod;
+  }
+
+  listDailyLogs(userId: string): DailyResonanceCheckIn[] {
+    this.loadPodsAndDailyLogs();
+    return this.dailyLogs.filter((l) => l.userId === userId);
+  }
+
+  saveDailyLog(params: {
+    userId: string;
+    logDate: string;
+    resonanceLevel: number;
+    clarityLevel: number;
+    note: string;
+    tags?: string[];
+  }): DailyResonanceCheckIn {
+    this.loadPodsAndDailyLogs();
+    const profile = this.getProfile(params.userId);
+    const transit = this.getLiveTransitState(profile, new Date());
+    const sun = transit.gatesByPlanet.Sun;
+    const now = new Date().toISOString();
+    const idx = this.dailyLogs.findIndex((l) => l.userId === params.userId && l.logDate === params.logDate);
+    const entry: DailyResonanceCheckIn = {
+      id: idx >= 0 ? this.dailyLogs[idx].id : `dlog-${Date.now()}`,
+      userId: params.userId,
+      logDate: params.logDate,
+      resonanceLevel: Math.max(1, Math.min(4, Math.round(params.resonanceLevel))),
+      clarityLevel: Math.max(1, Math.min(4, Math.round(params.clarityLevel))),
+      sunTransitGate: sun?.gate ?? 1,
+      sunTransitLine: sun?.line ?? 1,
+      note: params.note.trim().slice(0, 1500),
+      tags: (params.tags ?? []).map((t) => t.trim()).filter(Boolean).slice(0, 8),
+      updatedAt: now,
+    };
+    if (idx >= 0) this.dailyLogs[idx] = entry;
+    else this.dailyLogs.unshift(entry);
+    this.persistDailyLogs();
+    return entry;
+  }
 }
+

@@ -86,6 +86,35 @@ export class RuntimeMounter {
     });
   }
 
+  mountCompiledService(params: {
+    slug: string;
+    name: string;
+    description: string;
+    ontologicalAddress: string;
+    modulePath: string;
+    exportName: string;
+    constituentDependencies: string[];
+  }): { slug: string; endpoint: string; descriptorPath: string } {
+    const safeSlug = sanitizeSlug(params.slug);
+    const descriptorPath = resolveConfinedPath(SERVICES_DIR, `${safeSlug}.service.json`);
+    const desc: ServiceDescriptor = {
+      slug: safeSlug,
+      name: params.name,
+      ontologicalAddress: params.ontologicalAddress,
+      modulePath: params.modulePath,
+      exportName: params.exportName,
+      description: params.description,
+      constituentDependencies: params.constituentDependencies,
+      lastInvokedAt: new Date().toISOString(),
+    };
+    atomicWriteFile(descriptorPath, JSON.stringify(desc, null, 2));
+    return {
+      slug: safeSlug,
+      endpoint: `/api/mounted/${safeSlug}`,
+      descriptorPath,
+    };
+  }
+
   async invokeMountedService(
     slug: string,
     payload: unknown

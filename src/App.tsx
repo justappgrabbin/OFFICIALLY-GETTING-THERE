@@ -10,7 +10,10 @@ import { AvailabilityTimelineApp } from './components/AvailabilityTimelineApp.ts
 import { IndiverseApp } from './components/IndiverseApp.tsx';
 import { AutoAssemblerApp, FileIngestorApp } from './components/NativeRuntimeApps.tsx';
 import { DriveVaultApp } from './components/DriveVaultApp.tsx';
+import { LinuxTerminalApp } from './components/LinuxTerminalApp.tsx';
+import { YouniverseStudioBrowserApp } from './components/YouniverseStudioBrowserApp.tsx';
 import { ResonanceGatedWorkspace } from './components/ResonanceGatedWorkspace.tsx';
+import { ConstructedAppExperience } from './components/ConstructedAppExperience.tsx';
 import { SettingsApp, type SettingsSection } from './components/SettingsApp.tsx';
 import {
   authFetch,
@@ -28,15 +31,21 @@ import type {
   CalculationAuditItem,
   EvaluatedAppAvailability,
   HostSettings,
+  InstalledSharedAppRecord,
   LiveTransitState,
   NotebookEntry,
   PersonalResonanceProfile,
+  PositionalClockSnapshot,
 } from './types/automind.ts';
 
 const DEFAULT_SETTINGS: HostSettings = {
   activeInterfaceView: 'os',
   houseSideMode: '12-house',
   timeGateEnforced: true,
+  defaultZodiac: 'tropical',
+  clockStyle: 'mandala',
+  showDesktopIcons: true,
+  autonomousMaintenanceEnabled: true,
   updatedAt: new Date().toISOString(),
 };
 
@@ -46,8 +55,10 @@ function AutoMindComputer() {
   const [settings, setSettings] = useState<HostSettings>(DEFAULT_SETTINGS);
   const [profile, setProfile] = useState<PersonalResonanceProfile | null>(null);
   const [liveTransit, setLiveTransit] = useState<LiveTransitState | null>(null);
+  const [positionalClock, setPositionalClock] = useState<PositionalClockSnapshot | null>(null);
   const [calculationAudit, setCalculationAudit] = useState<CalculationAuditItem[]>([]);
   const [appsAvailability, setAppsAvailability] = useState<EvaluatedAppAvailability[]>([]);
+  const [installedApps, setInstalledApps] = useState<InstalledSharedAppRecord[]>([]);
   const [notebookEntries, setNotebookEntries] = useState<NotebookEntry[]>([]);
   const [notebookDraftSeed, setNotebookDraftSeed] = useState<{ gate?: number; note?: string } | null>(null);
 
@@ -57,6 +68,7 @@ function AutoMindComputer() {
   const zCounterRef = useRef(20);
   const [settingsSection, setSettingsSection] = useState<SettingsSection>('interface');
   const [standaloneSettingsOpen, setStandaloneSettingsOpen] = useState(false);
+  const [standaloneModalAppId, setStandaloneModalAppId] = useState<string | null>(null);
   const [lockedNotice, setLockedNotice] = useState<{
     app: EvaluatedAppAvailability;
     message: string;
@@ -75,11 +87,12 @@ function AutoMindComputer() {
   // Load unified host state for the active user
   const refreshAllState = useCallback(async () => {
     const uid = encodeURIComponent(effectiveUserId);
-    const [setRes, profRes, availRes, nbRes] = await Promise.all([
+    const [setRes, profRes, availRes, nbRes, clockRes] = await Promise.all([
       authFetch(`/api/runtime/settings?userId=${uid}`),
       authFetch(`/api/resonance/profile?userId=${uid}`),
       authFetch(`/api/resonance/apps/availability?userId=${uid}`),
       authFetch(`/api/notebook/entries?userId=${uid}`),
+      authFetch(`/api/resonance/clock?userId=${uid}`),
     ]);
 
     if (setRes.ok) {
@@ -99,14 +112,20 @@ function AutoMindComputer() {
     if (availRes.ok) {
       const data = (await availRes.json()) as {
         apps: EvaluatedAppAvailability[];
+        installedApps?: InstalledSharedAppRecord[];
         liveTransit: LiveTransitState | null;
       };
       setAppsAvailability(data.apps ?? []);
+      if (Array.isArray(data.installedApps)) setInstalledApps(data.installedApps);
       if (data.liveTransit) setLiveTransit(data.liveTransit);
     }
     if (nbRes.ok) {
       const data = (await nbRes.json()) as { entries: NotebookEntry[] };
       setNotebookEntries(data.entries ?? []);
+    }
+    if (clockRes.ok) {
+      const clockData = (await clockRes.json()) as PositionalClockSnapshot;
+      setPositionalClock(clockData);
     }
   }, [effectiveUserId]);
 
@@ -114,23 +133,60 @@ function AutoMindComputer() {
     void refreshAllState();
   }, [refreshAllState]);
 
-  // Periodic transit & availability refresh (every 60s)
+  // Continuous transit, clock & dynamic availability reevaluation (every 60s)
   useEffect(() => {
     const interval = window.setInterval(async () => {
-      const res = await authFetch(
-        `/api/resonance/apps/availability?userId=${encodeURIComponent(effectiveUserId)}`
-      );
-      if (res.ok) {
-        const data = (await res.json()) as {
+      const uid = encodeURIComponent(effectiveUserId);
+      const [availRes, clockRes] = await Promise.all([
+        authFetch(`/api/resonance/apps/availability?userId=${uid}`),
+        authFetch(`/api/resonance/clock?userId=${uid}`),
+      ]);
+      if (availRes.ok) {
+        const data = (await availRes.json()) as {
           apps: EvaluatedAppAvailability[];
+          installedApps?: InstalledSharedAppRecord[];
           liveTransit: LiveTransitState | null;
         };
         setAppsAvailability(data.apps ?? []);
+        if (Array.isArray(data.installedApps)) setInstalledApps(data.installedApps);
         if (data.liveTransit) setLiveTransit(data.liveTransit);
+      }
+      if (clockRes.ok) {
+        setPositionalClock((await clockRes.json()) as PositionalClockSnapshot);
       }
     }, 60000);
     return () => window.clearInterval(interval);
   }, [effectiveUserId]);
+
+  // Dynamic availability lifecycle: automatically preserve work & close resonance-gated windows whose window closes
+  useEffect(() => {
+    if (windows.length === 0 || appsAvailability.length === 0) return;
+    const byId = new Map(appsAvailability.map((a) => [a.appId, a]));
+    const expiredOpen = windows.filter((w) => {
+      const info = byId.get(w.appId);
+      return info && info.category === 'resonance-gated' && !info.launchPermitted;
+    });
+    if (expiredOpen.length === 0) return;
+
+    for (const win of expiredOpen) {
+      const info = byId.get(win.appId)!;
+      void authFetch(`/api/runtime/apps/${encodeURIComponent(win.appId)}/suspend`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: effectiveUserId,
+          reason: `Resonance window closed automatically; resident work preserved for future reconstruction.`,
+        }),
+      });
+      setLockedNotice({
+        app: info,
+        message: `${info.name} closed cleanly as its transit window ended. Your work has been checkpointed and will reconstruct when the window reopens.`,
+      });
+    }
+    const expiredIds = new Set(expiredOpen.map((w) => w.appId));
+    setWindows((prev) => prev.filter((w) => !expiredIds.has(w.appId)));
+    setActiveWindowId((curr) => (curr && expiredIds.has(curr) ? null : curr));
+  }, [appsAvailability, windows, effectiveUserId]);
 
   // Hydrate cloud personal config from Firestore when signed in
   useEffect(() => {
@@ -219,6 +275,10 @@ function AutoMindComputer() {
           activeInterfaceView: patch.activeInterfaceView,
           houseSideMode: patch.houseSideMode,
           timeGateEnforced: patch.timeGateEnforced,
+          defaultZodiac: patch.defaultZodiac,
+          clockStyle: patch.clockStyle,
+          showDesktopIcons: patch.showDesktopIcons,
+          autonomousMaintenanceEnabled: patch.autonomousMaintenanceEnabled,
         }),
       });
       if (res.ok) {
@@ -226,6 +286,7 @@ function AutoMindComputer() {
         setSettings(data.settings);
         if (patch.activeInterfaceView) {
           setStandaloneSettingsOpen(false);
+          setStandaloneModalAppId(null);
         }
         await syncCloudConfig(data.settings, profile);
         await refreshAllState();
@@ -507,125 +568,188 @@ function AutoMindComputer() {
   );
 
   const renderAppContent = (appId: string) => {
-    switch (appId) {
-      case 'app-resonance-network':
-        return (
-          <ResonanceNetworkApp
-            userId={effectiveUserId}
-            profile={profile}
-            calculationAudit={calculationAudit}
-            onOpenSettings={handleOpenSettings}
-            onOpenBodyGraph={() => void handleLaunchApp('app-bodygraph')}
-            onProfileUpdated={refreshAllState}
-          />
-        );
-      case 'app-notebook':
-        return (
-          <NotebookExperience
-            userId={effectiveUserId}
-            profile={profile}
-            liveTransit={liveTransit}
-            entries={notebookEntries}
-            onSaveEntry={handleSaveNotebookEntry}
-            onDeleteEntry={handleDeleteNotebookEntry}
-            onOpenSettings={handleOpenSettings}
-            draftSeed={notebookDraftSeed}
-          />
-        );
-      case 'app-bodygraph':
-        return (
-          <BodyGraphExperience
-            profile={profile}
-            liveTransit={liveTransit}
-            onOpenSettings={handleOpenSettings}
-            onSendGateToNotebook={handleSendGateToNotebook}
-          />
-        );
-      case 'app-availability':
-        return (
-          <AvailabilityTimelineApp
-            profile={profile}
-            apps={appsAvailability}
-            liveTransit={liveTransit}
-            onLaunchApp={handleLaunchApp}
-            onRefresh={refreshAllState}
-            onOpenSettings={handleOpenSettings}
-          />
-        );
-      case 'app-indiverse':
-        return (
-          <IndiverseApp
-            ownerIdentity={user?.email ?? profile?.name ?? effectiveUserId}
-            houseSideMode={settings.houseSideMode}
-            onSendAddressToNotebook={handleSendAddressToNotebook}
-          />
-        );
-      case 'app-file-ingestor':
-        return <FileIngestorApp onOverviewChanged={() => void refreshAllState()} />;
-      case 'app-auto-assembler':
-        return <AutoAssemblerApp />;
-      case 'app-drive-vault':
-        return (
-          <DriveVaultApp
-            user={user}
-            accessToken={accessToken}
-            onSignIn={handleSignIn}
-            onIngestSuccess={() => void refreshAllState()}
-          />
-        );
-      case 'app-settings':
-        return (
-          <SettingsApp
-            initialSection={settingsSection}
-            user={user}
-            accessToken={accessToken}
-            settings={settings}
-            profile={profile}
-            appsAvailability={appsAvailability}
-            onUpdateSettings={handleUpdateSettings}
-            onSaveBirthProfile={handleSaveBirthProfile}
-            onClearPersonalData={handleClearPersonalData}
-            onSignIn={handleSignIn}
-            onSignOut={handleSignOut}
-          />
-        );
-      default: {
-        const appInfo = appsAvailability.find((a) => a.appId === appId);
-        if (appInfo && appInfo.category === 'resonance-gated') {
+    const appInfo = appsAvailability.find((a) => a.appId === appId);
+    const recoverSingleWindow = () => {
+      setWindows((prev) => prev.filter((w) => w.appId !== appId));
+      setStandaloneModalAppId((curr) => (curr === appId ? null : curr));
+      void refreshAllState();
+    };
+
+    const inner = (() => {
+      switch (appId) {
+        case 'app-terminal':
           return (
-            <ResonanceGatedWorkspace
+            <LinuxTerminalApp
               userId={effectiveUserId}
-              app={appInfo}
-              onSuspendAndClose={async (id, note) => {
-                await handleCloseWindow(id, note);
-              }}
-              onSaveToNotebook={async (title, body, gate) => {
-                await handleSaveNotebookEntry({
-                  title,
-                  section: 'Field Notes',
-                  body,
-                  linkedGate: gate ?? null,
-                  diagramKind: 'waveform',
-                });
-              }}
+              onLaunchApp={(targetAppId) => void handleLaunchApp(targetAppId)}
             />
           );
+        case 'app-youniverse-browser':
+          return (
+            <YouniverseStudioBrowserApp
+              userId={effectiveUserId}
+              installedApps={installedApps}
+              onLaunchApp={(targetAppId) => void handleLaunchApp(targetAppId)}
+              onCompositionCreated={() => void refreshAllState()}
+            />
+          );
+        case 'app-resonance-network':
+          return (
+            <ResonanceNetworkApp
+              userId={effectiveUserId}
+              profile={profile}
+              defaultZodiac={settings.defaultZodiac ?? 'tropical'}
+              calculationAudit={calculationAudit}
+              onOpenSettings={handleOpenSettings}
+              onOpenBodyGraph={() => void handleLaunchApp('app-bodygraph')}
+              onLaunchApp={(targetAppId) => void handleLaunchApp(targetAppId)}
+              onProfileUpdated={refreshAllState}
+            />
+          );
+        case 'app-notebook':
+          return (
+            <NotebookExperience
+              userId={effectiveUserId}
+              profile={profile}
+              liveTransit={liveTransit}
+              entries={notebookEntries}
+              installedApps={installedApps}
+              onSaveEntry={handleSaveNotebookEntry}
+              onDeleteEntry={handleDeleteNotebookEntry}
+              onOpenSettings={handleOpenSettings}
+              onQuickOpenApp={(targetAppId) => void handleLaunchApp(targetAppId)}
+              draftSeed={notebookDraftSeed}
+            />
+          );
+        case 'app-bodygraph':
+          return (
+            <BodyGraphExperience
+              profile={profile}
+              liveTransit={liveTransit}
+              defaultZodiac={settings.defaultZodiac ?? 'tropical'}
+              appsAvailability={appsAvailability}
+              onOpenSettings={handleOpenSettings}
+              onQuickOpenApp={(targetAppId) => void handleLaunchApp(targetAppId)}
+              onSendGateToNotebook={handleSendGateToNotebook}
+            />
+          );
+        case 'app-availability':
+          return (
+            <AvailabilityTimelineApp
+              profile={profile}
+              apps={appsAvailability}
+              liveTransit={liveTransit}
+              onLaunchApp={handleLaunchApp}
+              onRefresh={refreshAllState}
+              onOpenSettings={handleOpenSettings}
+            />
+          );
+        case 'app-indiverse':
+          return (
+            <IndiverseApp
+              ownerIdentity={user?.email ?? profile?.name ?? effectiveUserId}
+              houseSideMode={settings.houseSideMode}
+              onSendAddressToNotebook={handleSendAddressToNotebook}
+            />
+          );
+        case 'app-ingestor':
+        case 'app-file-ingestor':
+          return <FileIngestorApp onOverviewChanged={() => void refreshAllState()} />;
+        case 'app-assembler':
+        case 'app-auto-assembler':
+          return <AutoAssemblerApp />;
+        case 'app-drive-vault':
+          return (
+            <DriveVaultApp
+              user={user}
+              accessToken={accessToken}
+              onSignIn={handleSignIn}
+              onIngestSuccess={() => void refreshAllState()}
+            />
+          );
+        case 'app-settings':
+          return (
+            <SettingsApp
+              initialSection={settingsSection}
+              user={user}
+              accessToken={accessToken}
+              settings={settings}
+              profile={profile}
+              appsAvailability={appsAvailability}
+              calculationAudit={calculationAudit}
+              onUpdateSettings={handleUpdateSettings}
+              onSaveBirthProfile={handleSaveBirthProfile}
+              onClearPersonalData={handleClearPersonalData}
+              onSignIn={handleSignIn}
+              onSignOut={handleSignOut}
+            />
+          );
+        default: {
+          if (appInfo && appInfo.isDynamicApp) {
+            const matchedInstalled = installedApps.find((inst) => inst.id === appInfo.installedAppId) ?? null;
+            return (
+              <ConstructedAppExperience
+                userId={effectiveUserId}
+                app={appInfo}
+                profile={profile}
+                installedRecord={matchedInstalled}
+                onSaveToNotebook={async (title, body, gate) => {
+                  await handleSaveNotebookEntry({
+                    title,
+                    section: 'Consciousness Lab',
+                    body,
+                    linkedGate: gate ?? null,
+                    diagramKind: 'waveform',
+                  });
+                }}
+                onOpenInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+                onRefreshSharedApps={refreshAllState}
+              />
+            );
+          }
+          if (appInfo && appInfo.category === 'resonance-gated') {
+            return (
+              <ResonanceGatedWorkspace
+                userId={effectiveUserId}
+                app={appInfo}
+                profile={profile}
+                onSuspendAndClose={async (id, note) => {
+                  await handleCloseWindow(id, note);
+                }}
+                onSaveToNotebook={async (title, body, gate) => {
+                  await handleSaveNotebookEntry({
+                    title,
+                    section: 'Field Notes',
+                    body,
+                    linkedGate: gate ?? null,
+                    diagramKind: 'waveform',
+                  });
+                }}
+              />
+            );
+          }
+          return (
+            <div className="p-6 text-sm text-[#B5A0CB]">
+              Application workspace ready.
+            </div>
+          );
         }
-        return (
-          <div className="p-6 text-sm text-[#B5A0CB]">
-            Application workspace ready.
-          </div>
-        );
       }
-    }
+    })();
+
+    return (
+      <ErrorBoundary scopeLabel={appInfo?.name ?? appId} onRecover={recoverSingleWindow}>
+        {inner}
+      </ErrorBoundary>
+    );
   };
 
   // Standalone Settings Modal when active interface is Notebook or BodyGraph
   const renderStandaloneSettingsModal = () =>
     standaloneSettingsOpen ? (
-      <div className="fixed inset-0 z-50 bg-[#07050C]/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
-        <div className="w-full max-w-5xl h-[90vh] rounded-2xl overflow-hidden border border-[#563A87] bg-[#0E0A17] shadow-2xl flex flex-col">
-          <div className="h-10 px-4 bg-[#171028] border-b border-[#2F214A] flex items-center justify-between">
+      <div className="fixed inset-0 z-50 bg-[#07050C]/80 backdrop-blur-sm flex items-center justify-center p-1 sm:p-6">
+        <div className="w-full max-w-5xl h-[92dvh] rounded-xl sm:rounded-2xl overflow-hidden border border-[#563A87] bg-[#0E0A17] shadow-2xl flex flex-col">
+          <div className="h-10 px-4 bg-[#171028] border-b border-[#2F214A] flex items-center justify-between shrink-0">
             <span className="text-xs font-semibold text-[#F7F1FC]">AutoMind Settings</span>
             <button
               type="button"
@@ -655,37 +779,70 @@ function AutoMindComputer() {
       </div>
     ) : null;
 
+  // Unified shared-computer overlay modal when opening another app inside standalone Notebook or BodyGraph
+  const renderStandaloneAppModal = () => {
+    if (!standaloneModalAppId) return null;
+    const appMeta = appsAvailability.find((a) => a.appId === standaloneModalAppId);
+    return (
+      <div className="fixed inset-0 z-50 bg-[#07050C]/80 backdrop-blur-sm flex items-center justify-center p-1 sm:p-6">
+        <div className="w-full max-w-5xl h-[92dvh] rounded-xl sm:rounded-2xl overflow-hidden border border-[#563A87] bg-[#0E0A17] shadow-2xl flex flex-col">
+          <div className="h-10 px-4 bg-[#171028] border-b border-[#2F214A] flex items-center justify-between shrink-0">
+            <span className="text-xs font-semibold text-[#F7F1FC] truncate">
+              {appMeta?.name ?? standaloneModalAppId}
+            </span>
+            <button
+              type="button"
+              onClick={() => setStandaloneModalAppId(null)}
+              className="p-1 rounded-md hover:bg-[#312050] text-[#DFC8F7]"
+              title="Close window"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-hidden">{renderAppContent(standaloneModalAppId)}</div>
+        </div>
+      </div>
+    );
+  };
+
   // Three presentations of the exact SAME computer (switched exclusively in Settings → Interface)
   if (settings.activeInterfaceView === 'notebook') {
     return (
-      <div className="h-screen w-full overflow-hidden bg-[#0E0A17]">
+      <div className="h-[100dvh] w-full overflow-hidden bg-[#0E0A17]">
         <NotebookExperience
           standalone
           userId={effectiveUserId}
           profile={profile}
           liveTransit={liveTransit}
           entries={notebookEntries}
+          installedApps={installedApps}
           onSaveEntry={handleSaveNotebookEntry}
           onDeleteEntry={handleDeleteNotebookEntry}
           onOpenSettings={handleOpenSettings}
+          onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
           draftSeed={notebookDraftSeed}
         />
         {renderStandaloneSettingsModal()}
+        {renderStandaloneAppModal()}
       </div>
     );
   }
 
   if (settings.activeInterfaceView === 'bodygraph') {
     return (
-      <div className="h-screen w-full overflow-hidden bg-[#0E0A17]">
+      <div className="h-[100dvh] w-full overflow-hidden bg-[#0E0A17]">
         <BodyGraphExperience
           standalone
           profile={profile}
           liveTransit={liveTransit}
+          defaultZodiac={settings.defaultZodiac ?? 'tropical'}
+          appsAvailability={appsAvailability}
           onOpenSettings={handleOpenSettings}
+          onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
           onSendGateToNotebook={handleSendGateToNotebook}
         />
         {renderStandaloneSettingsModal()}
+        {renderStandaloneAppModal()}
       </div>
     );
   }
@@ -695,6 +852,8 @@ function AutoMindComputer() {
     <OSDesktopShell
       user={user}
       profile={profile}
+      settings={settings}
+      positionalClock={positionalClock}
       apps={appsAvailability}
       notebookEntries={notebookEntries}
       windows={windows}
@@ -714,7 +873,7 @@ function AutoMindComputer() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
+    <ErrorBoundary scopeLabel="AutoMind Host">
       <AutoMindComputer />
     </ErrorBoundary>
   );

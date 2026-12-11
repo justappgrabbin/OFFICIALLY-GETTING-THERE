@@ -20,10 +20,16 @@ export interface LegacyAuditEntry {
   resolution: string;
 }
 
+export type ZodiacSystemKey = 'tropical' | 'sidereal' | 'draconic' | 'heliocentric';
+
 export interface HostSettings {
   activeInterfaceView: HostInterfaceView;
   houseSideMode: '12-house' | '8-house';
   timeGateEnforced: boolean;
+  defaultZodiac?: ZodiacSystemKey;
+  clockStyle?: 'mandala' | 'compact';
+  showDesktopIcons?: boolean;
+  autonomousMaintenanceEnabled?: boolean;
   updatedAt: string;
   legacyAuditRecords?: LegacyAuditEntry[];
 }
@@ -282,6 +288,16 @@ export class ResidencyManager {
               : 'os',
           houseSideMode: parsed.houseSideMode === '8-house' ? '8-house' : '12-house',
           timeGateEnforced: typeof parsed.timeGateEnforced === 'boolean' ? parsed.timeGateEnforced : true,
+          defaultZodiac:
+            parsed.defaultZodiac === 'sidereal' ||
+            parsed.defaultZodiac === 'draconic' ||
+            parsed.defaultZodiac === 'heliocentric'
+              ? parsed.defaultZodiac
+              : 'tropical',
+          clockStyle: parsed.clockStyle === 'compact' ? 'compact' : 'mandala',
+          showDesktopIcons: typeof parsed.showDesktopIcons === 'boolean' ? parsed.showDesktopIcons : false,
+          autonomousMaintenanceEnabled:
+            typeof parsed.autonomousMaintenanceEnabled === 'boolean' ? parsed.autonomousMaintenanceEnabled : true,
           updatedAt: parsed.updatedAt ?? new Date().toISOString(),
           legacyAuditRecords,
         };
@@ -297,6 +313,10 @@ export class ResidencyManager {
       activeInterfaceView: 'os',
       houseSideMode: '12-house',
       timeGateEnforced: true,
+      defaultZodiac: 'tropical',
+      clockStyle: 'mandala',
+      showDesktopIcons: false,
+      autonomousMaintenanceEnabled: true,
       updatedAt: new Date().toISOString(),
       legacyAuditRecords,
     };
@@ -317,6 +337,16 @@ export class ResidencyManager {
                 : 'os',
             houseSideMode: s.houseSideMode === '8-house' ? '8-house' : '12-house',
             timeGateEnforced: typeof s.timeGateEnforced === 'boolean' ? s.timeGateEnforced : true,
+            defaultZodiac:
+              s.defaultZodiac === 'sidereal' ||
+              s.defaultZodiac === 'draconic' ||
+              s.defaultZodiac === 'heliocentric'
+                ? s.defaultZodiac
+                : 'tropical',
+            clockStyle: s.clockStyle === 'compact' ? 'compact' : 'mandala',
+            showDesktopIcons: typeof s.showDesktopIcons === 'boolean' ? s.showDesktopIcons : false,
+            autonomousMaintenanceEnabled:
+              typeof s.autonomousMaintenanceEnabled === 'boolean' ? s.autonomousMaintenanceEnabled : true,
             updatedAt: s.updatedAt ?? new Date().toISOString(),
             legacyAuditRecords: this.settings.legacyAuditRecords ?? [],
           });
@@ -354,6 +384,12 @@ export class ResidencyManager {
 
   updateSettings(patch: Partial<Omit<HostSettings, 'updatedAt'>>, userId?: string): HostSettings {
     const base = this.getSettings(userId);
+    const validZodiacs: Array<NonNullable<HostSettings['defaultZodiac']>> = [
+      'tropical',
+      'sidereal',
+      'draconic',
+      'heliocentric',
+    ];
     const updated: HostSettings = {
       activeInterfaceView:
         patch.activeInterfaceView === 'os' ||
@@ -369,6 +405,22 @@ export class ResidencyManager {
         typeof patch.timeGateEnforced === 'boolean'
           ? patch.timeGateEnforced
           : base.timeGateEnforced,
+      defaultZodiac:
+        patch.defaultZodiac && validZodiacs.includes(patch.defaultZodiac)
+          ? patch.defaultZodiac
+          : base.defaultZodiac ?? 'tropical',
+      clockStyle:
+        patch.clockStyle === 'mandala' || patch.clockStyle === 'compact'
+          ? patch.clockStyle
+          : base.clockStyle ?? 'mandala',
+      showDesktopIcons:
+        typeof patch.showDesktopIcons === 'boolean'
+          ? patch.showDesktopIcons
+          : base.showDesktopIcons ?? false,
+      autonomousMaintenanceEnabled:
+        typeof patch.autonomousMaintenanceEnabled === 'boolean'
+          ? patch.autonomousMaintenanceEnabled
+          : base.autonomousMaintenanceEnabled ?? true,
       updatedAt: new Date().toISOString(),
       legacyAuditRecords: this.settings.legacyAuditRecords ?? [],
     };

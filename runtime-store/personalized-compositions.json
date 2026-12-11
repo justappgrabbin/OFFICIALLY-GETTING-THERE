@@ -1,0 +1,964 @@
+[
+  {
+    "id": "comp-92319917",
+    "slug": "decision-clarity-adaya-923199",
+    "name": "Decision Compass · Clarity Proof",
+    "ownerUserId": "local-user",
+    "ownerDisplayName": "Adaya",
+    "contextKind": "decision-clarity",
+    "contextPrompt": "Evaluate two career collaboration offers under current transit",
+    "transformationKind": "completed-scaffold",
+    "dimension": "Evolution",
+    "morphologyProfile": {
+      "scopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+      "agreementClass": "vi-8",
+      "operators": [
+        "C",
+        "A",
+        "S"
+      ],
+      "creisselsCenterAnchor": "G Center",
+      "compatibilityVerified": true,
+      "compatibilityNotes": [
+        "Ordered valency formula: C ∘ A ∘ S ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U"
+      ]
+    },
+    "personalizationBasis": {
+      "personalized": true,
+      "hdType": "Generator",
+      "authority": "Emotional",
+      "profile": "4/6",
+      "dominantField": "Flow",
+      "anchorGates": [
+        6,
+        36,
+        10,
+        30,
+        29,
+        48
+      ],
+      "liveSunGate": 26,
+      "rationale": "Tailored to Adaya (Generator, Emotional Authority, 4/6, dominant field: Flow) in Evolution dimension."
+    },
+    "constituentLineage": [
+      {
+        "constituentId": "scaffold-decision-compass",
+        "name": "Personal Decision & Transit Compass Scaffold",
+        "kind": "scaffold",
+        "ontologicalAddress": "scaffold://decision-support/scaffold-decision-compass",
+        "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+        "inheritedProperties": [
+          "authority-alignment",
+          "transit-check",
+          "actionable-guidance",
+          "dimension:Being"
+        ]
+      },
+      {
+        "constituentId": "node-84b97397f4",
+        "name": "planner-heuristics",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-d6108399ab",
+        "name": "synthesis-operators",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-943edba7d9",
+        "name": "learned-rules",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      }
+    ],
+    "gasAddress": {
+      "authorityMode": "execution-derived",
+      "canonicalKey": "P03/Dim:Design/G26.1.3.1.4(b5)/Deg17[2-18]/25m19s.43/Vertical/Z02/H03/12",
+      "grammar12SlotSentence": "Already complete, Taurus holds the field as The Taming Power of the Great through Foundation, harmoniously, in the realm of the 3rd House, I speak in a modulating register — my heart anchors it.",
+      "contentSha256": "6646ddce66d048a52fcea7f236dcec233dc96a61719af5d8090687b62041dd3e",
+      "sourceAuthorityCommit": "ce1704d5d53d5729b499463f7eeaf5dcd5091550"
+    },
+    "phaseSpaceId": "sst-comp-92319917",
+    "residentId": "res-pers-92319917",
+    "mountedEndpoint": "/api/mounted/decision-clarity-adaya-923199",
+    "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-923199.mjs",
+    "sourceCode": "// AutoMind Personalized Construction — Context: decision-clarity\n// Preserves constituent lineage & individual authority mechanics (Zero-LLM deterministic)\nconst META = {\"name\":\"Decision Compass · Clarity Proof\",\"slug\":\"decision-clarity-adaya-923199\",\"ownerName\":\"Adaya\",\"hdType\":\"Generator\",\"authority\":\"Emotional\",\"hdProfile\":\"4/6\",\"dominantField\":\"Flow\",\"anchorGates\":[6,36,10,30,29,48],\"liveSunGate\":26,\"dimension\":\"Evolution\",\"contextKind\":\"decision-clarity\",\"contextPrompt\":\"Evaluate two career collaboration offers under current transit\",\"lineageNames\":[\"Personal Decision & Transit Compass Scaffold\",\"planner-heuristics\",\"synthesis-operators\",\"learned-rules\"],\"lineageAddresses\":[\"scaffold://decision-support/scaffold-decision-compass\",\"sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482\",\"sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe\",\"sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c\"],\"authorityProtocol\":\"Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.\",\"priorCompositionOutputSummary\":null};\n\nexport function execute(input: { question?: string; options?: string[]; urgency?: string } = {}) {\n  const question = String(input.question || META.contextPrompt || 'Clarify next meaningful step').trim();\n  const options = Array.isArray(input.options) && input.options.length > 0\n    ? input.options.map((o) => String(o).trim()).filter(Boolean)\n    : ['Proceed incrementally', 'Pause for observation', 'Collaborate via Resonance Network'];\n  const urgency = String(input.urgency || 'normal').toLowerCase();\n  const waitRecommended = META.authority.toLowerCase().includes('emotional') && urgency !== 'emergency';\n\n  const evaluatedOptions = options.map((opt, idx) => {\n    const lowers = opt.toLowerCase();\n    const favorsClarity = lowers.includes('wait') || lowers.includes('refine') || lowers.includes('observe') || lowers.includes('clarity');\n    const favorsAction = lowers.includes('launch') || lowers.includes('build') || lowers.includes('start');\n    const favorsCollab = lowers.includes('partner') || lowers.includes('co-') || lowers.includes('collaborat');\n    let alignmentNote = 'Neutral structural fit';\n    if (waitRecommended && favorsClarity) alignmentNote = 'Aligned with Emotional Authority wave-clarity cadence';\n    else if (!waitRecommended && favorsAction) alignmentNote = 'Aligned with direct responsive momentum';\n    else if (favorsCollab) alignmentNote = 'Leverages positional mesh complementarity';\n    return {\n      rank: idx + 1,\n      option: opt,\n      alignmentNote,\n    };\n  });\n\n  return {\n    ok: true,\n    constructedFor: META.ownerName,\n    contextKind: META.contextKind,\n    dimension: META.dimension,\n    question,\n    authorityGuidance: {\n      hdType: META.hdType,\n      authority: META.authority,\n      profile: META.hdProfile,\n      protocol: META.authorityProtocol,\n      waitRecommended,\n    },\n    positionalContext: {\n      dominantField: META.dominantField,\n      anchorGates: META.anchorGates,\n      liveSunGate: META.liveSunGate,\n    },\n    evaluatedOptions,\n    recommendedAction: waitRecommended\n      ? 'Record your initial feeling now, revisit after one emotional cycle, then commit.'\n      : 'Select the option with the clearest immediate response and verify via small real-world test.',\n    constituentLineage: META.lineageNames,\n  };\n}\n",
+    "originalSourcePreserved": "// Original uncompleted scaffold — preserved intact\nexport function evaluateDecision(input: { question: string; options?: string[]; urgency?: string }) {\n  // Incomplete scaffold: returns raw input without personalized authority or gate weighting\n  return { status: 'incomplete-scaffold', question: input?.question ?? '' };\n}\n",
+    "functionalVerification": {
+      "executed": true,
+      "passed": true,
+      "durationMs": 62,
+      "sampleInput": {
+        "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+        "options": [
+          "Launch now",
+          "Refine scope for 48 hours",
+          "Co-design with a resonant partner"
+        ],
+        "urgency": "medium"
+      },
+      "verifiedOutput": {
+        "ok": true,
+        "constructedFor": "Adaya",
+        "contextKind": "decision-clarity",
+        "dimension": "Evolution",
+        "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+        "authorityGuidance": {
+          "hdType": "Generator",
+          "authority": "Emotional",
+          "profile": "4/6",
+          "protocol": "Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.",
+          "waitRecommended": true
+        },
+        "positionalContext": {
+          "dominantField": "Flow",
+          "anchorGates": [
+            6,
+            36,
+            10,
+            30,
+            29,
+            48
+          ],
+          "liveSunGate": 26
+        },
+        "evaluatedOptions": [
+          {
+            "rank": 1,
+            "option": "Launch now",
+            "alignmentNote": "Neutral structural fit"
+          },
+          {
+            "rank": 2,
+            "option": "Refine scope for 48 hours",
+            "alignmentNote": "Aligned with Emotional Authority wave-clarity cadence"
+          },
+          {
+            "rank": 3,
+            "option": "Co-design with a resonant partner",
+            "alignmentNote": "Leverages positional mesh complementarity"
+          }
+        ],
+        "recommendedAction": "Record your initial feeling now, revisit after one emotional cycle, then commit.",
+        "constituentLineage": [
+          "Personal Decision & Transit Compass Scaffold",
+          "planner-heuristics",
+          "synthesis-operators",
+          "learned-rules"
+        ]
+      },
+      "assertions": [
+        {
+          "label": "Isolated execution completed cleanly",
+          "passed": true,
+          "detail": "Executed in 62 ms"
+        },
+        {
+          "label": "Output carries functional result payload (ok === true)",
+          "passed": true,
+          "detail": "Verified ok:true contract"
+        },
+        {
+          "label": "Preserves constituent derivation lineage",
+          "passed": true,
+          "detail": "4 constituents traced"
+        },
+        {
+          "label": "Personalized to active individual & context",
+          "passed": true,
+          "detail": "Context=decision-clarity · Dimension=Evolution"
+        }
+      ]
+    },
+    "composableAsConstituentId": "node-3f779eb673",
+    "currentVersion": 1,
+    "versions": [
+      {
+        "version": 1,
+        "createdAt": "2026-12-11T16:50:53.471Z",
+        "contextKind": "decision-clarity",
+        "contextSummary": "Evaluate two career collaboration offers under current transit",
+        "sourceCode": "// AutoMind Personalized Construction — Context: decision-clarity\n// Preserves constituent lineage & individual authority mechanics (Zero-LLM deterministic)\nconst META = {\"name\":\"Decision Compass · Clarity Proof\",\"slug\":\"decision-clarity-adaya-923199\",\"ownerName\":\"Adaya\",\"hdType\":\"Generator\",\"authority\":\"Emotional\",\"hdProfile\":\"4/6\",\"dominantField\":\"Flow\",\"anchorGates\":[6,36,10,30,29,48],\"liveSunGate\":26,\"dimension\":\"Evolution\",\"contextKind\":\"decision-clarity\",\"contextPrompt\":\"Evaluate two career collaboration offers under current transit\",\"lineageNames\":[\"Personal Decision & Transit Compass Scaffold\",\"planner-heuristics\",\"synthesis-operators\",\"learned-rules\"],\"lineageAddresses\":[\"scaffold://decision-support/scaffold-decision-compass\",\"sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482\",\"sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe\",\"sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c\"],\"authorityProtocol\":\"Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.\",\"priorCompositionOutputSummary\":null};\n\nexport function execute(input: { question?: string; options?: string[]; urgency?: string } = {}) {\n  const question = String(input.question || META.contextPrompt || 'Clarify next meaningful step').trim();\n  const options = Array.isArray(input.options) && input.options.length > 0\n    ? input.options.map((o) => String(o).trim()).filter(Boolean)\n    : ['Proceed incrementally', 'Pause for observation', 'Collaborate via Resonance Network'];\n  const urgency = String(input.urgency || 'normal').toLowerCase();\n  const waitRecommended = META.authority.toLowerCase().includes('emotional') && urgency !== 'emergency';\n\n  const evaluatedOptions = options.map((opt, idx) => {\n    const lowers = opt.toLowerCase();\n    const favorsClarity = lowers.includes('wait') || lowers.includes('refine') || lowers.includes('observe') || lowers.includes('clarity');\n    const favorsAction = lowers.includes('launch') || lowers.includes('build') || lowers.includes('start');\n    const favorsCollab = lowers.includes('partner') || lowers.includes('co-') || lowers.includes('collaborat');\n    let alignmentNote = 'Neutral structural fit';\n    if (waitRecommended && favorsClarity) alignmentNote = 'Aligned with Emotional Authority wave-clarity cadence';\n    else if (!waitRecommended && favorsAction) alignmentNote = 'Aligned with direct responsive momentum';\n    else if (favorsCollab) alignmentNote = 'Leverages positional mesh complementarity';\n    return {\n      rank: idx + 1,\n      option: opt,\n      alignmentNote,\n    };\n  });\n\n  return {\n    ok: true,\n    constructedFor: META.ownerName,\n    contextKind: META.contextKind,\n    dimension: META.dimension,\n    question,\n    authorityGuidance: {\n      hdType: META.hdType,\n      authority: META.authority,\n      profile: META.hdProfile,\n      protocol: META.authorityProtocol,\n      waitRecommended,\n    },\n    positionalContext: {\n      dominantField: META.dominantField,\n      anchorGates: META.anchorGates,\n      liveSunGate: META.liveSunGate,\n    },\n    evaluatedOptions,\n    recommendedAction: waitRecommended\n      ? 'Record your initial feeling now, revisit after one emotional cycle, then commit.'\n      : 'Select the option with the clearest immediate response and verify via small real-world test.',\n    constituentLineage: META.lineageNames,\n  };\n}\n",
+        "gasCanonicalKey": "P03/Dim:Design/G26.1.3.1.4(b5)/Deg17[2-18]/25m19s.43/Vertical/Z02/H03/12",
+        "verifiedOutput": {
+          "ok": true,
+          "constructedFor": "Adaya",
+          "contextKind": "decision-clarity",
+          "dimension": "Evolution",
+          "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+          "authorityGuidance": {
+            "hdType": "Generator",
+            "authority": "Emotional",
+            "profile": "4/6",
+            "protocol": "Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.",
+            "waitRecommended": true
+          },
+          "positionalContext": {
+            "dominantField": "Flow",
+            "anchorGates": [
+              6,
+              36,
+              10,
+              30,
+              29,
+              48
+            ],
+            "liveSunGate": 26
+          },
+          "evaluatedOptions": [
+            {
+              "rank": 1,
+              "option": "Launch now",
+              "alignmentNote": "Neutral structural fit"
+            },
+            {
+              "rank": 2,
+              "option": "Refine scope for 48 hours",
+              "alignmentNote": "Aligned with Emotional Authority wave-clarity cadence"
+            },
+            {
+              "rank": 3,
+              "option": "Co-design with a resonant partner",
+              "alignmentNote": "Leverages positional mesh complementarity"
+            }
+          ],
+          "recommendedAction": "Record your initial feeling now, revisit after one emotional cycle, then commit.",
+          "constituentLineage": [
+            "Personal Decision & Transit Compass Scaffold",
+            "planner-heuristics",
+            "synthesis-operators",
+            "learned-rules"
+          ]
+        },
+        "testsPassed": true
+      }
+    ],
+    "createdAt": "2026-12-11T16:50:53.471Z",
+    "updatedAt": "2026-12-11T16:50:53.471Z"
+  },
+  {
+    "id": "comp-9b5cc292",
+    "slug": "decision-clarity-adaya-9b5cc2",
+    "name": "Decision Compass · Clarity Proof",
+    "ownerUserId": "local-user",
+    "ownerDisplayName": "Adaya",
+    "contextKind": "decision-clarity",
+    "contextPrompt": "Evaluate two career collaboration offers under current transit",
+    "transformationKind": "completed-scaffold",
+    "dimension": "Evolution",
+    "morphologyProfile": {
+      "scopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+      "agreementClass": "vi-8",
+      "operators": [
+        "C",
+        "A",
+        "S"
+      ],
+      "creisselsCenterAnchor": "G Center",
+      "compatibilityVerified": true,
+      "compatibilityNotes": [
+        "Ordered valency formula: C ∘ A ∘ S ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U"
+      ]
+    },
+    "personalizationBasis": {
+      "personalized": true,
+      "hdType": "Generator",
+      "authority": "Emotional",
+      "profile": "4/6",
+      "dominantField": "Flow",
+      "anchorGates": [
+        6,
+        36,
+        10,
+        30,
+        29,
+        48
+      ],
+      "liveSunGate": 26,
+      "rationale": "Tailored to Adaya (Generator, Emotional Authority, 4/6, dominant field: Flow) in Evolution dimension."
+    },
+    "constituentLineage": [
+      {
+        "constituentId": "scaffold-decision-compass",
+        "name": "Personal Decision & Transit Compass Scaffold",
+        "kind": "scaffold",
+        "ontologicalAddress": "scaffold://decision-support/scaffold-decision-compass",
+        "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+        "inheritedProperties": [
+          "authority-alignment",
+          "transit-check",
+          "actionable-guidance",
+          "dimension:Being"
+        ]
+      },
+      {
+        "constituentId": "node-84b97397f4",
+        "name": "planner-heuristics",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-d6108399ab",
+        "name": "synthesis-operators",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-943edba7d9",
+        "name": "learned-rules",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      }
+    ],
+    "gasAddress": {
+      "authorityMode": "execution-derived",
+      "canonicalKey": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+      "grammar12SlotSentence": "Already complete, Scorpio holds the field as Duration through Foundation, communicatively, in the realm of the 1st House, I speak in a modulating register — my spleen anchors it.",
+      "contentSha256": "d17828dcecc0d5aaa877598d93b76f294e86f641308042a24e2a84d5995df5d8",
+      "sourceAuthorityCommit": "ce1704d5d53d5729b499463f7eeaf5dcd5091550"
+    },
+    "phaseSpaceId": "sst-comp-9b5cc292",
+    "residentId": "res-pers-9b5cc292",
+    "mountedEndpoint": "/api/mounted/decision-clarity-adaya-9b5cc2",
+    "modulePath": "/app/applet/runtime-store/modules/decision-clarity-adaya-9b5cc2.mjs",
+    "sourceCode": "// AutoMind Personalized Construction — Context: decision-clarity\n// Preserves constituent lineage & individual authority mechanics (Zero-LLM deterministic)\nconst META = {\"name\":\"Decision Compass · Clarity Proof\",\"slug\":\"decision-clarity-adaya-9b5cc2\",\"ownerName\":\"Adaya\",\"hdType\":\"Generator\",\"authority\":\"Emotional\",\"hdProfile\":\"4/6\",\"dominantField\":\"Flow\",\"anchorGates\":[6,36,10,30,29,48],\"liveSunGate\":26,\"dimension\":\"Evolution\",\"contextKind\":\"decision-clarity\",\"contextPrompt\":\"Evaluate two career collaboration offers under current transit\",\"lineageNames\":[\"Personal Decision & Transit Compass Scaffold\",\"planner-heuristics\",\"synthesis-operators\",\"learned-rules\"],\"lineageAddresses\":[\"scaffold://decision-support/scaffold-decision-compass\",\"sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482\",\"sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe\",\"sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c\"],\"authorityProtocol\":\"Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.\",\"priorCompositionOutputSummary\":null};\n\nexport function execute(input: { question?: string; options?: string[]; urgency?: string } = {}) {\n  const question = String(input.question || META.contextPrompt || 'Clarify next meaningful step').trim();\n  const options = Array.isArray(input.options) && input.options.length > 0\n    ? input.options.map((o) => String(o).trim()).filter(Boolean)\n    : ['Proceed incrementally', 'Pause for observation', 'Collaborate via Resonance Network'];\n  const urgency = String(input.urgency || 'normal').toLowerCase();\n  const waitRecommended = META.authority.toLowerCase().includes('emotional') && urgency !== 'emergency';\n\n  const evaluatedOptions = options.map((opt, idx) => {\n    const lowers = opt.toLowerCase();\n    const favorsClarity = lowers.includes('wait') || lowers.includes('refine') || lowers.includes('observe') || lowers.includes('clarity');\n    const favorsAction = lowers.includes('launch') || lowers.includes('build') || lowers.includes('start');\n    const favorsCollab = lowers.includes('partner') || lowers.includes('co-') || lowers.includes('collaborat');\n    let alignmentNote = 'Neutral structural fit';\n    if (waitRecommended && favorsClarity) alignmentNote = 'Aligned with Emotional Authority wave-clarity cadence';\n    else if (!waitRecommended && favorsAction) alignmentNote = 'Aligned with direct responsive momentum';\n    else if (favorsCollab) alignmentNote = 'Leverages positional mesh complementarity';\n    return {\n      rank: idx + 1,\n      option: opt,\n      alignmentNote,\n    };\n  });\n\n  return {\n    ok: true,\n    constructedFor: META.ownerName,\n    contextKind: META.contextKind,\n    dimension: META.dimension,\n    question,\n    authorityGuidance: {\n      hdType: META.hdType,\n      authority: META.authority,\n      profile: META.hdProfile,\n      protocol: META.authorityProtocol,\n      waitRecommended,\n    },\n    positionalContext: {\n      dominantField: META.dominantField,\n      anchorGates: META.anchorGates,\n      liveSunGate: META.liveSunGate,\n    },\n    evaluatedOptions,\n    recommendedAction: waitRecommended\n      ? 'Record your initial feeling now, revisit after one emotional cycle, then commit.'\n      : 'Select the option with the clearest immediate response and verify via small real-world test.',\n    constituentLineage: META.lineageNames,\n  };\n}\n",
+    "originalSourcePreserved": "// Original uncompleted scaffold — preserved intact\nexport function evaluateDecision(input: { question: string; options?: string[]; urgency?: string }) {\n  // Incomplete scaffold: returns raw input without personalized authority or gate weighting\n  return { status: 'incomplete-scaffold', question: input?.question ?? '' };\n}\n",
+    "functionalVerification": {
+      "executed": true,
+      "passed": true,
+      "durationMs": 71,
+      "sampleInput": {
+        "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+        "options": [
+          "Launch now",
+          "Refine scope for 48 hours",
+          "Co-design with a resonant partner"
+        ],
+        "urgency": "medium"
+      },
+      "verifiedOutput": {
+        "ok": true,
+        "constructedFor": "Adaya",
+        "contextKind": "decision-clarity",
+        "dimension": "Evolution",
+        "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+        "authorityGuidance": {
+          "hdType": "Generator",
+          "authority": "Emotional",
+          "profile": "4/6",
+          "protocol": "Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.",
+          "waitRecommended": true
+        },
+        "positionalContext": {
+          "dominantField": "Flow",
+          "anchorGates": [
+            6,
+            36,
+            10,
+            30,
+            29,
+            48
+          ],
+          "liveSunGate": 26
+        },
+        "evaluatedOptions": [
+          {
+            "rank": 1,
+            "option": "Launch now",
+            "alignmentNote": "Neutral structural fit"
+          },
+          {
+            "rank": 2,
+            "option": "Refine scope for 48 hours",
+            "alignmentNote": "Aligned with Emotional Authority wave-clarity cadence"
+          },
+          {
+            "rank": 3,
+            "option": "Co-design with a resonant partner",
+            "alignmentNote": "Leverages positional mesh complementarity"
+          }
+        ],
+        "recommendedAction": "Record your initial feeling now, revisit after one emotional cycle, then commit.",
+        "constituentLineage": [
+          "Personal Decision & Transit Compass Scaffold",
+          "planner-heuristics",
+          "synthesis-operators",
+          "learned-rules"
+        ]
+      },
+      "assertions": [
+        {
+          "label": "Isolated execution completed cleanly",
+          "passed": true,
+          "detail": "Executed in 71 ms"
+        },
+        {
+          "label": "Output carries functional result payload (ok === true)",
+          "passed": true,
+          "detail": "Verified ok:true contract"
+        },
+        {
+          "label": "Preserves constituent derivation lineage",
+          "passed": true,
+          "detail": "4 constituents traced"
+        },
+        {
+          "label": "Personalized to active individual & context",
+          "passed": true,
+          "detail": "Context=decision-clarity · Dimension=Evolution"
+        }
+      ]
+    },
+    "composableAsConstituentId": "node-7c9a3cb214",
+    "currentVersion": 1,
+    "versions": [
+      {
+        "version": 1,
+        "createdAt": "2026-12-11T16:51:11.136Z",
+        "contextKind": "decision-clarity",
+        "contextSummary": "Evaluate two career collaboration offers under current transit",
+        "sourceCode": "// AutoMind Personalized Construction — Context: decision-clarity\n// Preserves constituent lineage & individual authority mechanics (Zero-LLM deterministic)\nconst META = {\"name\":\"Decision Compass · Clarity Proof\",\"slug\":\"decision-clarity-adaya-9b5cc2\",\"ownerName\":\"Adaya\",\"hdType\":\"Generator\",\"authority\":\"Emotional\",\"hdProfile\":\"4/6\",\"dominantField\":\"Flow\",\"anchorGates\":[6,36,10,30,29,48],\"liveSunGate\":26,\"dimension\":\"Evolution\",\"contextKind\":\"decision-clarity\",\"contextPrompt\":\"Evaluate two career collaboration offers under current transit\",\"lineageNames\":[\"Personal Decision & Transit Compass Scaffold\",\"planner-heuristics\",\"synthesis-operators\",\"learned-rules\"],\"lineageAddresses\":[\"scaffold://decision-support/scaffold-decision-compass\",\"sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482\",\"sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe\",\"sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c\"],\"authorityProtocol\":\"Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.\",\"priorCompositionOutputSummary\":null};\n\nexport function execute(input: { question?: string; options?: string[]; urgency?: string } = {}) {\n  const question = String(input.question || META.contextPrompt || 'Clarify next meaningful step').trim();\n  const options = Array.isArray(input.options) && input.options.length > 0\n    ? input.options.map((o) => String(o).trim()).filter(Boolean)\n    : ['Proceed incrementally', 'Pause for observation', 'Collaborate via Resonance Network'];\n  const urgency = String(input.urgency || 'normal').toLowerCase();\n  const waitRecommended = META.authority.toLowerCase().includes('emotional') && urgency !== 'emergency';\n\n  const evaluatedOptions = options.map((opt, idx) => {\n    const lowers = opt.toLowerCase();\n    const favorsClarity = lowers.includes('wait') || lowers.includes('refine') || lowers.includes('observe') || lowers.includes('clarity');\n    const favorsAction = lowers.includes('launch') || lowers.includes('build') || lowers.includes('start');\n    const favorsCollab = lowers.includes('partner') || lowers.includes('co-') || lowers.includes('collaborat');\n    let alignmentNote = 'Neutral structural fit';\n    if (waitRecommended && favorsClarity) alignmentNote = 'Aligned with Emotional Authority wave-clarity cadence';\n    else if (!waitRecommended && favorsAction) alignmentNote = 'Aligned with direct responsive momentum';\n    else if (favorsCollab) alignmentNote = 'Leverages positional mesh complementarity';\n    return {\n      rank: idx + 1,\n      option: opt,\n      alignmentNote,\n    };\n  });\n\n  return {\n    ok: true,\n    constructedFor: META.ownerName,\n    contextKind: META.contextKind,\n    dimension: META.dimension,\n    question,\n    authorityGuidance: {\n      hdType: META.hdType,\n      authority: META.authority,\n      profile: META.hdProfile,\n      protocol: META.authorityProtocol,\n      waitRecommended,\n    },\n    positionalContext: {\n      dominantField: META.dominantField,\n      anchorGates: META.anchorGates,\n      liveSunGate: META.liveSunGate,\n    },\n    evaluatedOptions,\n    recommendedAction: waitRecommended\n      ? 'Record your initial feeling now, revisit after one emotional cycle, then commit.'\n      : 'Select the option with the clearest immediate response and verify via small real-world test.',\n    constituentLineage: META.lineageNames,\n  };\n}\n",
+        "gasCanonicalKey": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+        "verifiedOutput": {
+          "ok": true,
+          "constructedFor": "Adaya",
+          "contextKind": "decision-clarity",
+          "dimension": "Evolution",
+          "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+          "authorityGuidance": {
+            "hdType": "Generator",
+            "authority": "Emotional",
+            "profile": "4/6",
+            "protocol": "Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.",
+            "waitRecommended": true
+          },
+          "positionalContext": {
+            "dominantField": "Flow",
+            "anchorGates": [
+              6,
+              36,
+              10,
+              30,
+              29,
+              48
+            ],
+            "liveSunGate": 26
+          },
+          "evaluatedOptions": [
+            {
+              "rank": 1,
+              "option": "Launch now",
+              "alignmentNote": "Neutral structural fit"
+            },
+            {
+              "rank": 2,
+              "option": "Refine scope for 48 hours",
+              "alignmentNote": "Aligned with Emotional Authority wave-clarity cadence"
+            },
+            {
+              "rank": 3,
+              "option": "Co-design with a resonant partner",
+              "alignmentNote": "Leverages positional mesh complementarity"
+            }
+          ],
+          "recommendedAction": "Record your initial feeling now, revisit after one emotional cycle, then commit.",
+          "constituentLineage": [
+            "Personal Decision & Transit Compass Scaffold",
+            "planner-heuristics",
+            "synthesis-operators",
+            "learned-rules"
+          ]
+        },
+        "testsPassed": true
+      }
+    ],
+    "createdAt": "2026-12-11T16:51:11.136Z",
+    "updatedAt": "2026-12-11T16:51:11.136Z"
+  },
+  {
+    "id": "comp-05b6075b",
+    "slug": "scientific-inves-adaya-05b607",
+    "name": "Decision Compass · Science Proof",
+    "ownerUserId": "local-user",
+    "ownerDisplayName": "Adaya",
+    "contextKind": "scientific-investigation",
+    "contextPrompt": "Test falsifiable hypothesis about positional stability under solar transit",
+    "transformationKind": "completed-scaffold",
+    "dimension": "Design",
+    "morphologyProfile": {
+      "scopeKey": "scaffold-decision-compass-scientific-investigation::C∘S",
+      "agreementClass": "vi-8",
+      "operators": [
+        "C",
+        "S"
+      ],
+      "creisselsCenterAnchor": "G Center",
+      "compatibilityVerified": true,
+      "compatibilityNotes": [
+        "Ordered valency formula: C ∘ S ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U"
+      ]
+    },
+    "personalizationBasis": {
+      "personalized": true,
+      "hdType": "Generator",
+      "authority": "Emotional",
+      "profile": "4/6",
+      "dominantField": "Flow",
+      "anchorGates": [
+        6,
+        36,
+        10,
+        30,
+        29,
+        48
+      ],
+      "liveSunGate": 26,
+      "rationale": "Tailored to Adaya (Generator, Emotional Authority, 4/6, dominant field: Flow) in Design dimension."
+    },
+    "constituentLineage": [
+      {
+        "constituentId": "scaffold-decision-compass",
+        "name": "Personal Decision & Transit Compass Scaffold",
+        "kind": "scaffold",
+        "ontologicalAddress": "scaffold://decision-support/scaffold-decision-compass",
+        "morphologyScopeKey": "scaffold-decision-compass-scientific-investigation::C∘S",
+        "inheritedProperties": [
+          "authority-alignment",
+          "transit-check",
+          "actionable-guidance",
+          "dimension:Being"
+        ]
+      },
+      {
+        "constituentId": "node-84b97397f4",
+        "name": "planner-heuristics",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-d6108399ab",
+        "name": "synthesis-operators",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-943edba7d9",
+        "name": "learned-rules",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      }
+    ],
+    "gasAddress": {
+      "authorityMode": "execution-derived",
+      "canonicalKey": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+      "grammar12SlotSentence": "Already complete, Pisces shifts the field as Gathering Together through Survival, expansively, in the realm of the 2nd House, I speak in a declarative register — my throat declares it.",
+      "contentSha256": "dab6e8aad2c7aad1781f5f3a1469835fe0c2e6f8bfef2175c10a04a6f73b978d",
+      "sourceAuthorityCommit": "ce1704d5d53d5729b499463f7eeaf5dcd5091550"
+    },
+    "phaseSpaceId": "sst-comp-05b6075b",
+    "residentId": "res-pers-05b6075b",
+    "mountedEndpoint": "/api/mounted/scientific-inves-adaya-05b607",
+    "modulePath": "/app/applet/runtime-store/modules/scientific-inves-adaya-05b607.mjs",
+    "sourceCode": "// AutoMind Personalized Construction — Context: scientific-investigation\nconst META = {\"name\":\"Decision Compass · Science Proof\",\"slug\":\"scientific-inves-adaya-05b607\",\"ownerName\":\"Adaya\",\"hdType\":\"Generator\",\"authority\":\"Emotional\",\"hdProfile\":\"4/6\",\"dominantField\":\"Flow\",\"anchorGates\":[6,36,10,30,29,48],\"liveSunGate\":26,\"dimension\":\"Design\",\"contextKind\":\"scientific-investigation\",\"contextPrompt\":\"Test falsifiable hypothesis about positional stability under solar transit\",\"lineageNames\":[\"Personal Decision & Transit Compass Scaffold\",\"planner-heuristics\",\"synthesis-operators\",\"learned-rules\"],\"lineageAddresses\":[\"scaffold://decision-support/scaffold-decision-compass\",\"sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482\",\"sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe\",\"sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c\"],\"authorityProtocol\":\"Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.\",\"priorCompositionOutputSummary\":null};\n\nexport function execute(input: { hypothesis?: string; readings?: number[]; notes?: string } = {}) {\n  const hypothesis = String(input.hypothesis || META.contextPrompt || 'Track positional transit effect').trim();\n  const nums = (Array.isArray(input.readings) ? input.readings : [6, 7, 8]).map(Number).filter(Number.isFinite);\n  const count = nums.length;\n  const mean = count ? Number((nums.reduce((a, b) => a + b, 0) / count).toFixed(3)) : 0;\n  const variance = count > 1\n    ? Number((nums.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (count - 1)).toFixed(3))\n    : 0;\n  const stdDev = Number(Math.sqrt(variance).toFixed(3));\n  const min = count ? Math.min(...nums) : 0;\n  const max = count ? Math.max(...nums) : 0;\n  const evidenceState = count >= 10 && stdDev < 1.5 ? 'Replicated' : count >= 3 ? 'Observed' : 'Predicted';\n\n  return {\n    ok: true,\n    constructedFor: META.ownerName,\n    contextKind: META.contextKind,\n    dimension: META.dimension,\n    hypothesis,\n    statistics: { count, mean, stdDev, min, max },\n    evidenceState,\n    falsificationCriterion: 'If subsequent blinded sessions drop below baseline mean by > 1 SD, revise or reject hypothesis.',\n    personalizedInstrument: {\n      dominantField: META.dominantField,\n      anchorGates: META.anchorGates,\n      liveSunGate: META.liveSunGate,\n      authorityCheck: META.authorityProtocol,\n    },\n    notes: String(input.notes || ''),\n    constituentLineage: META.lineageNames,\n  };\n}\n",
+    "originalSourcePreserved": "// Original uncompleted scaffold — preserved intact\nexport function evaluateDecision(input: { question: string; options?: string[]; urgency?: string }) {\n  // Incomplete scaffold: returns raw input without personalized authority or gate weighting\n  return { status: 'incomplete-scaffold', question: input?.question ?? '' };\n}\n",
+    "functionalVerification": {
+      "executed": true,
+      "passed": true,
+      "durationMs": 66,
+      "sampleInput": {
+        "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+        "options": [
+          "Launch now",
+          "Refine scope for 48 hours",
+          "Co-design with a resonant partner"
+        ],
+        "urgency": "medium"
+      },
+      "verifiedOutput": {
+        "ok": true,
+        "constructedFor": "Adaya",
+        "contextKind": "scientific-investigation",
+        "dimension": "Design",
+        "hypothesis": "Test falsifiable hypothesis about positional stability under solar transit",
+        "statistics": {
+          "count": 3,
+          "mean": 7,
+          "stdDev": 1,
+          "min": 6,
+          "max": 8
+        },
+        "evidenceState": "Observed",
+        "falsificationCriterion": "If subsequent blinded sessions drop below baseline mean by > 1 SD, revise or reject hypothesis.",
+        "personalizedInstrument": {
+          "dominantField": "Flow",
+          "anchorGates": [
+            6,
+            36,
+            10,
+            30,
+            29,
+            48
+          ],
+          "liveSunGate": 26,
+          "authorityCheck": "Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points."
+        },
+        "notes": "",
+        "constituentLineage": [
+          "Personal Decision & Transit Compass Scaffold",
+          "planner-heuristics",
+          "synthesis-operators",
+          "learned-rules"
+        ]
+      },
+      "assertions": [
+        {
+          "label": "Isolated execution completed cleanly",
+          "passed": true,
+          "detail": "Executed in 66 ms"
+        },
+        {
+          "label": "Output carries functional result payload (ok === true)",
+          "passed": true,
+          "detail": "Verified ok:true contract"
+        },
+        {
+          "label": "Preserves constituent derivation lineage",
+          "passed": true,
+          "detail": "4 constituents traced"
+        },
+        {
+          "label": "Personalized to active individual & context",
+          "passed": true,
+          "detail": "Context=scientific-investigation · Dimension=Design"
+        }
+      ]
+    },
+    "composableAsConstituentId": "node-4efbaeb4cd",
+    "currentVersion": 1,
+    "versions": [
+      {
+        "version": 1,
+        "createdAt": "2026-12-11T16:51:11.291Z",
+        "contextKind": "scientific-investigation",
+        "contextSummary": "Test falsifiable hypothesis about positional stability under solar transit",
+        "sourceCode": "// AutoMind Personalized Construction — Context: scientific-investigation\nconst META = {\"name\":\"Decision Compass · Science Proof\",\"slug\":\"scientific-inves-adaya-05b607\",\"ownerName\":\"Adaya\",\"hdType\":\"Generator\",\"authority\":\"Emotional\",\"hdProfile\":\"4/6\",\"dominantField\":\"Flow\",\"anchorGates\":[6,36,10,30,29,48],\"liveSunGate\":26,\"dimension\":\"Design\",\"contextKind\":\"scientific-investigation\",\"contextPrompt\":\"Test falsifiable hypothesis about positional stability under solar transit\",\"lineageNames\":[\"Personal Decision & Transit Compass Scaffold\",\"planner-heuristics\",\"synthesis-operators\",\"learned-rules\"],\"lineageAddresses\":[\"scaffold://decision-support/scaffold-decision-compass\",\"sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482\",\"sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe\",\"sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c\"],\"authorityProtocol\":\"Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.\",\"priorCompositionOutputSummary\":null};\n\nexport function execute(input: { hypothesis?: string; readings?: number[]; notes?: string } = {}) {\n  const hypothesis = String(input.hypothesis || META.contextPrompt || 'Track positional transit effect').trim();\n  const nums = (Array.isArray(input.readings) ? input.readings : [6, 7, 8]).map(Number).filter(Number.isFinite);\n  const count = nums.length;\n  const mean = count ? Number((nums.reduce((a, b) => a + b, 0) / count).toFixed(3)) : 0;\n  const variance = count > 1\n    ? Number((nums.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (count - 1)).toFixed(3))\n    : 0;\n  const stdDev = Number(Math.sqrt(variance).toFixed(3));\n  const min = count ? Math.min(...nums) : 0;\n  const max = count ? Math.max(...nums) : 0;\n  const evidenceState = count >= 10 && stdDev < 1.5 ? 'Replicated' : count >= 3 ? 'Observed' : 'Predicted';\n\n  return {\n    ok: true,\n    constructedFor: META.ownerName,\n    contextKind: META.contextKind,\n    dimension: META.dimension,\n    hypothesis,\n    statistics: { count, mean, stdDev, min, max },\n    evidenceState,\n    falsificationCriterion: 'If subsequent blinded sessions drop below baseline mean by > 1 SD, revise or reject hypothesis.',\n    personalizedInstrument: {\n      dominantField: META.dominantField,\n      anchorGates: META.anchorGates,\n      liveSunGate: META.liveSunGate,\n      authorityCheck: META.authorityProtocol,\n    },\n    notes: String(input.notes || ''),\n    constituentLineage: META.lineageNames,\n  };\n}\n",
+        "gasCanonicalKey": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+        "verifiedOutput": {
+          "ok": true,
+          "constructedFor": "Adaya",
+          "contextKind": "scientific-investigation",
+          "dimension": "Design",
+          "hypothesis": "Test falsifiable hypothesis about positional stability under solar transit",
+          "statistics": {
+            "count": 3,
+            "mean": 7,
+            "stdDev": 1,
+            "min": 6,
+            "max": 8
+          },
+          "evidenceState": "Observed",
+          "falsificationCriterion": "If subsequent blinded sessions drop below baseline mean by > 1 SD, revise or reject hypothesis.",
+          "personalizedInstrument": {
+            "dominantField": "Flow",
+            "anchorGates": [
+              6,
+              36,
+              10,
+              30,
+              29,
+              48
+            ],
+            "liveSunGate": 26,
+            "authorityCheck": "Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points."
+          },
+          "notes": "",
+          "constituentLineage": [
+            "Personal Decision & Transit Compass Scaffold",
+            "planner-heuristics",
+            "synthesis-operators",
+            "learned-rules"
+          ]
+        },
+        "testsPassed": true
+      }
+    ],
+    "createdAt": "2026-12-11T16:51:11.291Z",
+    "updatedAt": "2026-12-11T16:51:11.291Z"
+  },
+  {
+    "id": "comp-7907ea1e",
+    "slug": "recursive-compos-adaya-7907ea",
+    "name": "Recursive Synthesis Proof",
+    "ownerUserId": "local-user",
+    "ownerDisplayName": "Adaya",
+    "contextKind": "recursive-composition",
+    "contextPrompt": "Recursively compose over Composition #1 to synthesize a multi-perspective field protocol",
+    "transformationKind": "recursive-composition",
+    "dimension": "Being",
+    "morphologyProfile": {
+      "scopeKey": "scaffold-decision-compass-recursive-composition::C∘R∘S",
+      "agreementClass": "vi-8",
+      "operators": [
+        "C",
+        "R",
+        "S"
+      ],
+      "creisselsCenterAnchor": "G Center",
+      "compatibilityVerified": true,
+      "compatibilityNotes": [
+        "Ordered valency formula: C ∘ R ∘ S ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U ∘ C ∘ R",
+        "Order-dependent valency scope detected (C ∘ R ∘ S ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U ∘ C ∘ S ∘ U ∘ C ∘ R): causative (C) and reciprocal (R) do not commute (R∘C ≠ C∘R); execution sequence locked verbatim."
+      ]
+    },
+    "personalizationBasis": {
+      "personalized": true,
+      "hdType": "Generator",
+      "authority": "Emotional",
+      "profile": "4/6",
+      "dominantField": "Flow",
+      "anchorGates": [
+        6,
+        36,
+        10,
+        30,
+        29,
+        48
+      ],
+      "liveSunGate": 26,
+      "rationale": "Tailored to Adaya (Generator, Emotional Authority, 4/6, dominant field: Flow) in Being dimension."
+    },
+    "constituentLineage": [
+      {
+        "constituentId": "scaffold-decision-compass",
+        "name": "Personal Decision & Transit Compass Scaffold",
+        "kind": "scaffold",
+        "ontologicalAddress": "scaffold://decision-support/scaffold-decision-compass",
+        "morphologyScopeKey": "scaffold-decision-compass-recursive-composition::C∘R∘S",
+        "inheritedProperties": [
+          "authority-alignment",
+          "transit-check",
+          "actionable-guidance",
+          "dimension:Being"
+        ]
+      },
+      {
+        "constituentId": "node-84b97397f4",
+        "name": "planner-heuristics",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-d6108399ab",
+        "name": "synthesis-operators",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-943edba7d9",
+        "name": "learned-rules",
+        "kind": "hypergraph-constituent",
+        "ontologicalAddress": "sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c",
+        "morphologyScopeKey": "mu-scope::module",
+        "inheritedProperties": [
+          "runtime-state",
+          "operational-decision"
+        ]
+      },
+      {
+        "constituentId": "node-7c9a3cb214",
+        "name": "Decision Compass · Clarity Proof",
+        "kind": "prior-composition",
+        "ontologicalAddress": "P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12",
+        "morphologyScopeKey": "scaffold-decision-compass-decision-clarity::C∘A∘S",
+        "inheritedProperties": [
+          "prior-context:decision-clarity",
+          "prior-dimension:Evolution",
+          "version:v1"
+        ]
+      }
+    ],
+    "gasAddress": {
+      "authorityMode": "execution-derived",
+      "canonicalKey": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+      "grammar12SlotSentence": "Already complete, Libra initiates the field as Possession in Great Measure through Communion, radiantly, in the realm of the 2nd House, I speak in a imperative register — my sacral commands it.",
+      "contentSha256": "d242b4b7f40bb5040d3213429b893f5c02f8e49fc44b652472d0a8017c6ee2c2",
+      "sourceAuthorityCommit": "ce1704d5d53d5729b499463f7eeaf5dcd5091550"
+    },
+    "phaseSpaceId": "sst-comp-7907ea1e",
+    "residentId": "res-pers-7907ea1e",
+    "mountedEndpoint": "/api/mounted/recursive-compos-adaya-7907ea",
+    "modulePath": "/app/applet/runtime-store/modules/recursive-compos-adaya-7907ea.mjs",
+    "sourceCode": "// Original uncompleted scaffold — preserved intact\nexport function evaluateDecision(input: { question: string; options?: string[]; urgency?: string }) {\n  // Incomplete scaffold: returns raw input without personalized authority or gate weighting\n  return { status: 'incomplete-scaffold', question: input?.question ?? '' };\n}\n",
+    "originalSourcePreserved": "// Original uncompleted scaffold — preserved intact\nexport function evaluateDecision(input: { question: string; options?: string[]; urgency?: string }) {\n  // Incomplete scaffold: returns raw input without personalized authority or gate weighting\n  return { status: 'incomplete-scaffold', question: input?.question ?? '' };\n}\n",
+    "functionalVerification": {
+      "executed": true,
+      "passed": true,
+      "durationMs": 67,
+      "sampleInput": {
+        "question": "Should I launch the collaborative research sprint this week or wait for clarity?",
+        "options": [
+          "Launch now",
+          "Refine scope for 48 hours",
+          "Co-design with a resonant partner"
+        ],
+        "urgency": "medium"
+      },
+      "verifiedOutput": {
+        "ok": true,
+        "constructedFor": "Adaya",
+        "contextKind": "recursive-composition",
+        "dimension": "Being",
+        "normalizedCount": 0,
+        "normalizedRecords": [],
+        "numericSummary": {},
+        "allContractsValid": true,
+        "contractResults": [],
+        "composedOverPrior": "Composed recursively over Decision Compass · Clarity Proof (v1)",
+        "personalizedFocus": {
+          "dominantField": "Flow",
+          "anchorGates": [
+            6,
+            36,
+            10,
+            30,
+            29,
+            48
+          ],
+          "authority": "Emotional"
+        },
+        "constituentLineage": [
+          "Personal Decision & Transit Compass Scaffold",
+          "planner-heuristics",
+          "synthesis-operators",
+          "learned-rules",
+          "Decision Compass · Clarity Proof"
+        ]
+      },
+      "assertions": [
+        {
+          "label": "Isolated execution completed cleanly",
+          "passed": true,
+          "detail": "Executed in 67 ms"
+        },
+        {
+          "label": "Output carries functional result payload (ok === true)",
+          "passed": true,
+          "detail": "Verified ok:true contract"
+        },
+        {
+          "label": "Preserves constituent derivation lineage",
+          "passed": true,
+          "detail": "5 constituents traced"
+        },
+        {
+          "label": "Personalized to active individual & context",
+          "passed": true,
+          "detail": "Context=recursive-composition · Dimension=Being"
+        }
+      ]
+    },
+    "composableAsConstituentId": "node-10139d472a",
+    "currentVersion": 0,
+    "versions": [
+      {
+        "version": 1,
+        "createdAt": "2026-12-11T16:51:11.433Z",
+        "contextKind": "recursive-composition",
+        "contextSummary": "Recursively compose over Composition #1 to synthesize a multi-perspective field protocol",
+        "sourceCode": "// AutoMind Personalized Construction — Context: recursive-composition\nconst META = {\"name\":\"Recursive Synthesis Proof\",\"slug\":\"recursive-compos-adaya-7907ea\",\"ownerName\":\"Adaya\",\"hdType\":\"Generator\",\"authority\":\"Emotional\",\"hdProfile\":\"4/6\",\"dominantField\":\"Flow\",\"anchorGates\":[6,36,10,30,29,48],\"liveSunGate\":26,\"dimension\":\"Being\",\"contextKind\":\"recursive-composition\",\"contextPrompt\":\"Recursively compose over Composition #1 to synthesize a multi-perspective field protocol\",\"lineageNames\":[\"Personal Decision & Transit Compass Scaffold\",\"planner-heuristics\",\"synthesis-operators\",\"learned-rules\",\"Decision Compass · Clarity Proof\"],\"lineageAddresses\":[\"scaffold://decision-support/scaffold-decision-compass\",\"sst://mu-scope/ki:planner-heuristics.is-ik-ul/e01@068482\",\"sst://mu-scope/ki:synthesis-operators.is-ik-ul/e01@46f3fe\",\"sst://mu-scope/ki:learned-rules.is-ik-ul/e01@7da09c\",\"P01/Dim:Space/G32.1.5.1.4(b5)/Deg25[2-26]/24m31s.61/Vertical/Z08/H01/12\"],\"authorityProtocol\":\"Ride the full emotional wave before locking irreversible commitments; compare clarity across two time points.\",\"priorCompositionOutputSummary\":\"Composed recursively over Decision Compass · Clarity Proof (v1)\"};\n\nexport function execute(input: { records?: Array<Record<string, unknown>>; requiredKeys?: string[]; note?: string } = {}) {\n  const rawRecords = Array.isArray(input.records) ? input.records : [];\n  const normalized = rawRecords.map((row) => {\n    const out: Record<string, unknown> = {};\n    for (const [k, v] of Object.entries(row || {})) {\n      const camel = k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());\n      out[camel] = typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : v;\n    }\n    return out;\n  });\n\n  const required = Array.isArray(input.requiredKeys) ? input.requiredKeys : [];\n  const contractResults = normalized.map((row, idx) => {\n    const missing = required.filter((k) => !(k in row) || row[k] === undefined || row[k] === null);\n    return { index: idx, valid: missing.length === 0, missing };\n  });\n\n  const numericTotals: Record<string, { count: number; mean: number; sum: number }> = {};\n  for (const row of normalized) {\n    for (const [k, v] of Object.entries(row)) {\n      if (typeof v === 'number' && Number.isFinite(v)) {\n        const cur = numericTotals[k] || { count: 0, mean: 0, sum: 0 };\n        cur.count += 1;\n        cur.sum = Number((cur.sum + v).toFixed(4));\n        cur.mean = Number((cur.sum / cur.count).toFixed(4));\n        numericTotals[k] = cur;\n      }\n    }\n  }\n\n  return {\n    ok: true,\n    constructedFor: META.ownerName,\n    contextKind: META.contextKind,\n    dimension: META.dimension,\n    normalizedCount: normalized.length,\n    normalizedRecords: normalized,\n    numericSummary: numericTotals,\n    allContractsValid: contractResults.every((c) => c.valid),\n    contractResults,\n    composedOverPrior: META.priorCompositionOutputSummary,\n    personalizedFocus: {\n      dominantField: META.dominantField,\n      anchorGates: META.anchorGates,\n      authority: META.authority,\n    },\n    constituentLineage: META.lineageNames,\n  };\n}\n",
+        "gasCanonicalKey": "P03/Dim:Movement/G14.2.3.6.3(b5)/Deg20[5-21]/54m58s.09/Diagonal/Z07/H02/12",
+        "verifiedOutput": {
+          "ok": true,
+          "constructedFor": "Adaya",
+          "contextKind": "recursive-composition",
+          "dimension": "Being",
+          "normalizedCount": 0,
+          "normalizedRecords": [],
+          "numericSummary": {},
+          "allContractsValid": true,
+          "contractResults": [],
+          "composedOverPrior": "Composed recursively over Decision Compass · Clarity Proof (v1)",
+          "personalizedFocus": {
+            "dominantField": "Flow",
+            "anchorGates": [
+              6,
+              36,
+              10,
+              30,
+              29,
+              48
+            ],
+            "authority": "Emotional"
+          },
+          "constituentLineage": [
+            "Personal Decision & Transit Compass Scaffold",
+            "planner-heuristics",
+            "synthesis-operators",
+            "learned-rules",
+            "Decision Compass · Clarity Proof"
+          ]
+        },
+        "testsPassed": true
+      }
+    ],
+    "createdAt": "2026-12-11T16:51:11.433Z",
+    "updatedAt": "2026-12-11T16:51:11.555Z"
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "name": "automind-cli",
+    "version": "2.1.0",
+    "category": "runtime",
+    "description": "Native AutoMind host CLI for apps, residents, GAS addressing, and maintenance",
+    "entryCommand": "automind",
+    "installed": true,
+    "installedAt": "2026-12-11T16:49:44.087Z"
+  },
+  {
+    "name": "gas-tools",
+    "version": "0.2.1",
+    "category": "morphology",
+    "description": "Canonical 5-Base Generative Address System inspection & grammar utilities",
+    "entryCommand": "gas",
+    "installed": true,
+    "installedAt": "2026-12-11T16:49:44.087Z"
+  },
+  {
+    "name": "creissels-morph",
+    "version": "1.4.0",
+    "category": "morphology",
+    "description": "Bantu 10-slot verbal morphology & non-commutative derivation analyzer",
+    "entryCommand": "morph",
+    "installed": true,
+    "installedAt": "2026-12-11T16:49:44.087Z"
+  },
+  {
+    "name": "stellar-ephemeris",
+    "version": "1.2.0",
+    "category": "science",
+    "description": "Four-Zodiac (Tropical, Sidereal, Draconic, Heliocentric) & 64-Gate ephemeris toolkit",
+    "entryCommand": "ephem",
+    "installed": true,
+    "installedAt": "2026-12-11T16:50:35.209Z"
+  },
+  {
+    "name": "youniverse-studio-kit",
+    "version": "1.0.0",
+    "category": "studio",
+    "description": "Self-served web root (/workspace/www) & live declarative Studio page builder",
+    "entryCommand": "studio",
+    "installed": false
+  },
+  {
+    "name": "python-science-bridge",
+    "version": "3.11.0",
+    "category": "science",
+    "description": "Local Python 3 execution harness for workspace lab scripts",
+    "entryCommand": "python3",
+    "installed": false
+  },
+  {
+    "name": "node-module-runner",
+    "version": "22.0.0",
+    "category": "runtime",
+    "description": "Direct Node.js ESM script execution inside confined /workspace",
+    "entryCommand": "node",
+    "installed": true,
+    "installedAt": "2026-12-11T16:49:44.087Z"
+  },
+  {
+    "name": "repair-composer",
+    "version": "1.5.0",
+    "category": "utility",
+    "description": "Automind-wb deterministic fault diagnosis & Level-4/5 typed primitive composer",
+    "entryCommand": "repair",
+    "installed": true,
+    "installedAt": "2026-12-11T16:49:44.087Z"
+  }
+]

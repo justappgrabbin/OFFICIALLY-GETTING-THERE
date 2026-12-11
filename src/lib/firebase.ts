@@ -192,16 +192,16 @@ export async function saveCloudUserConfig(
   try {
     await setDoc(doc(db, 'users_private', uid), {
       uid,
-      email: config.email.slice(0, 160),
-      displayName: config.displayName.slice(0, 80),
+      email: String(config.email ?? '').slice(0, 160),
+      displayName: String(config.displayName ?? '').slice(0, 80),
       activeInterfaceView: config.activeInterfaceView,
       houseSideMode: config.houseSideMode,
       timeGateEnforced: Boolean(config.timeGateEnforced),
       driveConnected: Boolean(config.driveConnected),
-      birthDate: config.birthDate.slice(0, 16),
-      birthTime: config.birthTime.slice(0, 16),
-      birthplace: config.birthplace.slice(0, 120),
-      timezone: config.timezone.slice(0, 64),
+      birthDate: String(config.birthDate ?? '').slice(0, 16),
+      birthTime: String(config.birthTime ?? '').slice(0, 16),
+      birthplace: String(config.birthplace ?? '').slice(0, 120),
+      timezone: String(config.timezone ?? 'UTC').slice(0, 64),
       timezoneOffset: Number(config.timezoneOffset) || 0,
       lat: Number(config.lat) || 0,
       lon: Number(config.lon) || 0,
@@ -248,12 +248,12 @@ export async function saveCloudNotebookEntry(
   try {
     await setDoc(doc(db, 'notebook_entries', entry.id), {
       ownerId: uid,
-      title: entry.title.slice(0, 140),
-      section: entry.section.slice(0, 40),
-      body: entry.body.slice(0, 12000),
+      title: String(entry.title ?? '').slice(0, 140),
+      section: String(entry.section ?? 'general').slice(0, 40),
+      body: String(entry.body ?? '').slice(0, 12000),
       linkedGate: entry.linkedGate ?? 0,
-      linkedGasKey: (entry.linkedGasKey ?? '').slice(0, 160),
-      diagramKind: (entry.diagramKind ?? 'none').slice(0, 32),
+      linkedGasKey: String(entry.linkedGasKey ?? '').slice(0, 160),
+      diagramKind: String(entry.diagramKind ?? 'none').slice(0, 32),
       updatedAt: serverTimestamp(),
     });
   } catch (err) {

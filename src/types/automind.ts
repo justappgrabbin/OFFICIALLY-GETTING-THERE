@@ -1,9 +1,15 @@
 export type HostInterfaceView = 'os' | 'notebook' | 'bodygraph';
 
+export type ZodiacSystemKey = 'tropical' | 'sidereal' | 'draconic' | 'heliocentric';
+
 export interface HostSettings {
   activeInterfaceView: HostInterfaceView;
   houseSideMode: '12-house' | '8-house';
   timeGateEnforced: boolean;
+  defaultZodiac?: ZodiacSystemKey;
+  clockStyle?: 'mandala' | 'compact';
+  showDesktopIcons?: boolean;
+  autonomousMaintenanceEnabled?: boolean;
   updatedAt: string;
   legacyAuditRecords?: Array<{
     recordedAt: string;
@@ -79,6 +85,11 @@ export interface PersonalResonanceProfile {
       positions: Array<{ planet: string; longitude: number; sign: string; degree: number }>;
       ascendant: { longitude: number; sign: string; degree: number };
       northNode: { longitude: number; sign: string; degree: number };
+    };
+    heliocentric?: {
+      system: string;
+      precision?: string;
+      positions: Array<{ planet: string; longitude: number; sign: string; degree: number }>;
     };
   };
   humanDesign: {
@@ -202,6 +213,14 @@ export interface EvaluatedAppAvailability {
   ruleSummary: string;
   explanation: string;
   evaluatedAt: string;
+  isDynamicApp?: boolean;
+  installedAppId?: string;
+  compositionId?: string;
+  mountedEndpoint?: string;
+  linkedGates?: number[];
+  linkedCenters?: string[];
+  gasCanonicalKey?: string | null;
+  sourceOrigin?: 'built-in' | 'installed-lifecycle' | 'personalized-composition';
 }
 
 export interface NotebookEntry {
@@ -314,6 +333,18 @@ export interface ResonanceMeshData {
     }>;
     createdAt: string;
   }>;
+  harmonyVsResonance?: Array<{
+    peerUserId: string;
+    peerName: string;
+    peerHdType: string;
+    harmonyCount: number;
+    resonanceCount: number;
+    crossLineCount: number;
+    neutralityNote: string;
+    links: HarmonyResonanceLink[];
+  }>;
+  pods?: ResonancePodRecord[];
+  dailyLogs?: DailyResonanceCheckIn[];
 }
 
 export interface CalculationAuditItem {
@@ -348,6 +379,9 @@ export interface IndividualPositionMesh {
     hdType: string;
     relationship: 'shared-gate' | 'channel-bridge';
     peerGate: number;
+    peerLine?: number;
+    lineDynamics?: 'Harmony' | 'Resonance' | 'Cross-Line';
+    linePairLabel?: string;
     channelLabel?: string;
     centers?: string;
   }>;
@@ -379,6 +413,12 @@ export interface IndividualPositionMesh {
     name: string;
     locus: string;
   }>;
+  connectedPods?: Array<{
+    id: string;
+    name: string;
+    topic: string;
+    memberCount: number;
+  }>;
   totalMeshConnections: number;
 }
 
@@ -390,3 +430,227 @@ export interface PositionMeshesResponse {
   architectureNote: string;
   positions: IndividualPositionMesh[];
 }
+
+export interface HarmonyResonanceLink {
+  gateA: number;
+  lineA: number;
+  gateB: number;
+  lineB: number;
+  planetA: string;
+  planetB: string;
+  sideA: 'Personality' | 'Design';
+  sideB: 'Personality' | 'Design';
+  relationKind: 'shared-gate' | 'channel-bridge';
+  lineDynamics: 'Harmony' | 'Resonance' | 'Cross-Line';
+  linePairLabel: string;
+  channelLabel?: string;
+  centers?: string;
+  qualitativeNote: string;
+}
+
+export interface ResonancePodMessage {
+  id: string;
+  authorUserId: string;
+  authorName: string;
+  authorHdType: string;
+  body: string;
+  linkedGate: number | null;
+  createdAt: string;
+}
+
+export interface ResonancePodRecord {
+  id: string;
+  name: string;
+  theme: string;
+  description: string;
+  anchorGate: number | null;
+  creatorUserId: string;
+  creatorName: string;
+  members: Array<{ userId: string; name: string; hdType: string; joinedAt: string }>;
+  messages: ResonancePodMessage[];
+  createdAt: string;
+}
+
+export interface DailyResonanceCheckIn {
+  id: string;
+  userId: string;
+  logDate: string;
+  resonanceLevel: number;
+  clarityLevel: number;
+  sunTransitGate: number;
+  sunTransitLine: number;
+  note: string;
+  tags: string[];
+  updatedAt: string;
+}
+
+export interface PositionalClockSnapshot {
+  at: string;
+  sun: PlanetaryActivation | null;
+  earth: PlanetaryActivation | null;
+  moon: PlanetaryActivation | null;
+  northNode: PlanetaryActivation | null;
+  zodiacSummary: {
+    tropical: { sign: string; degree: number; longitude: number } | null;
+    sidereal: { sign: string; degree: number; longitude: number } | null;
+    draconic: { sign: string; degree: number; longitude: number } | null;
+    heliocentric: { sign: string; degree: number; longitude: number } | null;
+  };
+  ayanamsa: number;
+}
+
+export interface PersonalizedCompositionRecord {
+  id: string;
+  slug: string;
+  name: string;
+  ownerUserId: string;
+  ownerDisplayName: string;
+  contextKind:
+    | 'decision-clarity'
+    | 'scientific-investigation'
+    | 'collaborative-exchange'
+    | 'workflow-completion'
+    | 'recursive-composition';
+  contextPrompt: string;
+  transformationKind: string;
+  dimension: string;
+  morphologyProfile: {
+    scopeKey: string;
+    agreementClass: string;
+    operators: string[];
+    creisselsCenterAnchor: string;
+    compatibilityVerified: boolean;
+    compatibilityNotes: string[];
+  };
+  personalizationBasis: {
+    personalized: boolean;
+    hdType: string | null;
+    authority: string | null;
+    profile: string | null;
+    dominantField: string | null;
+    anchorGates: number[];
+    liveSunGate: number | null;
+    rationale: string;
+  };
+  constituentLineage: Array<{
+    constituentId: string;
+    name: string;
+    kind: string;
+    ontologicalAddress: string;
+    morphologyScopeKey: string;
+    inheritedProperties: string[];
+  }>;
+  gasAddress: {
+    authorityMode: string;
+    canonicalKey: string | null;
+    grammar12SlotSentence: string | null;
+    contentSha256: string;
+    sourceAuthorityCommit: string;
+  };
+  phaseSpaceId: string;
+  residentId: string;
+  mountedEndpoint: string;
+  sourceCode: string;
+  originalSourcePreserved: string;
+  functionalVerification: {
+    executed: boolean;
+    passed: boolean;
+    durationMs: number;
+    sampleInput: Record<string, unknown>;
+    verifiedOutput: unknown;
+    assertions: Array<{ label: string; passed: boolean; detail: string }>;
+  };
+  composableAsConstituentId: string;
+  currentVersion: number;
+  versions: Array<{
+    version: number;
+    createdAt: string;
+    contextKind: string;
+    contextSummary: string;
+    gasCanonicalKey: string | null;
+    testsPassed: boolean;
+  }>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InstalledSharedAppRecord {
+  id: string;
+  sourceLibraryId: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  subtitle: string;
+  category: 'science' | 'network' | 'core' | 'native-runtime';
+  ownerUserId: string;
+  ownerDisplayName: string;
+  experientialKind: 'field-workbench' | 'pricing-engine' | 'custom-workbench';
+  mountedEndpoint: string;
+  residentId: string;
+  phaseSpaceId: string;
+  dimension: string;
+  gasAddress: {
+    authorityMode: string;
+    canonicalKey: string | null;
+    grammar12SlotSentence: string | null;
+    contentSha256: string;
+    sourceAuthorityCommit: string;
+  };
+  morphology: {
+    scopeKey: string;
+    agreementClass: string;
+    orderedValencyFormula: string;
+    compatibilityVerified: boolean;
+    constituentFiles: Array<{
+      relativePath: string;
+      exports: string[];
+      imports: string[];
+      scopeKey: string;
+      hadStubs: boolean;
+      hadDefect: boolean;
+    }>;
+  };
+  personalization: {
+    personalized: boolean;
+    hdType: string | null;
+    authority: string | null;
+    profile: string | null;
+    dominantField: string | null;
+    linkedGates: number[];
+    linkedCenters: string[];
+    summary: string;
+  };
+  crossInterfaceBindings: {
+    os: { windowTitle: string; launchable: boolean };
+    notebook: { labInstrumentTitle: string; linkedExperiments: string[] };
+    bodygraph: { linkedGates: number[]; linkedCenters: string[]; portalDescription: string };
+  };
+  lifecycleSteps: Array<{
+    stepNumber: number;
+    title: string;
+    status: 'passed' | 'repaired' | 'observed' | 'failed';
+    detail: string;
+    durationMs: number;
+  }>;
+  repairHistory: Array<{
+    timestamp: string;
+    file: string;
+    faultCategory: string;
+    observedFailure: string;
+    repairApplied: string;
+    verifiedAfterRepair: boolean;
+    pipelineIds?: string[];
+  }>;
+  verificationOutput: unknown;
+  sessionRuns: Array<{
+    runAt: string;
+    inputSummary: string;
+    outputSummary: string;
+    ok: boolean;
+  }>;
+  healthStatus: 'healthy' | 'recovered' | 'needs-attention';
+  version: number;
+  installedAt: string;
+  updatedAt: string;
+}
+

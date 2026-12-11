@@ -1,0 +1,29 @@
+{
+  "id": "res-pers-05b6075b",
+  "name": "Decision Compass · Science Proof",
+  "category": "resident-program",
+  "phaseSpaceId": "sst-comp-05b6075b",
+  "ontologicalAddress": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+  "checkpointVersion": 1,
+  "sharedData": {
+    "activeThesis": "scientific-investigation (Design) · 4 constituents",
+    "notes": [
+      "scientific-investigation (Design) · 4 constituents"
+    ],
+    "modulePath": "/app/applet/runtime-store/modules/scientific-inves-adaya-05b607.mjs",
+    "exportName": "execute",
+    "gasCanonicalKey": "D08/Dim:Movement/G45.4.3.6.1(b5)/Deg09[2-10]/27m27s.29/Horizontal/Z12/H02/12",
+    "morphologyScopeKey": "scaffold-decision-compass-scientific-investigation::C∘S",
+    "entryCount": 1
+  },
+  "savedViews": {
+    "default": {
+      "viewId": "default",
+      "label": "Decision Compass · Science Proof Resident View",
+      "scrollOffset": 0,
+      "filterKey": "executable",
+      "savedAt": "2026-12-11T16:51:11.274Z"
+    }
+  },
+  "savedAt": "2026-12-11T16:51:11.289Z"
+}

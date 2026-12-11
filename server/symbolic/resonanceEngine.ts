@@ -43,6 +43,8 @@ export interface AutoMindAppSpec {
     | 'availability'
     | 'ingestor'
     | 'assembler'
+    | 'terminal'
+    | 'youniverse-browser'
     | 'drive-vault'
     | 'settings'
     | 'lunar-chamber'
@@ -151,6 +153,34 @@ export const AUTOMIND_APP_REGISTRY: readonly AutoMindAppSpec[] = [
     resonanceRule: {
       kind: 'always-available',
       ruleSummary: 'Native runtime assembler — always accessible.',
+    },
+  },
+  {
+    id: 'app-terminal',
+    name: 'Linux Terminal',
+    shortName: 'Terminal',
+    subtitle: 'Confined POSIX shell, file manager, package manager, and AutoMind CLI',
+    category: 'native-runtime',
+    iconKey: 'terminal',
+    residentId: 'res-terminal',
+    phaseSpaceId: 'sst-os',
+    resonanceRule: {
+      kind: 'always-available',
+      ruleSummary: 'Native Linux host shell — always accessible.',
+    },
+  },
+  {
+    id: 'app-youniverse-browser',
+    name: 'YOU-N-I-VERSE Browser & Studio',
+    shortName: 'Studio Browser',
+    subtitle: 'Self-served local Studio portal, SSRF-guarded browser, and Personalized Constructor',
+    category: 'native-runtime',
+    iconKey: 'youniverse-browser',
+    residentId: 'res-youniverse-browser',
+    phaseSpaceId: 'sst-indiverse',
+    resonanceRule: {
+      kind: 'always-available',
+      ruleSummary: 'Browser & Studio workbench — always accessible.',
     },
   },
   {
@@ -288,6 +318,14 @@ export interface EvaluatedAppAvailability {
   ruleSummary: string;
   explanation: string;
   evaluatedAt: string;
+  isDynamicApp?: boolean;
+  installedAppId?: string;
+  compositionId?: string;
+  mountedEndpoint?: string;
+  linkedGates?: number[];
+  linkedCenters?: string[];
+  gasCanonicalKey?: string | null;
+  sourceOrigin?: 'built-in' | 'installed-lifecycle' | 'personalized-composition';
 }
 
 function getTransitPlanetGateAt(

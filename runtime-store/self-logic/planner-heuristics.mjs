@@ -1,11 +1,11 @@
 // Persistent Operational Logic: Planner Heuristics
 // Rewritten autonomously by the symbolic runtime when execution outcomes shift strategy weights.
-export const LOGIC_VERSION = 47;
+export const LOGIC_VERSION = 59;
 
 export const STRATEGY_WEIGHTS = {
   "reuseExistingConstituent": 1.4,
   "morphologicalComposition": 1.15,
-  "defensiveFallbackSynthesis": 2.6,
+  "defensiveFallbackSynthesis": 3,
   "ruleGuidedNormalization": 3
 };
 
