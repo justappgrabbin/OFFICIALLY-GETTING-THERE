@@ -3,7 +3,7 @@
     "id": "res-notebook-core",
     "name": "Dimensional Research Notebook",
     "ontologicalAddress": "sst://pa-mount/ki:dimensional-notebook.ik-il/e01@res001",
-    "status": "recovered-from-checkpoint",
+    "status": "open",
     "sharedData": {
       "activeThesis": "Black Book 5x5 + Creissels 10-slot verbal template",
       "notes": [
@@ -37,11 +37,29 @@
     "openTempHandles": [
       "/app/applet/runtime-store/ephemeral/res-notebook-core/active-session.lock"
     ],
-    "checkpointVersion": 35,
-    "lastCheckpointAt": "2026-12-11T17:06:41.470Z",
+    "checkpointVersion": 37,
+    "lastCheckpointAt": "2026-12-11T17:55:08.176Z",
     "lastCheckpointHash": "41f97ef01b35",
     "lastInterruptedRecoveryNote": "Detected truncated staging file (res-notebook-core.checkpoint.partial.tmp) at 2026-12-11T17:06:41.454Z; last atomic checkpoint v34 (41f97ef01b35) remained intact.",
     "history": [
+      {
+        "action": "reopen",
+        "timestamp": "2026-12-11T17:55:08.416Z",
+        "detail": "Reconstructed resident from durable checkpoint v37 (894 B cache)",
+        "memoryRssBytes": 184849278
+      },
+      {
+        "action": "close",
+        "timestamp": "2026-12-11T17:55:08.211Z",
+        "detail": "Unloaded resident state cache (0 B) and reclaimed ephemeral workspace on disk",
+        "memoryRssBytes": 184848384
+      },
+      {
+        "action": "checkpoint",
+        "timestamp": "2026-12-11T17:55:08.172Z",
+        "detail": "Atomic checkpoint v36 (41f97ef01b35)",
+        "memoryRssBytes": 184848384
+      },
       {
         "action": "reopen",
         "timestamp": "2026-12-11T17:06:41.521Z",
@@ -586,8 +604,8 @@
     "category": "resident-program",
     "phaseSpaceId": "sst-resonance-net",
     "ontologicalAddress": "sst://ku-flow/ba:resonance-network.an-is/e01@app002",
-    "status": "open",
-    "inMemoryResident": true,
+    "status": "closed",
+    "inMemoryResident": false,
     "sharedData": {
       "activeThesis": "13x2 planetary activations + time-gated harmonic creator mesh",
       "notes": [
@@ -604,7 +622,7 @@
         "savedAt": "2026-12-11T14:46:41.562Z"
       }
     },
-    "activeBufferBytes": 521,
+    "activeBufferBytes": 0,
     "openTempHandles": [
       "/app/applet/runtime-store/ephemeral/res-resonance-network/active-session.lock"
     ],
@@ -2396,7 +2414,7 @@
     "sourceOrigin": "assembled",
     "modulePath": "/app/applet/runtime-store/installed-apps/field-lab-alexis-610db/completed/index.ts.bundle.mjs",
     "exportName": "runFieldWorkbench",
-    "packageVersion": 2,
+    "packageVersion": 4,
     "gasCanonicalKey": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
     "morphologyScopeKey": "core-experientialprotocol::A∘R",
     "ephemeralWorkspaceDir": null,
@@ -2410,7 +2428,7 @@
       "gasCanonicalKey": "D04/Dim:Being/G12.6.4.5.5(b5)/Deg14[4-15]/28m39s.55/Vertical/Z06/H10/12",
       "morphologyScopeKey": "core-experientialprotocol::A∘R",
       "entryCount": 1,
-      "lastRegisteredAt": "2026-12-11T17:06:29.451Z"
+      "lastRegisteredAt": "2026-12-11T17:55:02.958Z"
     },
     "savedViews": {
       "default": {

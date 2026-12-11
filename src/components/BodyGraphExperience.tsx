@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Calendar, Compass, Layers, Radio, Settings, Sparkles } from 'lucide-react';
+import {
+  getAuthorityGuide,
+  getCenterGuidance,
+  getChannelGuidance,
+  getGateCultivationNote,
+  getTypeGuide,
+} from '../lib/humanDesignCultivation.ts';
 import type {
   EvaluatedAppAvailability,
   LiveTransitState,
@@ -370,10 +377,10 @@ export function BodyGraphExperience({
   };
 
   return (
-    <div className={`flex flex-col h-full bg-[#0B0812] text-[#F3EEF9] ${standalone ? 'min-h-screen' : ''}`}>
+    <div className="flex flex-col h-full min-h-0 bg-[#0B0812] text-[#F3EEF9]">
       {/* Header Ribbon */}
-      <header className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5 border-b border-[#2D2242] bg-[#120E1C]">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-5 py-3 border-b border-[#2D2242] bg-[#120E1C] shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Compass className="w-5 h-5 text-[#C084FC] shrink-0" />
           <div className="min-w-0">
             <h1 className="text-base font-semibold tracking-tight text-[#F3EEF9] truncate">
@@ -405,7 +412,7 @@ export function BodyGraphExperience({
                   key={qa.id}
                   type="button"
                   onClick={() => onQuickOpenApp(qa.id)}
-                  className="px-2.5 py-1.5 text-[11px] rounded-lg bg-[#1A1329] hover:bg-[#281D3F] border border-[#342652] text-[#C8B4E3]"
+                  className="px-2.5 py-1.5 text-xs rounded-lg bg-[#1A1329] hover:bg-[#281D3F] border border-[#342652] text-[#C8B4E3]"
                 >
                   {qa.label}
                 </button>
@@ -415,7 +422,7 @@ export function BodyGraphExperience({
           <button
             type="button"
             onClick={() => setShowTransitOverlay((v) => !v)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] md:min-h-0 px-3 py-1.5 text-xs font-semibold rounded-xl md:rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
               showTransitOverlay
                 ? 'bg-[#064E3B]/55 border-[#34D399]/60 text-[#A7F3D0]'
                 : 'bg-[#1A1428] border-[#34274E] text-[#B6A4CC] hover:text-[#F3EEF9]'
@@ -426,16 +433,41 @@ export function BodyGraphExperience({
           <button
             type="button"
             onClick={() => onOpenSettings(standalone ? 'interface' : 'profile')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#211833] hover:bg-[#2F2248] border border-[#3E2E5C] text-[#F3EEF9] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[40px] md:min-h-0 px-3 py-1.5 text-xs font-semibold rounded-xl md:rounded-lg bg-[#211833] hover:bg-[#2F2248] border border-[#3E2E5C] text-[#F3EEF9] transition-colors whitespace-nowrap shrink-0"
           >
-            <Settings className="w-3.5 h-3.5" />
+            <Settings className="w-4 h-4 md:w-3.5 md:h-3.5" />
             {standalone ? 'Settings' : 'Edit Birth Chart'}
           </button>
         </div>
       </header>
 
-      {!profile && (
-        <div className="mx-5 mt-4 p-4 rounded-xl bg-[#181126] border border-[#453166] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {profile ? (
+        (() => {
+          const tg = getTypeGuide(profile.humanDesign.type);
+          const ag = getAuthorityGuide(profile.humanDesign.authority);
+          return (
+            <div className="mx-3.5 sm:mx-5 mt-3 p-3.5 rounded-xl bg-[#150F24] border border-[#342454] grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="space-y-1">
+                <div className="font-semibold text-[#E0AAFF]">
+                  {tg.type} Strategy: {tg.strategy}
+                </div>
+                <p className="text-[#CBBCE0] leading-relaxed">{tg.coreRole}</p>
+                <div className="text-[11px] text-[#9E8AB5]">
+                  Signature: <span className="text-[#34D399] font-medium">{tg.signature}</span> · Not-Self:{' '}
+                  <span className="text-[#E8A4BD] font-medium">{tg.notSelf}</span>
+                </div>
+              </div>
+              <div className="space-y-1 border-t md:border-t-0 md:border-l border-[#2B1E45] pt-2.5 md:pt-0 md:pl-3">
+                <div className="font-semibold text-[#6EE7B7]">
+                  {ag.authority} Authority: {ag.headline}
+                </div>
+                <p className="text-[#CBBCE0] leading-relaxed">{ag.howToDecide}</p>
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <div className="mx-3.5 sm:mx-5 mt-4 p-4 rounded-xl bg-[#181126] border border-[#453166] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="text-sm font-semibold text-[#F3EEF9]">
               Personal birth configuration required
@@ -447,7 +479,7 @@ export function BodyGraphExperience({
           <button
             type="button"
             onClick={() => onOpenSettings('profile')}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#7B2CBF] hover:bg-[#9D4EDD] text-[#F3EEF9] whitespace-nowrap shrink-0"
+            className="min-h-[42px] px-4 py-2 text-xs font-semibold rounded-xl bg-[#7B2CBF] hover:bg-[#9D4EDD] text-[#F3EEF9] whitespace-nowrap shrink-0"
           >
             Register Birth Chart
           </button>
@@ -478,16 +510,16 @@ export function BodyGraphExperience({
                     setSelectedGate(act.gate);
                     setSelectedCenter(null);
                   }}
-                  className={`w-full flex items-center justify-between py-1.5 px-2 rounded text-left transition-colors ${
+                  className={`w-full min-h-[42px] md:min-h-0 flex items-center justify-between py-2 md:py-1.5 px-2.5 md:px-2 rounded-lg text-left transition-colors ${
                     activeGateToInspect === act.gate
                       ? 'bg-[#2C1A38] text-[#F3EEF9]'
                       : 'hover:bg-[#1B1429] text-[#D8CBE9]'
                   }`}
                 >
-                  <span className="text-xs truncate">{act.planet}</span>
-                  <span className="font-mono tabular-nums text-xs text-[#E8A4BD]">
+                  <span className="text-sm md:text-xs truncate">{act.planet}</span>
+                  <span className="font-mono tabular-nums text-sm md:text-xs text-[#E8A4BD]">
                     {act.gate}.{act.line}
-                    <span className="text-[10px] text-[#9A84B8] ml-1.5">
+                    <span className="text-xs md:text-[10px] text-[#9A84B8] ml-1.5">
                       C{act.color}·T{act.tone}·B{act.base}
                     </span>
                   </span>
@@ -514,13 +546,13 @@ export function BodyGraphExperience({
 
           {profile && (
             <div className="w-full mb-2 flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#181128] border border-[#2D2047] text-[11px]">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                 {(['tropical', 'sidereal', 'draconic', 'heliocentric'] as ZodiacSystemKey[]).map((z) => (
                   <button
                     key={z}
                     type="button"
                     onClick={() => setActiveZodiac(z)}
-                    className={`px-2 py-0.5 rounded capitalize ${
+                    className={`min-h-[36px] md:min-h-0 px-2.5 py-1.5 md:py-0.5 rounded-lg md:rounded capitalize text-xs md:text-[11px] font-medium whitespace-nowrap ${
                       activeZodiac === z ? 'bg-[#7B2CBF] text-white' : 'text-[#A592BA] hover:text-white'
                     }`}
                   >
@@ -708,16 +740,16 @@ export function BodyGraphExperience({
                       setSelectedGate(act.gate);
                       setSelectedCenter(null);
                     }}
-                    className={`w-full flex items-center justify-between py-1.5 px-2 rounded text-left transition-colors ${
+                    className={`w-full min-h-[42px] md:min-h-0 flex items-center justify-between py-2 md:py-1.5 px-2.5 md:px-2 rounded-lg text-left transition-colors ${
                       activeGateToInspect === act.gate
                         ? 'bg-[#2C1A38] text-[#F3EEF9]'
                         : 'hover:bg-[#1B1429] text-[#D8CBE9]'
                     }`}
                   >
-                    <span className="text-xs truncate">{act.planet}</span>
-                    <span className="font-mono tabular-nums text-xs text-[#D8B4FE]">
+                    <span className="text-sm md:text-xs truncate">{act.planet}</span>
+                    <span className="font-mono tabular-nums text-sm md:text-xs text-[#D8B4FE]">
                       {act.gate}.{act.line}
-                      <span className="text-[10px] text-[#9A84B8] ml-1.5">
+                      <span className="text-xs md:text-[10px] text-[#9A84B8] ml-1.5">
                         C{act.color}·T{act.tone}·B{act.base}
                       </span>
                     </span>
@@ -734,28 +766,49 @@ export function BodyGraphExperience({
           {/* Interactive Gate / Center Inspector */}
           <div className="bg-[#120E1C] border border-[#2B2040] rounded-xl p-4 space-y-3">
             {selectedCenter ? (
-              <>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#F3EEF9]">
-                    {CENTER_SHAPES[selectedCenter]?.label} Center
-                  </h3>
-                  <span className="text-xs font-medium text-[#C88FB8]">
-                    {definedCenters.has(selectedCenter) ? 'Defined' : 'Undefined'}
-                  </span>
-                </div>
-                <p className="text-xs text-[#B6A4CC]">{CENTER_SHAPES[selectedCenter]?.role}</p>
-                <div className="text-xs text-[#8E79AA]">
-                  Gates in center:{' '}
-                  <span className="font-mono text-[#E0AAFF]">
-                    {CENTER_SHAPES[selectedCenter]?.gates.join(', ')}
-                  </span>
-                </div>
-              </>
+              (() => {
+                const centerMeta = getCenterGuidance(CENTER_SHAPES[selectedCenter]?.label ?? selectedCenter);
+                const isDef = definedCenters.has(selectedCenter);
+                return (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-base font-semibold text-[#F3EEF9]">
+                        {CENTER_SHAPES[selectedCenter]?.label} Center
+                      </h3>
+                      <span
+                        className={`text-xs font-semibold ${
+                          isDef ? 'text-[#34D399]' : 'text-[#C88FB8]'
+                        }`}
+                      >
+                        {isDef ? 'Defined (Consistent Strength)' : 'Undefined (Wisdom Center)'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#D6C7EA] leading-relaxed">
+                      <strong className="text-[#E0AAFF]">{centerMeta.domain}:</strong>{' '}
+                      {CENTER_SHAPES[selectedCenter]?.role}
+                    </p>
+                    <div className="p-3 rounded-xl bg-[#171128] border border-[#332450] text-xs space-y-1.5">
+                      <div className="font-semibold text-[#6EE7B7]">
+                        {isDef ? 'Your Defined Gift' : 'Your Open Center Cultivation Lesson'}
+                      </div>
+                      <p className="text-[#E2D6F2] leading-relaxed">
+                        {isDef ? centerMeta.definedGift : centerMeta.undefinedLesson}
+                      </p>
+                    </div>
+                    <div className="text-xs text-[#8E79AA]">
+                      Gates in center:{' '}
+                      <span className="font-mono text-[#E0AAFF]">
+                        {CENTER_SHAPES[selectedCenter]?.gates.join(', ')}
+                      </span>
+                    </div>
+                  </>
+                );
+              })()
             ) : (
               <>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#F3EEF9]">
-                    Gate {activeGateToInspect} Inspector
+                  <h3 className="text-base font-semibold text-[#F3EEF9]">
+                    Gate {activeGateToInspect} · {getGateCultivationNote(activeGateToInspect).name}
                   </h3>
                   <span className="text-xs font-mono text-[#C88FB8]">
                     {provenance[activeGateToInspect] === 3
@@ -830,19 +883,28 @@ export function BodyGraphExperience({
                   {inspectedChannels.map((ch) => {
                     const partner = ch.a === activeGateToInspect ? ch.b : ch.a;
                     const partnerActive = Boolean(provenance[partner]);
+                    const chGuide = getChannelGuidance(ch.a, ch.b);
                     return (
                       <button
                         key={`${ch.a}-${ch.b}`}
                         type="button"
                         onClick={() => setSelectedGate(partner)}
-                        className="w-full flex items-center justify-between text-xs py-1 px-2 rounded hover:bg-[#1A1428] text-left"
+                        className="w-full p-2 rounded-lg hover:bg-[#1A1428] border border-transparent hover:border-[#31234C] text-left space-y-1"
                       >
-                        <span className="font-mono text-[#D8B4FE]">
-                          {ch.a}-{ch.b} ({ch.centerA} ↔ {ch.centerB})
-                        </span>
-                        <span className={partnerActive ? 'text-[#34D399]' : 'text-[#8E79AA]'}>
-                          Gate {partner} {partnerActive ? 'Defined' : 'Open'}
-                        </span>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-mono text-[#D8B4FE]">
+                            {ch.a}-{ch.b} · {chGuide?.name ?? `${ch.centerA} ↔ ${ch.centerB}`}
+                          </span>
+                          <span className={partnerActive ? 'text-[#34D399]' : 'text-[#8E79AA]'}>
+                            Gate {partner} {partnerActive ? 'Defined' : 'Open'}
+                          </span>
+                        </div>
+                        {chGuide && (
+                          <p className="text-[11px] text-[#B6A4CC] leading-relaxed">
+                            <span className="text-[#E0AAFF] font-medium">{chGuide.emergentCapability}:</span>{' '}
+                            {chGuide.emergentDescription}
+                          </p>
+                        )}
                       </button>
                     );
                   })}
@@ -882,18 +944,18 @@ export function BodyGraphExperience({
                               No specialized tool bound to Gate {activeGateToInspect} yet — construct one in Studio or explore peers in Resonance Network.
                             </p>
                           )}
-                          <div className="grid grid-cols-2 gap-1.5 pt-1">
+                          <div className="grid grid-cols-2 gap-2 pt-1">
                             <button
                               type="button"
                               onClick={() => onQuickOpenApp('app-resonance-network')}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#1B132C] hover:bg-[#271C40] border border-[#352554] text-[11px] text-[#DFC8F7]"
+                              className="min-h-[42px] md:min-h-0 px-3 py-2 md:py-1.5 rounded-xl md:rounded-lg bg-[#1B132C] hover:bg-[#271C40] border border-[#352554] text-xs font-medium text-[#DFC8F7]"
                             >
                               Mesh &amp; Peers →
                             </button>
                             <button
                               type="button"
                               onClick={() => onQuickOpenApp('app-youniverse-browser')}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#1B132C] hover:bg-[#271C40] border border-[#352554] text-[11px] text-[#6EE7B7]"
+                              className="min-h-[42px] md:min-h-0 px-3 py-2 md:py-1.5 rounded-xl md:rounded-lg bg-[#1B132C] hover:bg-[#271C40] border border-[#352554] text-xs font-medium text-[#6EE7B7]"
                             >
                               Construct Tool →
                             </button>
@@ -915,9 +977,9 @@ export function BodyGraphExperience({
                         }).`
                       )
                     }
-                    className="w-full mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-[#211833] hover:bg-[#31234B] border border-[#453268] text-[#E0AAFF]"
+                    className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm md:text-xs font-semibold rounded-xl md:rounded-lg bg-[#211833] hover:bg-[#31234B] border border-[#453268] text-[#E0AAFF]"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkles className="w-4 h-4 md:w-3.5 md:h-3.5" />
                     Record Gate {activeGateToInspect} in Notebook
                   </button>
                 )}

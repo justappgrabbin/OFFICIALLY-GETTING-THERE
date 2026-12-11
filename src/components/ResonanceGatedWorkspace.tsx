@@ -13,11 +13,25 @@ import {
 import { authFetch } from '../lib/firebase.ts';
 import type { EvaluatedAppAvailability, PersonalResonanceProfile } from '../types/automind.ts';
 
+export interface RestoredPhaseSpaceBookmark {
+  appId: string;
+  phaseSpaceId: string;
+  coordinateKey: string;
+  savedAt: string;
+  reason: string;
+  workingState?: Record<string, unknown>;
+}
+
 interface ResonanceGatedWorkspaceProps {
   userId: string;
   app: EvaluatedAppAvailability;
   profile?: PersonalResonanceProfile | null;
-  onSuspendAndClose: (appId: string, workNote: string) => Promise<void>;
+  restoredBookmark?: RestoredPhaseSpaceBookmark | null;
+  onSuspendAndClose: (
+    appId: string,
+    workNote: string,
+    workingState?: Record<string, unknown>
+  ) => Promise<void>;
   onSaveToNotebook: (title: string, body: string, gate?: number) => Promise<void>;
 }
 
@@ -36,11 +50,17 @@ export function ResonanceGatedWorkspace({
   userId,
   app,
   profile,
+  restoredBookmark,
   onSuspendAndClose,
   onSaveToNotebook,
 }: ResonanceGatedWorkspaceProps) {
   const storageKey = `automind_resident_draft_${app.appId}`;
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const savedWork = restoredBookmark?.workingState ?? {};
   const [notes, setNotes] = useState<string>(() => {
+    if (typeof savedWork.notes === 'string' && savedWork.notes.trim()) {
+      return savedWork.notes;
+    }
     try {
       return localStorage.getItem(storageKey) ?? '';
     } catch {
@@ -53,25 +73,52 @@ export function ResonanceGatedWorkspace({
   const [executionResult, setExecutionResult] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
-  // Domain-specific interactive state
-  const [somaticState, setSomaticState] = useState<'grounded' | 'activated' | 'receptive' | 'unclear'>('receptive');
-  const [focusPillars, setFocusPillars] = useState<string[]>([
-    'Verify positional evidence before acting',
-    'Anchor one concrete deliverable during this transit window',
-  ]);
+  // Domain-specific interactive state (hydrated from nested phase-space bookmark when returning to resonance)
+  const [somaticState, setSomaticState] = useState<'grounded' | 'activated' | 'receptive' | 'unclear'>(
+    (['grounded', 'activated', 'receptive', 'unclear'].includes(String(savedWork.somaticState))
+      ? savedWork.somaticState
+      : 'receptive') as 'grounded' | 'activated' | 'receptive' | 'unclear'
+  );
+  const [focusPillars, setFocusPillars] = useState<string[]>(
+    Array.isArray(savedWork.focusPillars) && savedWork.focusPillars.length > 0
+      ? (savedWork.focusPillars as string[])
+      : [
+          'Verify positional evidence before acting',
+          'Anchor one concrete deliverable during this transit window',
+        ]
+  );
   const [newPillar, setNewPillar] = useState('');
   const [playingTone, setPlayingTone] = useState<string | null>(null);
-  const [audioMode, setAudioMode] = useState<'harmony' | 'resonance'>('harmony');
+  const [audioMode, setAudioMode] = useState<'harmony' | 'resonance'>(
+    savedWork.audioMode === 'resonance' ? 'resonance' : 'harmony'
+  );
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscNodesRef = useRef<OscillatorNode[]>([]);
+
+  // Restore exact scroll position inside the nested phase space when returning
+  useEffect(() => {
+    if (typeof savedWork.scrollTop === 'number' && scrollRef.current) {
+      scrollRef.current.scrollTop = savedWork.scrollTop;
+    }
+  }, [restoredBookmark?.savedAt]);
 
   useEffect(() => {
     try {
       localStorage.setItem(storageKey, notes);
+      localStorage.setItem(
+        `${storageKey}_state`,
+        JSON.stringify({
+          notes,
+          somaticState,
+          focusPillars,
+          audioMode,
+          scrollTop: scrollRef.current?.scrollTop ?? 0,
+        })
+      );
     } catch {
       // ignore storage quota errors
     }
-  }, [notes, storageKey]);
+  }, [notes, somaticState, focusPillars, audioMode, storageKey]);
 
   useEffect(() => {
     return () => {
@@ -240,7 +287,18 @@ export function ResonanceGatedWorkspace({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 min-w-0">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 min-w-0">
+        {restoredBookmark && (
+          <div className="p-3 rounded-xl bg-[#132924] border border-[#2C6858] text-xs text-[#A7F3D0] flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Resumed from nested Phase-Space Bookmark ({restoredBookmark.phaseSpaceId}) right where you left off.
+            </span>
+            <span className="font-mono text-[11px] text-[#6EE7B7]">
+              {restoredBookmark.coordinateKey} · {new Date(restoredBookmark.savedAt).toLocaleTimeString()}
+            </span>
+          </div>
+        )}
+
         {/* Qualifying Alignment */}
         <div className="p-4 rounded-xl bg-[#151025] border border-[#2E2147] space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -436,7 +494,19 @@ export function ResonanceGatedWorkspace({
           <button
             type="button"
             onClick={() =>
-              void onSuspendAndClose(app.appId, (notes ?? '').slice(0, 120) || 'Session preserved cleanly')
+              void onSuspendAndClose(
+                app.appId,
+                (notes ?? '').slice(0, 120) || 'Session preserved cleanly',
+                {
+                  notes,
+                  somaticState,
+                  focusPillars,
+                  audioMode,
+                  activeGate,
+                  activeLine,
+                  scrollTop: scrollRef.current?.scrollTop ?? 0,
+                }
+              )
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#221738] hover:bg-[#2F214C] text-[#E6D4FA] border border-[#3E2B61]"
           >

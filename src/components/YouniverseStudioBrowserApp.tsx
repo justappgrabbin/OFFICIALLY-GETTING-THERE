@@ -269,11 +269,11 @@ export function YouniverseStudioBrowserApp({
   return (
     <div className="h-full flex flex-col bg-[#120D1F] text-[#F2EAFF]">
       {/* Mode Switcher */}
-      <div className="px-4 py-2.5 border-b border-[#2B1F47] bg-[#171128] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
+      <div className="px-3.5 py-2.5 border-b border-[#2B1F47] bg-[#171128] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto">
           {[
-            { id: 'constructor', label: 'Personalized Constructor', icon: Sparkles },
-            { id: 'browser', label: 'YOU-N-I-VERSE Browser', icon: Globe },
+            { id: 'constructor', label: 'Constructor', icon: Sparkles },
+            { id: 'browser', label: 'Browser', icon: Globe },
             { id: 'studio', label: 'Studio Portal', icon: Code2 },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -282,28 +282,28 @@ export function YouniverseStudioBrowserApp({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as 'constructor' | 'browser' | 'studio')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
+                className={`min-h-[42px] px-3.5 py-2 rounded-xl text-sm md:text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === tab.id
                     ? 'bg-[#2E2050] text-[#F5EEFF] border border-[#6848A8]'
                     : 'text-[#A992C2] hover:text-[#F5EEFF] hover:bg-[#201738]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4 md:w-3.5 md:h-3.5" />
                 {tab.label}
               </button>
             );
           })}
         </div>
-        <div className="text-[11px] text-[#9E87B8]">
+        <div className="hidden sm:block text-xs text-[#9E87B8]">
           {compositions.length} personalized construction{compositions.length === 1 ? '' : 's'} · 5-Base GAS
         </div>
       </div>
 
       {/* TAB 1: Personalized Generative Constructor */}
       {activeTab === 'constructor' && (
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-hidden">
+        <div className="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-0">
           {/* Left Builder Panel */}
-          <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#271C40] p-4 overflow-y-auto space-y-4 bg-[#140E23]">
+          <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#271C40] p-4 lg:overflow-y-auto space-y-4 bg-[#140E23]">
             {/* Substantive 10-Step Multi-File App Lifecycle Card */}
             <div className="p-3.5 rounded-xl bg-[#19112D] border border-[#4E3480] space-y-2.5">
               <div className="flex items-center justify-between gap-2">
@@ -474,7 +474,7 @@ export function YouniverseStudioBrowserApp({
           </div>
 
           {/* Right Inspector & Live Execution Panel */}
-          <div className="lg:col-span-7 p-4 overflow-y-auto space-y-4">
+          <div className="lg:col-span-7 p-4 lg:overflow-y-auto space-y-4">
             {compositions.length > 0 && (
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 {compositions.map((c) => (
@@ -745,16 +745,16 @@ export function YouniverseStudioBrowserApp({
 
       {/* TAB 3: Studio Self-Served Portal */}
       {activeTab === 'studio' && (
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
-          <div className="lg:col-span-6 border-r border-[#271C40] p-4 flex flex-col gap-2.5 min-h-0">
+        <div className="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-0">
+          <div className="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-[#271C40] p-4 flex flex-col gap-3 min-h-[380px] lg:min-h-0">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 overflow-x-auto">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {studioPages.map((sp) => (
                   <button
                     key={sp.name}
                     type="button"
                     onClick={() => void openStudioFile(sp.name)}
-                    className={`px-2.5 py-1 rounded-lg text-xs border ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs border whitespace-nowrap shrink-0 ${
                       studioFile === sp.name
                         ? 'bg-[#2C1E4D] border-[#C084FC]/60 text-[#F5EEFF]'
                         : 'bg-[#19122B] border-[#2C2047] text-[#A992C2]'
@@ -767,29 +767,29 @@ export function YouniverseStudioBrowserApp({
               <button
                 type="button"
                 onClick={() => void publishStudioFile()}
-                className="px-3 py-1.5 rounded-lg bg-[#34D399]/15 hover:bg-[#34D399]/25 border border-[#34D399]/40 text-xs text-[#34D399] flex items-center gap-1"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#34D399]/15 hover:bg-[#34D399]/25 border border-[#34D399]/40 text-xs font-semibold text-[#34D399] flex items-center gap-1.5 shrink-0"
               >
-                <Save className="w-3.5 h-3.5" /> Publish
+                <Save className="w-4 h-4" /> Publish
               </button>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-[#9E87B8] font-mono">/workspace/www/</span>
+              <span className="text-xs text-[#9E87B8] font-mono shrink-0">/workspace/www/</span>
               <input
                 type="text"
                 value={studioFile}
                 onChange={(e) => setStudioFile(e.target.value)}
-                className="flex-1 rounded-lg bg-[#19122B] border border-[#312352] px-2.5 py-1 text-xs font-mono text-[#F5EEFF]"
+                className="flex-1 min-h-[42px] rounded-xl bg-[#19122B] border border-[#312352] px-3 py-1.5 text-sm font-mono text-[#F5EEFF]"
               />
             </div>
-            {studioMsg && <div className="text-[11px] text-[#34D399]">{studioMsg}</div>}
+            {studioMsg && <div className="text-xs text-[#34D399]">{studioMsg}</div>}
             <textarea
               value={studioContent}
               onChange={(e) => setStudioContent(e.target.value)}
-              className="flex-1 rounded-xl bg-[#0E0A19] border border-[#2B1F47] p-3 font-mono text-xs text-[#EFE7FF] resize-none focus:outline-none"
+              className="flex-1 min-h-[260px] rounded-xl bg-[#0E0A19] border border-[#2B1F47] p-3 font-mono text-sm text-[#EFE7FF] resize-none focus:outline-none"
             />
           </div>
-          <div className="lg:col-span-6 flex flex-col min-h-0 bg-[#0F0B1A]">
-            <div className="px-3 py-2 border-b border-[#271C40] bg-[#161026] flex items-center justify-between text-xs text-[#B9A6D4]">
+          <div className="lg:col-span-6 flex flex-col min-h-[360px] lg:min-h-0 bg-[#0F0B1A]">
+            <div className="px-4 py-2.5 border-b border-[#271C40] bg-[#161026] flex items-center justify-between text-xs text-[#B9A6D4]">
               <span>Live Preview: /serve/{studioFile}</span>
               <button
                 type="button"
@@ -797,7 +797,7 @@ export function YouniverseStudioBrowserApp({
                   setActiveTab('browser');
                   void navigate(`/serve/${studioFile}`);
                 }}
-                className="text-[#E0AAFF] hover:underline"
+                className="text-[#E0AAFF] font-medium hover:underline"
               >
                 Open in Browser
               </button>
@@ -806,7 +806,7 @@ export function YouniverseStudioBrowserApp({
               title="Studio Live Preview"
               sandbox=""
               srcDoc={studioContent}
-              className="flex-1 w-full border-0 bg-[#0F0B1A]"
+              className="flex-1 min-h-[320px] w-full border-0 bg-[#0F0B1A]"
             />
           </div>
         </div>

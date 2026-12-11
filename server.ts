@@ -898,11 +898,12 @@ async function startServer(): Promise<void> {
       action: residency.isResidentLoadedInMemory(appSpec.residentId) ? 'open' : 'reopen',
       note: `Launched ${appSpec.name} for ${userId} (${availability.statusLabel})`,
     });
-    phaseSpaces.enterNestedPhaseSpace({
+    const enteredPhase = phaseSpaces.enterNestedPhaseSpace({
       spaceId: appSpec.phaseSpaceId,
       ownerIdentity: authIdentity,
       stepNote: `Entered ${appSpec.name} (${appSpec.id})`,
     });
+    const restoredBookmark = phaseSpaces.getAppBookmark(appSpec.phaseSpaceId, appSpec.id, userId);
 
     res.json({
       ok: true,
@@ -911,6 +912,8 @@ async function startServer(): Promise<void> {
       resonancePermitted: true,
       availability,
       resident: lifecycle.resident,
+      phaseSpaceCoordinate: enteredPhase.space.currentPosition.coordinateKey,
+      restoredBookmark,
     });
   });
 
@@ -995,9 +998,17 @@ async function startServer(): Promise<void> {
       res.status(404).json({ error: `Unknown application: ${req.params.appId}` });
       return;
     }
-    const body = (req.body ?? {}) as { userId?: string; reason?: string; workStateNote?: string };
+    const body = (req.body ?? {}) as {
+      userId?: string;
+      reason?: string;
+      workStateNote?: string;
+      gasKey?: string | null;
+      workingState?: Record<string, unknown>;
+    };
     const userId = enforceOwnerScope(req, res, body.userId);
     if (!userId) return;
+    const targetPhaseSpaceId =
+      appSpec?.phaseSpaceId ?? dynamicInst?.phaseSpaceId ?? dynamicComp?.phaseSpaceId ?? 'sst-root';
     if (body.workStateNote) {
       residency.executeLifecycleStep({
         residentId: targetResidentId,
@@ -1010,12 +1021,23 @@ async function startServer(): Promise<void> {
       action: 'checkpoint',
       note: body.reason || `Preserved ${targetName} state before unload`,
     });
+    const bookmark = phaseSpaces.saveAppBookmark({
+      spaceId: targetPhaseSpaceId,
+      appId: req.params.appId,
+      userId,
+      reason: body.reason || `Preserved ${targetName} inside nested phase space`,
+      gasKey: body.gasKey ?? null,
+      workingState: {
+        ...(body.workingState ?? {}),
+        workStateNote: body.workStateNote ?? '',
+      },
+    });
     const closed = residency.executeLifecycleStep({
       residentId: targetResidentId,
       action: 'close',
       note: body.reason || `Unloaded ${targetName} resident cleanly with state preserved`,
     });
-    res.json({ ok: closed.ok, resident: closed.resident, message: closed.message });
+    res.json({ ok: closed.ok, resident: closed.resident, bookmark, message: closed.message });
   });
 
   app.post('/api/resonance/time-gate', (req: AuthenticatedRequest, res) => {
@@ -1881,6 +1903,129 @@ async function startServer(): Promise<void> {
       tags: Array.isArray(body.tags) ? body.tags : [],
     });
     res.json({ entry, dailyLogs: rnStore.listDailyLogs(ownerUid) });
+  });
+
+  // Persistent MyLife Six-Layer Self-Cultivation Profile & Practice Ledger
+  const cultivationStorePath = path.resolve(process.cwd(), 'runtime-store', 'resonance-network', 'cultivation.json');
+  interface StoredCultivationRecord {
+    profile: {
+      enabled: boolean;
+      initialLayer: number;
+      northStar: string;
+      quarterGoal: string;
+      currentPattern: string;
+      riskSignal: string;
+      soundingBoard: string;
+      updatedAt: string | null;
+    };
+    logs: Array<{
+      id: string;
+      layer: number;
+      layerName: string;
+      prompt: string;
+      chosenAction: string;
+      outcome: 'supported' | 'friction' | 'insight';
+      reflection: string;
+      createdAt: string;
+    }>;
+  }
+  const readCultivationAll = (): Record<string, StoredCultivationRecord> => {
+    try {
+      if (fs.existsSync(cultivationStorePath)) {
+        return JSON.parse(fs.readFileSync(cultivationStorePath, 'utf8')) as Record<string, StoredCultivationRecord>;
+      }
+    } catch {
+      // fall through
+    }
+    return {};
+  };
+  const writeCultivationAll = (data: Record<string, StoredCultivationRecord>) => {
+    fs.mkdirSync(path.dirname(cultivationStorePath), { recursive: true });
+    fs.writeFileSync(cultivationStorePath, JSON.stringify(data, null, 2), 'utf8');
+  };
+  const defaultCultivationRecord = (): StoredCultivationRecord => ({
+    profile: {
+      enabled: true,
+      initialLayer: 2,
+      northStar: '',
+      quarterGoal: '',
+      currentPattern: '',
+      riskSignal: '',
+      soundingBoard: '',
+      updatedAt: null,
+    },
+    logs: [],
+  });
+
+  app.get('/api/resonance/cultivation', (req: AuthenticatedRequest, res) => {
+    const requestedUid = typeof req.query.userId === 'string' ? req.query.userId : undefined;
+    const ownerUid = enforceOwnerScope(req, res, requestedUid);
+    if (!ownerUid) return;
+    const all = readCultivationAll();
+    const rec = all[ownerUid] ?? defaultCultivationRecord();
+    res.json(rec);
+  });
+
+  app.put('/api/resonance/cultivation', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as {
+      userId?: string;
+      enabled?: boolean;
+      initialLayer?: number;
+      northStar?: string;
+      quarterGoal?: string;
+      currentPattern?: string;
+      riskSignal?: string;
+      soundingBoard?: string;
+    };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
+    const all = readCultivationAll();
+    const rec = all[ownerUid] ?? defaultCultivationRecord();
+    rec.profile = {
+      enabled: body.enabled ?? rec.profile.enabled,
+      initialLayer: Math.min(6, Math.max(1, Number(body.initialLayer ?? rec.profile.initialLayer) || 2)),
+      northStar: String(body.northStar ?? rec.profile.northStar).slice(0, 1000),
+      quarterGoal: String(body.quarterGoal ?? rec.profile.quarterGoal).slice(0, 1000),
+      currentPattern: String(body.currentPattern ?? rec.profile.currentPattern).slice(0, 2000),
+      riskSignal: String(body.riskSignal ?? rec.profile.riskSignal).slice(0, 1000),
+      soundingBoard: String(body.soundingBoard ?? rec.profile.soundingBoard).slice(0, 200),
+      updatedAt: new Date().toISOString(),
+    };
+    all[ownerUid] = rec;
+    writeCultivationAll(all);
+    res.json(rec);
+  });
+
+  app.post('/api/resonance/cultivation/practice', (req: AuthenticatedRequest, res) => {
+    const body = (req.body ?? {}) as {
+      userId?: string;
+      layer?: number;
+      layerName?: string;
+      prompt?: string;
+      chosenAction?: string;
+      outcome?: 'supported' | 'friction' | 'insight';
+      reflection?: string;
+    };
+    const ownerUid = enforceOwnerScope(req, res, body.userId);
+    if (!ownerUid) return;
+    const all = readCultivationAll();
+    const rec = all[ownerUid] ?? defaultCultivationRecord();
+    const entry = {
+      id: `prac-${Date.now().toString(36)}`,
+      layer: Math.min(6, Math.max(1, Number(body.layer ?? 2) || 2)),
+      layerName: String(body.layerName ?? 'Practice OS').slice(0, 80),
+      prompt: String(body.prompt ?? '').slice(0, 300),
+      chosenAction: String(body.chosenAction ?? '').slice(0, 240),
+      outcome: (['supported', 'friction', 'insight'].includes(String(body.outcome))
+        ? body.outcome
+        : 'insight') as 'supported' | 'friction' | 'insight',
+      reflection: String(body.reflection ?? '').slice(0, 1500),
+      createdAt: new Date().toISOString(),
+    };
+    rec.logs = [entry, ...rec.logs].slice(0, 80);
+    all[ownerUid] = rec;
+    writeCultivationAll(all);
+    res.json({ entry, ...rec });
   });
 
   const isProd = process.env.NODE_ENV === 'production';

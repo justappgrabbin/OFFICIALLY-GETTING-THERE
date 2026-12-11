@@ -2,7 +2,7 @@
   "id": "res-notebook-core",
   "name": "Dimensional Research Notebook",
   "ontologicalAddress": "sst://pa-mount/ki:dimensional-notebook.ik-il/e01@res001",
-  "checkpointVersion": 35,
+  "checkpointVersion": 37,
   "sharedData": {
     "activeThesis": "Black Book 5x5 + Creissels 10-slot verbal template",
     "notes": [
@@ -32,5 +32,5 @@
       "savedAt": "2026-12-11T17:06:41.422Z"
     }
   },
-  "savedAt": "2026-12-11T17:06:41.470Z"
+  "savedAt": "2026-12-11T17:55:08.177Z"
 }

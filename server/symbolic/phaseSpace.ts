@@ -28,6 +28,17 @@ export interface PhaseSpaceTransition {
   summary: string;
 }
 
+export interface PhaseSpaceAppBookmark {
+  appId: string;
+  userId: string;
+  phaseSpaceId: string;
+  coordinateKey: string;
+  gasKey?: string | null;
+  savedAt: string;
+  reason: string;
+  workingState: Record<string, unknown>;
+}
+
 export interface PhaseSpaceNode {
   id: string;
   name: string;
@@ -49,6 +60,7 @@ export interface PhaseSpaceNode {
   };
   residentAppId: string | null;
   status: 'active' | 'nested-paused' | 'unloaded-checkpointed';
+  appBookmarks?: Record<string, PhaseSpaceAppBookmark>;
   transitions: PhaseSpaceTransition[];
   createdAt: string;
   updatedAt: string;
@@ -409,5 +421,62 @@ export class NestedPhaseSpaceManager {
       parentContextPreserved: !parent || space.enclosingContext.preservedInvariants.includes(`parent:${parent.id}`),
       lineageChain,
     };
+  }
+
+  /**
+   * Preserves an application's exact working state and positional coordinate inside its
+   * nested phase space (within the enclosing state space) so when a user returns to resonance
+   * they reconstruct at the exact place and moment they left off.
+   */
+  saveAppBookmark(params: {
+    spaceId: string;
+    appId: string;
+    userId: string;
+    reason: string;
+    gasKey?: string | null;
+    workingState: Record<string, unknown>;
+  }): PhaseSpaceAppBookmark {
+    let space = this.spaces.get(params.spaceId);
+    if (!space) {
+      space = this.enterNestedPhaseSpace({
+        spaceId: params.spaceId,
+        ownerIdentity: params.userId,
+        stepNote: `Created nested phase space for ${params.appId} bookmark`,
+      }).space;
+    }
+    const now = new Date().toISOString();
+    const bookmark: PhaseSpaceAppBookmark = {
+      appId: params.appId,
+      userId: params.userId,
+      phaseSpaceId: space.id,
+      coordinateKey: space.currentPosition.coordinateKey,
+      gasKey: params.gasKey ?? null,
+      savedAt: now,
+      reason: params.reason,
+      workingState: params.workingState,
+    };
+    if (!space.appBookmarks) space.appBookmarks = {};
+    space.appBookmarks[`${params.userId}::${params.appId}`] = bookmark;
+    space.status = 'unloaded-checkpointed';
+    space.updatedAt = now;
+    space.transitions.push({
+      seq: ++this.seq,
+      timestamp: now,
+      kind: 'unload',
+      fromCoordinates: space.currentPosition.coordinateKey,
+      toCoordinates: space.currentPosition.coordinateKey,
+      summary: `Bookmarked ${params.appId} state inside ${space.id}: ${params.reason}`,
+    });
+    if (space.transitions.length > 40) {
+      space.transitions = space.transitions.slice(-40);
+    }
+    this.save();
+    return bookmark;
+  }
+
+  getAppBookmark(spaceId: string, appId: string, userId: string): PhaseSpaceAppBookmark | null {
+    const space = this.spaces.get(spaceId);
+    if (!space?.appBookmarks) return null;
+    return space.appBookmarks[`${userId}::${appId}`] ?? null;
   }
 }

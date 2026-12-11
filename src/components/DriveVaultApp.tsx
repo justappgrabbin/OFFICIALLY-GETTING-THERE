@@ -256,12 +256,12 @@ export function DriveVaultApp({
           <GoogleSignInButton onClick={() => void onSignIn()} label="Sign in with Google" />
         </div>
       ) : (
-        <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="flex-1 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* File list sidebar */}
-          <div className="lg:col-span-5 border-r border-[#2A1E40] flex flex-col overflow-hidden">
+          <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#2A1E40] flex flex-col lg:overflow-hidden">
             <div className="p-3 border-b border-[#2A1E40] flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-[#8E7AA6] absolute left-2.5 top-2.5" />
+                <Search className="w-4 h-4 text-[#8E7AA6] absolute left-3 top-3" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -270,13 +270,13 @@ export function DriveVaultApp({
                     if (e.key === 'Enter') void loadFiles(searchQuery);
                   }}
                   placeholder="Search Drive files..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#140E21] border border-[#31224D] text-xs text-[#F4EEFA]"
+                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[#140E21] border border-[#31224D] text-sm text-[#F4EEFA]"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => void loadFiles(searchQuery)}
-                className="px-2.5 py-1.5 rounded-lg bg-[#23173B] text-xs text-[#DFC8F7] border border-[#3B285C]"
+                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#23173B] text-sm font-medium text-[#DFC8F7] border border-[#3B285C]"
               >
                 Find
               </button>
@@ -346,7 +346,7 @@ export function DriveVaultApp({
           </div>
 
           {/* Right editor / inspector */}
-          <div className="lg:col-span-7 flex flex-col overflow-hidden p-4 space-y-3">
+          <div className="lg:col-span-7 flex flex-col lg:overflow-hidden min-h-[360px] p-4 space-y-3">
             {error && (
               <div className="p-3 rounded-lg bg-[#2C1823] border border-[#6E3452] text-xs text-[#F5B8D0]">
                 {error}

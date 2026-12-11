@@ -30,9 +30,39 @@ html,
 body,
 #root {
   height: 100%;
+  height: 100dvh;
   background-color: var(--am-canvas);
   color: var(--am-text);
   font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+/* Phone-first legibility & touch ergonomics:
+   Keep everything comfortably readable on small smartphone screens (360px-430px)
+   and prevent iOS Safari from auto-zooming on inputs. */
+@media (max-width: 767px) {
+  html {
+    font-size: 16.5px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .tabular-nums {

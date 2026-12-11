@@ -1,0 +1,9 @@
+{
+  "residentId": "res-notebook-core",
+  "name": "Dimensional Research Notebook",
+  "ontologicalAddress": "sst://pa-mount/ki:dimensional-notebook.ik-il/e01@res001",
+  "modulePath": null,
+  "exportName": null,
+  "checkpointVersion": 37,
+  "openedAt": "2026-12-11T17:55:08.374Z"
+}

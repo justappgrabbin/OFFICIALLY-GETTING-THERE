@@ -246,19 +246,19 @@ export function SettingsApp({
   ];
 
   return (
-    <div className="flex flex-col md:flex-row h-full bg-[#0E0A17] text-[#F4EEFA] overflow-hidden">
-      {/* Sidebar */}
-      <aside className="md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[#2B1F44] bg-[#130D20] p-3 flex md:flex-col gap-1 overflow-x-auto">
+    <div className="flex flex-col md:flex-row h-full min-h-0 bg-[#0E0A17] text-[#F4EEFA] overflow-hidden">
+      {/* Sidebar / Phone Horizontal Section Strip */}
+      <aside className="md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[#2B1F44] bg-[#130D20] p-2.5 md:p-3 flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar">
         <div className="hidden md:block px-3 py-2 mb-1">
           <h2 className="text-sm font-semibold text-[#F7F1FC]">AutoMind Settings</h2>
-          <p className="text-[11px] text-[#9E8AB5]">Same computer · Shared state</p>
+          <p className="text-xs text-[#9E8AB5]">Same computer · Shared state</p>
         </div>
         {navItems.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setSection(id)}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap text-left transition-colors ${
+            className={`min-h-[42px] flex items-center gap-2.5 px-3.5 md:px-3 py-2 rounded-xl md:rounded-lg text-sm md:text-xs font-semibold whitespace-nowrap text-left transition-colors shrink-0 ${
               section === id
                 ? 'bg-[#281A44] text-[#F7F1FC] border border-[#523785]'
                 : 'text-[#B5A0CB] hover:bg-[#1B132D] hover:text-[#F4EEFA] border border-transparent'
@@ -271,7 +271,7 @@ export function SettingsApp({
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-5 md:p-7 space-y-6">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 md:p-7 space-y-6">
         {section === 'interface' && (
           <div className="max-w-3xl space-y-5">
             <div>

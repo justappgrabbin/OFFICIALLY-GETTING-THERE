@@ -12,7 +12,11 @@ import { AutoAssemblerApp, FileIngestorApp } from './components/NativeRuntimeApp
 import { DriveVaultApp } from './components/DriveVaultApp.tsx';
 import { LinuxTerminalApp } from './components/LinuxTerminalApp.tsx';
 import { YouniverseStudioBrowserApp } from './components/YouniverseStudioBrowserApp.tsx';
-import { ResonanceGatedWorkspace } from './components/ResonanceGatedWorkspace.tsx';
+import {
+  ResonanceGatedWorkspace,
+  type RestoredPhaseSpaceBookmark,
+} from './components/ResonanceGatedWorkspace.tsx';
+import { IndiversePullDownCurtain } from './components/IndiversePullDownCurtain.tsx';
 import { ConstructedAppExperience } from './components/ConstructedAppExperience.tsx';
 import { SettingsApp, type SettingsSection } from './components/SettingsApp.tsx';
 import {
@@ -69,6 +73,10 @@ function AutoMindComputer() {
   const [settingsSection, setSettingsSection] = useState<SettingsSection>('interface');
   const [standaloneSettingsOpen, setStandaloneSettingsOpen] = useState(false);
   const [standaloneModalAppId, setStandaloneModalAppId] = useState<string | null>(null);
+  const [indiverseCurtainOpen, setIndiverseCurtainOpen] = useState(false);
+  const [restoredBookmarks, setRestoredBookmarks] = useState<
+    Record<string, RestoredPhaseSpaceBookmark | null>
+  >({});
   const [lockedNotice, setLockedNotice] = useState<{
     app: EvaluatedAppAvailability;
     message: string;
@@ -170,17 +178,25 @@ function AutoMindComputer() {
 
     for (const win of expiredOpen) {
       const info = byId.get(win.appId)!;
+      let capturedWorkingState: Record<string, unknown> = {};
+      try {
+        const rawState = localStorage.getItem(`automind_resident_draft_${win.appId}_state`);
+        if (rawState) capturedWorkingState = JSON.parse(rawState) as Record<string, unknown>;
+      } catch {
+        // ignore storage read error
+      }
       void authFetch(`/api/runtime/apps/${encodeURIComponent(win.appId)}/suspend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: effectiveUserId,
-          reason: `Resonance window closed automatically; resident work preserved for future reconstruction.`,
+          reason: `Resonance window closed automatically; exact state bookmarked inside nested phase space.`,
+          workingState: capturedWorkingState,
         }),
       });
       setLockedNotice({
         app: info,
-        message: `${info.name} closed cleanly as its transit window ended. Your work has been checkpointed and will reconstruct when the window reopens.`,
+        message: `${info.name} stepped back cleanly as its transit window ended. Your exact place and state are bookmarked in its nested phase space and will restore when resonance returns.`,
       });
     }
     const expiredIds = new Set(expiredOpen.map((w) => w.appId));
@@ -370,6 +386,7 @@ function AutoMindComputer() {
       const data = (await res.json()) as {
         ok?: boolean;
         availability?: EvaluatedAppAvailability;
+        restoredBookmark?: RestoredPhaseSpaceBookmark | null;
         error?: string;
       };
 
@@ -383,6 +400,10 @@ function AutoMindComputer() {
           });
         }
         return;
+      }
+
+      if (data.restoredBookmark) {
+        setRestoredBookmarks((prev) => ({ ...prev, [appId]: data.restoredBookmark ?? null }));
       }
 
       const appMeta = data.availability ?? appsAvailability.find((a) => a.appId === appId);
@@ -430,14 +451,24 @@ function AutoMindComputer() {
   }, []);
 
   const handleCloseWindow = useCallback(
-    async (appId: string, workStateNote?: string) => {
+    async (appId: string, workStateNote?: string, workingState?: Record<string, unknown>) => {
+      let persistedState = workingState;
+      if (!persistedState) {
+        try {
+          const raw = localStorage.getItem(`automind_resident_draft_${appId}_state`);
+          if (raw) persistedState = JSON.parse(raw) as Record<string, unknown>;
+        } catch {
+          // ignore
+        }
+      }
       await authFetch(`/api/runtime/apps/${encodeURIComponent(appId)}/suspend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: effectiveUserId,
-          reason: `Closed ${appId} window with state preserved`,
+          reason: `Closed ${appId} window with nested phase-space bookmark preserved`,
           workStateNote,
+          workingState: persistedState,
         }),
       });
       setWindows((prev) => prev.filter((w) => w.appId !== appId));
@@ -713,8 +744,9 @@ function AutoMindComputer() {
                 userId={effectiveUserId}
                 app={appInfo}
                 profile={profile}
-                onSuspendAndClose={async (id, note) => {
-                  await handleCloseWindow(id, note);
+                restoredBookmark={restoredBookmarks[appInfo.appId] ?? null}
+                onSuspendAndClose={async (id, note, workingState) => {
+                  await handleCloseWindow(id, note, workingState);
                 }}
                 onSaveToNotebook={async (title, body, gate) => {
                   await handleSaveNotebookEntry({
@@ -747,20 +779,20 @@ function AutoMindComputer() {
   // Standalone Settings Modal when active interface is Notebook or BodyGraph
   const renderStandaloneSettingsModal = () =>
     standaloneSettingsOpen ? (
-      <div className="fixed inset-0 z-50 bg-[#07050C]/80 backdrop-blur-sm flex items-center justify-center p-1 sm:p-6">
-        <div className="w-full max-w-5xl h-[92dvh] rounded-xl sm:rounded-2xl overflow-hidden border border-[#563A87] bg-[#0E0A17] shadow-2xl flex flex-col">
-          <div className="h-10 px-4 bg-[#171028] border-b border-[#2F214A] flex items-center justify-between shrink-0">
-            <span className="text-xs font-semibold text-[#F7F1FC]">AutoMind Settings</span>
+      <div className="fixed inset-0 z-50 bg-[#07050C]/85 backdrop-blur-sm flex items-center justify-center p-0 sm:p-6">
+        <div className="w-full h-[100dvh] sm:max-w-5xl sm:h-[92dvh] rounded-none sm:rounded-2xl overflow-hidden border-0 sm:border border-[#563A87] bg-[#0E0A17] shadow-2xl flex flex-col">
+          <div className="h-13 sm:h-11 px-4 bg-[#171028] border-b border-[#2F214A] flex items-center justify-between shrink-0">
+            <span className="text-base sm:text-sm font-semibold text-[#F7F1FC]">AutoMind Settings</span>
             <button
               type="button"
               onClick={() => setStandaloneSettingsOpen(false)}
-              className="p-1 rounded-md hover:bg-[#312050] text-[#DFC8F7]"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl hover:bg-[#312050] text-[#DFC8F7]"
               title="Close Settings"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-hidden">
             <SettingsApp
               initialSection={settingsSection}
               user={user}
@@ -768,6 +800,7 @@ function AutoMindComputer() {
               settings={settings}
               profile={profile}
               appsAvailability={appsAvailability}
+              calculationAudit={calculationAudit}
               onUpdateSettings={handleUpdateSettings}
               onSaveBirthProfile={handleSaveBirthProfile}
               onClearPersonalData={handleClearPersonalData}
@@ -784,90 +817,131 @@ function AutoMindComputer() {
     if (!standaloneModalAppId) return null;
     const appMeta = appsAvailability.find((a) => a.appId === standaloneModalAppId);
     return (
-      <div className="fixed inset-0 z-50 bg-[#07050C]/80 backdrop-blur-sm flex items-center justify-center p-1 sm:p-6">
-        <div className="w-full max-w-5xl h-[92dvh] rounded-xl sm:rounded-2xl overflow-hidden border border-[#563A87] bg-[#0E0A17] shadow-2xl flex flex-col">
-          <div className="h-10 px-4 bg-[#171028] border-b border-[#2F214A] flex items-center justify-between shrink-0">
-            <span className="text-xs font-semibold text-[#F7F1FC] truncate">
+      <div className="fixed inset-0 z-50 bg-[#07050C]/85 backdrop-blur-sm flex items-center justify-center p-0 sm:p-6">
+        <div className="w-full h-[100dvh] sm:max-w-5xl sm:h-[92dvh] rounded-none sm:rounded-2xl overflow-hidden border-0 sm:border border-[#563A87] bg-[#0E0A17] shadow-2xl flex flex-col">
+          <div className="h-13 sm:h-11 px-4 bg-[#171028] border-b border-[#2F214A] flex items-center justify-between shrink-0">
+            <span className="text-base sm:text-sm font-semibold text-[#F7F1FC] truncate">
               {appMeta?.name ?? standaloneModalAppId}
             </span>
             <button
               type="button"
               onClick={() => setStandaloneModalAppId(null)}
-              className="p-1 rounded-md hover:bg-[#312050] text-[#DFC8F7]"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl hover:bg-[#312050] text-[#DFC8F7]"
               title="Close window"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5 sm:w-4 sm:h-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-hidden">{renderAppContent(standaloneModalAppId)}</div>
+          <div className="flex-1 min-h-0 overflow-hidden">{renderAppContent(standaloneModalAppId)}</div>
         </div>
       </div>
     );
   };
 
+  const activeWinTitle =
+    windows.find((w) => w.appId === activeWindowId && !w.minimized)?.title ?? null;
+
+  const renderIndiverseCurtain = () => (
+    <IndiversePullDownCurtain
+      open={indiverseCurtainOpen}
+      onClose={() => setIndiverseCurtainOpen(false)}
+      profile={profile}
+      activeAppTitle={activeWinTitle}
+      activeAppCount={windows.length}
+    />
+  );
+
   // Three presentations of the exact SAME computer (switched exclusively in Settings → Interface)
   if (settings.activeInterfaceView === 'notebook') {
     return (
-      <div className="h-[100dvh] w-full overflow-hidden bg-[#0E0A17]">
-        <NotebookExperience
-          standalone
-          userId={effectiveUserId}
-          profile={profile}
-          liveTransit={liveTransit}
-          entries={notebookEntries}
-          installedApps={installedApps}
-          onSaveEntry={handleSaveNotebookEntry}
-          onDeleteEntry={handleDeleteNotebookEntry}
-          onOpenSettings={handleOpenSettings}
-          onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
-          draftSeed={notebookDraftSeed}
-        />
+      <div className="h-[100dvh] w-full overflow-hidden bg-[#0E0A17] flex flex-col">
+        <div className="flex justify-center bg-[#0C0815] border-b border-[#261B3D] shrink-0">
+          <button
+            type="button"
+            onClick={() => setIndiverseCurtainOpen(true)}
+            className="px-4 py-1 text-[11px] font-semibold text-[#D8B4FE] hover:text-white"
+          >
+            ▾ Pull Down · Indiverse Agent Reality ▾
+          </button>
+        </div>
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <NotebookExperience
+            standalone
+            userId={effectiveUserId}
+            profile={profile}
+            liveTransit={liveTransit}
+            entries={notebookEntries}
+            installedApps={installedApps}
+            onSaveEntry={handleSaveNotebookEntry}
+            onDeleteEntry={handleDeleteNotebookEntry}
+            onOpenSettings={handleOpenSettings}
+            onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
+            draftSeed={notebookDraftSeed}
+          />
+        </div>
         {renderStandaloneSettingsModal()}
         {renderStandaloneAppModal()}
+        {renderIndiverseCurtain()}
       </div>
     );
   }
 
   if (settings.activeInterfaceView === 'bodygraph') {
     return (
-      <div className="h-[100dvh] w-full overflow-hidden bg-[#0E0A17]">
-        <BodyGraphExperience
-          standalone
-          profile={profile}
-          liveTransit={liveTransit}
-          defaultZodiac={settings.defaultZodiac ?? 'tropical'}
-          appsAvailability={appsAvailability}
-          onOpenSettings={handleOpenSettings}
-          onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
-          onSendGateToNotebook={handleSendGateToNotebook}
-        />
+      <div className="h-[100dvh] w-full overflow-hidden bg-[#0E0A17] flex flex-col">
+        <div className="flex justify-center bg-[#0C0815] border-b border-[#261B3D] shrink-0">
+          <button
+            type="button"
+            onClick={() => setIndiverseCurtainOpen(true)}
+            className="px-4 py-1 text-[11px] font-semibold text-[#D8B4FE] hover:text-white"
+          >
+            ▾ Pull Down · Indiverse Agent Reality ▾
+          </button>
+        </div>
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <BodyGraphExperience
+            standalone
+            profile={profile}
+            liveTransit={liveTransit}
+            defaultZodiac={settings.defaultZodiac ?? 'tropical'}
+            appsAvailability={appsAvailability}
+            onOpenSettings={handleOpenSettings}
+            onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
+            onSendGateToNotebook={handleSendGateToNotebook}
+          />
+        </div>
         {renderStandaloneSettingsModal()}
         {renderStandaloneAppModal()}
+        {renderIndiverseCurtain()}
       </div>
     );
   }
 
   // Default Experience: OS Desktop Computer
   return (
-    <OSDesktopShell
-      user={user}
-      profile={profile}
-      settings={settings}
-      positionalClock={positionalClock}
-      apps={appsAvailability}
-      notebookEntries={notebookEntries}
-      windows={windows}
-      activeWindowId={activeWindowId}
-      lockedNotice={lockedNotice}
-      onDismissLockedNotice={() => setLockedNotice(null)}
-      onLaunchApp={handleLaunchApp}
-      onFocusWindow={focusWindow}
-      onMinimizeWindow={handleMinimizeWindow}
-      onToggleMaximizeWindow={handleToggleMaximizeWindow}
-      onCloseWindow={handleCloseWindow}
-      onOpenSettings={handleOpenSettings}
-      renderWindowContent={renderAppContent}
-    />
+    <>
+      <OSDesktopShell
+        user={user}
+        profile={profile}
+        settings={settings}
+        positionalClock={positionalClock}
+        apps={appsAvailability}
+        notebookEntries={notebookEntries}
+        windows={windows}
+        activeWindowId={activeWindowId}
+        lockedNotice={lockedNotice}
+        onDismissLockedNotice={() => setLockedNotice(null)}
+        onLaunchApp={handleLaunchApp}
+        onFocusWindow={focusWindow}
+        onMinimizeWindow={handleMinimizeWindow}
+        onToggleMaximizeWindow={handleToggleMaximizeWindow}
+        onCloseWindow={handleCloseWindow}
+        onOpenSettings={handleOpenSettings}
+        onOpenIndiverseCurtain={() => setIndiverseCurtainOpen(true)}
+        renderWindowContent={renderAppContent}
+      />
+      {renderIndiverseCurtain()}
+    </>
   );
 }
 

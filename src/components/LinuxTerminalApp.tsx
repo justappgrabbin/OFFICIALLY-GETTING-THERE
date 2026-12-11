@@ -362,13 +362,13 @@ export function LinuxTerminalApp({
       {subTab === 'shell' && (
         <div className="flex-1 flex flex-col min-h-0">
           {/* Quick Host Commands */}
-          <div className="px-3 py-2 border-b border-[#221838] bg-[#130D21] flex items-center gap-1.5 overflow-x-auto">
+          <div className="px-3 py-2 border-b border-[#221838] bg-[#130D21] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
             {QUICK_COMMANDS.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => void runCommand(q)}
-                className="px-2.5 py-1 rounded-md bg-[#1D1531] hover:bg-[#291E45] border border-[#322452] text-[11px] font-mono text-[#D8B4FE] whitespace-nowrap"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#1D1531] hover:bg-[#291E45] border border-[#322452] text-xs font-mono text-[#D8B4FE] whitespace-nowrap shrink-0"
               >
                 {q}
               </button>
@@ -378,7 +378,7 @@ export function LinuxTerminalApp({
           {/* Output Console */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-3 bg-[#0C0816]"
+            className="flex-1 overflow-y-auto p-4 font-mono text-sm md:text-xs space-y-3 bg-[#0C0816]"
           >
             <div className="text-[#9E87B8]">
               AutoMind Confined Linux Shell ({quota?.kernel ?? 'Linux'}) · Workspace root <span className="text-[#34D399]">/workspace</span>. Type <span className="text-[#E0AAFF]">help</span>, <span className="text-[#E0AAFF]">pkg list</span>, or <span className="text-[#E0AAFF]">automind apps</span>.
@@ -389,7 +389,7 @@ export function LinuxTerminalApp({
                   <span className="text-[#34D399]">automind</span>
                   <span className="text-[#8E77A8]">{ln.cwd}$</span>
                   <span className="text-[#F5EEFF]">{ln.command}</span>
-                  <span className="ml-auto text-[10px] text-[#7A6594]">{ln.durationMs}ms</span>
+                  <span className="ml-auto text-[11px] text-[#7A6594]">{ln.durationMs}ms</span>
                 </div>
                 {ln.stdout && (
                   <pre className="whitespace-pre-wrap text-[#E5DAFB] pl-2 border-l border-[#2B1F47]">
@@ -411,9 +411,9 @@ export function LinuxTerminalApp({
               e.preventDefault();
               void runCommand(input);
             }}
-            className="px-3 py-2.5 border-t border-[#2A1E44] bg-[#140E23] flex items-center gap-2"
+            className="px-3 py-2.5 border-t border-[#2A1E44] bg-[#140E23] flex items-center gap-2 shrink-0"
           >
-            <span className="font-mono text-xs text-[#34D399] shrink-0">{cwd}$</span>
+            <span className="font-mono text-sm md:text-xs text-[#34D399] shrink-0">{cwd}$</span>
             <input
               type="text"
               value={input}
@@ -436,29 +436,29 @@ export function LinuxTerminalApp({
                   }
                 }
               }}
-              placeholder="Enter Linux command, pkg install <name>, or automind open <app>..."
-              className="flex-1 bg-transparent text-xs font-mono text-[#F5EEFF] placeholder-[#7B6696] focus:outline-none"
+              placeholder="Enter Linux command or automind apps..."
+              className="flex-1 min-h-[42px] bg-transparent text-sm font-mono text-[#F5EEFF] placeholder-[#7B6696] focus:outline-none"
               autoComplete="off"
             />
             <button
               type="submit"
               disabled={running}
-              className="px-3 py-1.5 rounded-lg bg-[#34D399]/15 hover:bg-[#34D399]/25 border border-[#34D399]/40 text-[#34D399] text-xs font-medium flex items-center gap-1 disabled:opacity-50"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#34D399]/15 hover:bg-[#34D399]/25 border border-[#34D399]/40 text-[#34D399] text-sm md:text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 shrink-0"
             >
-              <Play className="w-3 h-3" /> Run
+              <Play className="w-3.5 h-3.5" /> Run
             </button>
           </form>
         </div>
       )}
 
       {subTab === 'files' && (
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0">
-          <div className="md:col-span-4 border-r border-[#271C40] p-3 overflow-y-auto bg-[#130D21]">
-            <div className="text-[11px] font-medium text-[#A992C2] mb-2">Confined /workspace</div>
-            <div className="space-y-0.5">{renderTree(tree)}</div>
+        <div className="flex-1 overflow-y-auto md:overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-0">
+          <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-[#271C40] p-3.5 md:overflow-y-auto bg-[#130D21]">
+            <div className="text-xs font-semibold text-[#A992C2] mb-2">Confined /workspace</div>
+            <div className="space-y-1">{renderTree(tree)}</div>
           </div>
-          <div className="md:col-span-8 flex flex-col min-h-0 p-3 bg-[#0E0A19]">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
+          <div className="md:col-span-8 flex flex-col min-h-[340px] md:min-h-0 p-3.5 bg-[#0E0A19]">
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
               <input
                 type="text"
                 value={selectedFile ?? newFilePath}
@@ -466,22 +466,22 @@ export function LinuxTerminalApp({
                   setSelectedFile(null);
                   setNewFilePath(e.target.value);
                 }}
-                className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#19122B] border border-[#322452] text-xs font-mono text-[#F3ECFF]"
+                className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#19122B] border border-[#322452] text-sm font-mono text-[#F3ECFF]"
               />
               <button
                 type="button"
                 onClick={() => void saveFile()}
-                className="px-3 py-1.5 rounded-lg bg-[#7E3AF2]/30 hover:bg-[#7E3AF2]/45 border border-[#C084FC]/50 text-xs text-[#F5EEFF] flex items-center gap-1.5"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#7E3AF2]/30 hover:bg-[#7E3AF2]/45 border border-[#C084FC]/50 text-sm text-[#F5EEFF] flex items-center gap-1.5"
               >
-                <Save className="w-3.5 h-3.5" /> Save
+                <Save className="w-4 h-4" /> Save
               </button>
             </div>
-            {fileStatus && <div className="text-[11px] text-[#9E87B8] mb-2">{fileStatus}</div>}
+            {fileStatus && <div className="text-xs text-[#9E87B8] mb-2">{fileStatus}</div>}
             <textarea
               value={fileContent}
               onChange={(e) => setFileContent(e.target.value)}
               placeholder="Select a file from /workspace or write a new file here..."
-              className="flex-1 w-full rounded-xl bg-[#130D21] border border-[#2B1F47] p-3 font-mono text-xs text-[#EFE7FF] resize-none focus:outline-none focus:border-[#9B6CE2]"
+              className="flex-1 min-h-[260px] w-full rounded-xl bg-[#130D21] border border-[#2B1F47] p-3 font-mono text-sm text-[#EFE7FF] resize-none focus:outline-none focus:border-[#9B6CE2]"
             />
           </div>
         </div>
