@@ -15,6 +15,7 @@ import {
   User as UserIcon,
   Wrench,
   Gamepad2,
+  FolderInput,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type {
@@ -27,6 +28,8 @@ import type {
 } from '../types/automind.ts';
 import { authFetch } from '../lib/firebase.ts';
 import { GoogleSignInButton } from './DriveVaultApp.tsx';
+import { AssemblerStudioApp } from './AssemblerStudioApp.tsx';
+import { FileIngestorApp } from './NativeRuntimeApps.tsx';
 
 export type SettingsSection =
   | 'interface'
@@ -34,7 +37,9 @@ export type SettingsSection =
   | 'google'
   | 'availability'
   | 'privacy'
-  | 'diagnostics';
+  | 'diagnostics'
+  | 'assembler'
+  | 'ingestor';
 
 interface SettingsAppProps {
   initialSection?: SettingsSection;
@@ -247,6 +252,8 @@ export function SettingsApp({
 
   const navItems: Array<{ id: SettingsSection; label: string; icon: typeof Monitor }> = [
     { id: 'interface', label: 'Interface', icon: Monitor },
+    { id: 'assembler', label: 'Assembler', icon: Cpu },
+    { id: 'ingestor', label: 'Ingestor', icon: FolderInput },
     { id: 'profile', label: 'Personal Profile & Birth Chart', icon: UserIcon },
     { id: 'google', label: 'Google Account & Drive', icon: HardDrive },
     { id: 'availability', label: 'Availability & Resonance', icon: CalendarClock },
@@ -279,14 +286,26 @@ export function SettingsApp({
         ))}
       </aside>
 
+      {/* Computer setup: the pieces that make the computer smart (full-height, outside the interfaces) */}
+      {section === 'assembler' && (
+        <div className="flex-1 min-h-0">
+          <AssemblerStudioApp />
+        </div>
+      )}
+      {section === 'ingestor' && (
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <FileIngestorApp />
+        </div>
+      )}
+
       {/* Main Content */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 md:p-7 space-y-6">
+      <div className={`${section === 'assembler' || section === 'ingestor' ? 'hidden' : ''} flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 md:p-7 space-y-6`}>
         {section === 'interface' && (
           <div className="max-w-3xl space-y-5">
             <div>
               <h3 className="text-lg font-semibold text-[#F7F1FC]">Interface Experience</h3>
               <p className="text-xs text-[#B5A0CB] mt-1">
-                Choose how AutoMind presents itself. All three interfaces are presentations of the exact same computer — your identity, birth chart, applications, permissions, and active work remain completely preserved.
+                Choose how AutoMind presents itself. All four interfaces are presentations of the exact same computer — your identity, birth chart, applications, permissions, and active work remain completely preserved.
               </p>
             </div>
 

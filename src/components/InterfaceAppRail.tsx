@@ -298,7 +298,17 @@ export function InterfaceAppRail({
     <>
       <div className="pointer-events-auto w-full flex flex-col items-center gap-1.5 px-2.5 pt-1.5 pb-2">
         <div className="flex items-center gap-2 max-w-full">
-          <InterfaceSwitcher current={mode} onSwitch={onSwitchInterface} onOpenSetup={onOpenSetup} />
+          {onOpenSetup && (
+            <button
+              type="button"
+              onClick={onOpenSetup}
+              title="Settings: interface, Assembler, Ingestor"
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-[#120C1F]/92 border border-[#3A2A5C] text-[11px] font-semibold text-[#DFC8F7]"
+            >
+              <Wrench className="w-3.5 h-3.5 text-[#6EE7B7]" />
+              Settings
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}

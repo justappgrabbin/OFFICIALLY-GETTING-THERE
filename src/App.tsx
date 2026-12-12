@@ -17,7 +17,7 @@ import {
   type RestoredPhaseSpaceBookmark,
 } from './components/ResonanceGatedWorkspace.tsx';
 import { AssemblerStudioApp } from './components/AssemblerStudioApp.tsx';
-import { SETUP_APP_IDS, SetupLayer, setupTabForApp, type SetupTab } from './components/SetupLayer.tsx';
+import { SETUP_APP_IDS, setupTabForApp } from './components/SetupLayer.tsx';
 import { InterfaceAppRail } from './components/InterfaceAppRail.tsx';
 import { IndiversePullDownCurtain } from './components/IndiversePullDownCurtain.tsx';
 import { ConstructedAppExperience } from './components/ConstructedAppExperience.tsx';
@@ -65,7 +65,7 @@ function AutoMindComputer() {
   const [positionalClock, setPositionalClock] = useState<PositionalClockSnapshot | null>(null);
   const [calculationAudit, setCalculationAudit] = useState<CalculationAuditItem[]>([]);
   const [appsAvailability, setAppsAvailability] = useState<EvaluatedAppAvailability[]>([]);
-  const [setupTab, setSetupTab] = useState<SetupTab | null>(null);
+  const openSettingsRef = useRef<((section?: string) => void) | null>(null);
   // Assembler / Ingestor live in Setup, outside the interfaces
   const interfaceApps = React.useMemo(
     () => appsAvailability.filter((a) => !SETUP_APP_IDS.has(a.appId)),
@@ -385,7 +385,7 @@ function AutoMindComputer() {
   const handleLaunchApp = useCallback(
     async (appId: string) => {
       if (SETUP_APP_IDS.has(appId)) {
-        setSetupTab(setupTabForApp(appId));
+        openSettingsRef.current?.(setupTabForApp(appId));
         return;
       }
       const res = await authFetch(`/api/runtime/apps/${encodeURIComponent(appId)}/launch`, {
@@ -499,6 +499,8 @@ function AutoMindComputer() {
         'availability',
         'privacy',
         'diagnostics',
+        'assembler',
+        'ingestor',
       ];
       const nextSec = validSections.includes(section as SettingsSection)
         ? (section as SettingsSection)
@@ -513,6 +515,7 @@ function AutoMindComputer() {
     },
     [handleLaunchApp, settings.activeInterfaceView]
   );
+  openSettingsRef.current = handleOpenSettings;
 
   // Notebook persistence (server + Firestore when signed in)
   const handleSaveNotebookEntry = useCallback(
@@ -854,16 +857,6 @@ function AutoMindComputer() {
   const activeWinTitle =
     windows.find((w) => w.appId === activeWindowId && !w.minimized)?.title ?? null;
 
-  const renderSetupLayer = () =>
-    setupTab ? (
-      <SetupLayer
-        tab={setupTab}
-        onChangeTab={setSetupTab}
-        onClose={() => setSetupTab(null)}
-        onOverviewChanged={() => void refreshAllState()}
-      />
-    ) : null;
-
   const renderIndiverseCurtain = () => (
     <IndiversePullDownCurtain
       open={indiverseCurtainOpen}
@@ -910,12 +903,11 @@ function AutoMindComputer() {
             userId={effectiveUserId}
             onOpenApp={(appId) => setStandaloneModalAppId(appId)}
             onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
-            onOpenSetup={() => setSetupTab('assembler')}
+            onOpenSetup={() => handleOpenSettings('interface')}
             onSendGateToNotebook={handleSendGateToNotebook}
           />
         </div>
         {renderStandaloneSettingsModal()}
-        {renderSetupLayer()}
         {renderStandaloneAppModal()}
         {renderIndiverseCurtain()}
       </div>
@@ -954,12 +946,11 @@ function AutoMindComputer() {
             userId={effectiveUserId}
             onOpenApp={(appId) => setStandaloneModalAppId(appId)}
             onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
-            onOpenSetup={() => setSetupTab('assembler')}
+            onOpenSetup={() => handleOpenSettings('interface')}
             onSendGateToNotebook={handleSendGateToNotebook}
           />
         </div>
         {renderStandaloneSettingsModal()}
-        {renderSetupLayer()}
         {renderStandaloneAppModal()}
         {renderIndiverseCurtain()}
       </div>
@@ -985,11 +976,10 @@ function AutoMindComputer() {
             userId={effectiveUserId}
             onOpenApp={(appId) => setStandaloneModalAppId(appId)}
             onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
-            onOpenSetup={() => setSetupTab('assembler')}
+            onOpenSetup={() => handleOpenSettings('interface')}
           />
         </IndiversePullDownCurtain>
         {renderStandaloneSettingsModal()}
-        {renderSetupLayer()}
         {renderStandaloneAppModal()}
       </div>
     );
@@ -1017,11 +1007,10 @@ function AutoMindComputer() {
         onOpenSettings={handleOpenSettings}
         onOpenIndiverseCurtain={() => setIndiverseCurtainOpen(true)}
         onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
-            onOpenSetup={() => setSetupTab('assembler')}
+            onOpenSetup={() => handleOpenSettings('interface')}
         renderWindowContent={renderAppContent}
       />
       {renderIndiverseCurtain()}
-      {renderSetupLayer()}
     </>
   );
 }

@@ -28,7 +28,6 @@ import type {
 } from '../types/automind.ts';
 import { AppIconArtwork, WALLPAPER_URL } from './AppIcons.tsx';
 import { MandalaClockWidget } from './MandalaClock.tsx';
-import { InterfaceSwitcher } from './InterfaceAppRail.tsx';
 import type { HostInterfaceView } from '../types/automind.ts';
 
 export interface OSWindowItem {
@@ -325,12 +324,6 @@ export function OSDesktopShell({
               >
                 Personal Setup
               </button>
-            </div>
-          )}
-
-          {onSwitchInterface && (
-            <div className="mb-3 flex justify-center md:justify-start">
-              <InterfaceSwitcher current="os" onSwitch={onSwitchInterface} onOpenSetup={onOpenSetup} />
             </div>
           )}
 
