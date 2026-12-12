@@ -17,6 +17,7 @@ import {
   type RestoredPhaseSpaceBookmark,
 } from './components/ResonanceGatedWorkspace.tsx';
 import { AssemblerStudioApp } from './components/AssemblerStudioApp.tsx';
+import { SETUP_APP_IDS, SetupLayer, setupTabForApp, type SetupTab } from './components/SetupLayer.tsx';
 import { InterfaceAppRail } from './components/InterfaceAppRail.tsx';
 import { IndiversePullDownCurtain } from './components/IndiversePullDownCurtain.tsx';
 import { ConstructedAppExperience } from './components/ConstructedAppExperience.tsx';
@@ -64,6 +65,12 @@ function AutoMindComputer() {
   const [positionalClock, setPositionalClock] = useState<PositionalClockSnapshot | null>(null);
   const [calculationAudit, setCalculationAudit] = useState<CalculationAuditItem[]>([]);
   const [appsAvailability, setAppsAvailability] = useState<EvaluatedAppAvailability[]>([]);
+  const [setupTab, setSetupTab] = useState<SetupTab | null>(null);
+  // Assembler / Ingestor live in Setup, outside the interfaces
+  const interfaceApps = React.useMemo(
+    () => appsAvailability.filter((a) => !SETUP_APP_IDS.has(a.appId)),
+    [appsAvailability]
+  );
   const [installedApps, setInstalledApps] = useState<InstalledSharedAppRecord[]>([]);
   const [notebookEntries, setNotebookEntries] = useState<NotebookEntry[]>([]);
   const [notebookDraftSeed, setNotebookDraftSeed] = useState<{ gate?: number; note?: string } | null>(null);
@@ -377,6 +384,10 @@ function AutoMindComputer() {
 
   const handleLaunchApp = useCallback(
     async (appId: string) => {
+      if (SETUP_APP_IDS.has(appId)) {
+        setSetupTab(setupTabForApp(appId));
+        return;
+      }
       const res = await authFetch(`/api/runtime/apps/${encodeURIComponent(appId)}/launch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -660,7 +671,7 @@ function AutoMindComputer() {
               profile={profile}
               liveTransit={liveTransit}
               defaultZodiac={settings.defaultZodiac ?? 'tropical'}
-              appsAvailability={appsAvailability}
+              appsAvailability={interfaceApps}
               onOpenSettings={handleOpenSettings}
               onQuickOpenApp={(targetAppId) => void handleLaunchApp(targetAppId)}
               onSendGateToNotebook={handleSendGateToNotebook}
@@ -670,7 +681,7 @@ function AutoMindComputer() {
           return (
             <AvailabilityTimelineApp
               profile={profile}
-              apps={appsAvailability}
+              apps={interfaceApps}
               liveTransit={liveTransit}
               onLaunchApp={handleLaunchApp}
               onRefresh={refreshAllState}
@@ -708,7 +719,7 @@ function AutoMindComputer() {
               accessToken={accessToken}
               settings={settings}
               profile={profile}
-              appsAvailability={appsAvailability}
+              appsAvailability={interfaceApps}
               calculationAudit={calculationAudit}
               onUpdateSettings={handleUpdateSettings}
               onSaveBirthProfile={handleSaveBirthProfile}
@@ -801,7 +812,7 @@ function AutoMindComputer() {
               accessToken={accessToken}
               settings={settings}
               profile={profile}
-              appsAvailability={appsAvailability}
+              appsAvailability={interfaceApps}
               calculationAudit={calculationAudit}
               onUpdateSettings={handleUpdateSettings}
               onSaveBirthProfile={handleSaveBirthProfile}
@@ -842,6 +853,16 @@ function AutoMindComputer() {
 
   const activeWinTitle =
     windows.find((w) => w.appId === activeWindowId && !w.minimized)?.title ?? null;
+
+  const renderSetupLayer = () =>
+    setupTab ? (
+      <SetupLayer
+        tab={setupTab}
+        onChangeTab={setSetupTab}
+        onClose={() => setSetupTab(null)}
+        onOverviewChanged={() => void refreshAllState()}
+      />
+    ) : null;
 
   const renderIndiverseCurtain = () => (
     <IndiversePullDownCurtain
@@ -884,15 +905,17 @@ function AutoMindComputer() {
         <div className="shrink-0 bg-[#0C0815] border-t border-[#261B3D]">
           <InterfaceAppRail
             mode="notebook"
-            apps={appsAvailability}
+            apps={interfaceApps}
             profile={profile}
             userId={effectiveUserId}
             onOpenApp={(appId) => setStandaloneModalAppId(appId)}
             onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+            onOpenSetup={() => setSetupTab('assembler')}
             onSendGateToNotebook={handleSendGateToNotebook}
           />
         </div>
         {renderStandaloneSettingsModal()}
+        {renderSetupLayer()}
         {renderStandaloneAppModal()}
         {renderIndiverseCurtain()}
       </div>
@@ -917,7 +940,7 @@ function AutoMindComputer() {
             profile={profile}
             liveTransit={liveTransit}
             defaultZodiac={settings.defaultZodiac ?? 'tropical'}
-            appsAvailability={appsAvailability}
+            appsAvailability={interfaceApps}
             onOpenSettings={handleOpenSettings}
             onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
             onSendGateToNotebook={handleSendGateToNotebook}
@@ -926,15 +949,17 @@ function AutoMindComputer() {
         <div className="shrink-0 bg-[#0C0815] border-t border-[#261B3D]">
           <InterfaceAppRail
             mode="bodygraph"
-            apps={appsAvailability}
+            apps={interfaceApps}
             profile={profile}
             userId={effectiveUserId}
             onOpenApp={(appId) => setStandaloneModalAppId(appId)}
             onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+            onOpenSetup={() => setSetupTab('assembler')}
             onSendGateToNotebook={handleSendGateToNotebook}
           />
         </div>
         {renderStandaloneSettingsModal()}
+        {renderSetupLayer()}
         {renderStandaloneAppModal()}
         {renderIndiverseCurtain()}
       </div>
@@ -955,14 +980,16 @@ function AutoMindComputer() {
         >
           <InterfaceAppRail
             mode="gaming"
-            apps={appsAvailability}
+            apps={interfaceApps}
             profile={profile}
             userId={effectiveUserId}
             onOpenApp={(appId) => setStandaloneModalAppId(appId)}
             onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+            onOpenSetup={() => setSetupTab('assembler')}
           />
         </IndiversePullDownCurtain>
         {renderStandaloneSettingsModal()}
+        {renderSetupLayer()}
         {renderStandaloneAppModal()}
       </div>
     );
@@ -976,7 +1003,7 @@ function AutoMindComputer() {
         profile={profile}
         settings={settings}
         positionalClock={positionalClock}
-        apps={appsAvailability}
+        apps={interfaceApps}
         notebookEntries={notebookEntries}
         windows={windows}
         activeWindowId={activeWindowId}
@@ -990,9 +1017,11 @@ function AutoMindComputer() {
         onOpenSettings={handleOpenSettings}
         onOpenIndiverseCurtain={() => setIndiverseCurtainOpen(true)}
         onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+            onOpenSetup={() => setSetupTab('assembler')}
         renderWindowContent={renderAppContent}
       />
       {renderIndiverseCurtain()}
+      {renderSetupLayer()}
     </>
   );
 }

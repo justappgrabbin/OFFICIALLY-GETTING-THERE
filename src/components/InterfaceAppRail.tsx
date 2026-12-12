@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Compass, Gamepad2, LayoutGrid, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Compass, Gamepad2, LayoutGrid, Wrench, X } from 'lucide-react';
 import type {
   EvaluatedAppAvailability,
   HostInterfaceView,
@@ -54,32 +54,45 @@ interface InterfaceAppRailProps {
   onOpenApp: (appId: string) => void;
   onSwitchInterface: (view: HostInterfaceView) => void;
   onSendGateToNotebook?: (gate: number, summary: string) => void;
+  onOpenSetup?: () => void;
 }
 
 export function InterfaceSwitcher({
   current,
   onSwitch,
+  onOpenSetup,
 }: {
   current: HostInterfaceView;
   onSwitch: (view: HostInterfaceView) => void;
+  onOpenSetup?: () => void;
 }) {
   return (
-    <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-[#120C1F]/92 border border-[#3A2A5C]">
+    <div className="inline-flex items-center gap-0.5 sm:gap-1 p-1 rounded-2xl bg-[#120C1F]/92 border border-[#3A2A5C] max-w-full">
       {INTERFACE_OPTIONS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
           type="button"
           onClick={() => onSwitch(id)}
-          className={`min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+          className={`min-h-[34px] inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
             current === id
               ? 'bg-[#2E1E52] border border-[#8E5AE0] text-white'
               : 'text-[#B8A4CF] hover:text-white border border-transparent'
           }`}
         >
-          <Icon className="w-3.5 h-3.5" />
+          <Icon className="hidden sm:inline w-3.5 h-3.5" />
           <span>{label}</span>
         </button>
       ))}
+      {onOpenSetup && (
+        <button
+          type="button"
+          onClick={onOpenSetup}
+          title="Setup: Assembler & Ingestor"
+          className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-xl text-[#6EE7B7] hover:text-white border border-transparent"
+        >
+          <Wrench className="w-3.5 h-3.5" />
+        </button>
+      )}
     </div>
   );
 }
@@ -98,6 +111,7 @@ export function InterfaceAppRail({
   onOpenApp,
   onSwitchInterface,
   onSendGateToNotebook,
+  onOpenSetup,
 }: InterfaceAppRailProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -284,7 +298,7 @@ export function InterfaceAppRail({
     <>
       <div className="pointer-events-auto w-full flex flex-col items-center gap-1.5 px-2.5 pt-1.5 pb-2">
         <div className="flex items-center gap-2 max-w-full">
-          <InterfaceSwitcher current={mode} onSwitch={onSwitchInterface} />
+          <InterfaceSwitcher current={mode} onSwitch={onSwitchInterface} onOpenSetup={onOpenSetup} />
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}

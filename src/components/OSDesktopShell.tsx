@@ -59,6 +59,7 @@ interface OSDesktopShellProps {
   onOpenSettings: (section?: string) => void;
   onOpenIndiverseCurtain?: () => void;
   onSwitchInterface?: (view: HostInterfaceView) => void;
+  onOpenSetup?: () => void;
   renderWindowContent: (appId: string) => React.ReactNode;
 }
 
@@ -93,6 +94,7 @@ export function OSDesktopShell({
   onOpenSettings,
   onOpenIndiverseCurtain,
   onSwitchInterface,
+  onOpenSetup,
   renderWindowContent,
 }: OSDesktopShellProps) {
   const [launcherOpen, setLauncherOpen] = useState(false);
@@ -328,7 +330,7 @@ export function OSDesktopShell({
 
           {onSwitchInterface && (
             <div className="mb-3 flex justify-center md:justify-start">
-              <InterfaceSwitcher current="os" onSwitch={onSwitchInterface} />
+              <InterfaceSwitcher current="os" onSwitch={onSwitchInterface} onOpenSetup={onOpenSetup} />
             </div>
           )}
 
