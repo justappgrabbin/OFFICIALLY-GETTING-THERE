@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:3311",
-  "ranAt": "2026-12-12T05:57:17.739Z",
+  "ranAt": "2026-12-12T06:10:46.750Z",
   "passed": 24,
   "total": 24,
   "results": [
@@ -12,7 +12,7 @@
     {
       "check": "owner drop: addressed (who, for whom, what)",
       "ok": true,
-      "detail": "delivery://local-user/owner:local-user/focus-timer/dlv-e08dbc7719"
+      "detail": "delivery://local-user/owner:local-user/focus-timer/dlv-0a942feb1a"
     },
     {
       "check": "owner drop: finished by ingestor",
@@ -23,8 +23,8 @@
       "check": "owner drop: personalized composition built",
       "ok": true,
       "detail": {
-        "compositionId": "comp-a5b3fae8",
-        "slug": "workflow-complet-alexis-a5b3fa",
+        "compositionId": "comp-23d97e5d",
+        "slug": "workflow-complet-alexis-23d97e",
         "dimension": "Movement",
         "contextKind": "workflow-completion",
         "profileName": "Alexis"
@@ -41,7 +41,7 @@
       "detail": 200
     },
     {
-      "check": "app tailored to the recipient (resonance context + For you panel)",
+      "check": "app carries the recipient resonance context (no text panel)",
       "ok": true,
       "detail": "app tailored to Alexis: Projector · Wait for recognition and invitation · Emotional authority (version 2; earlier version kept)"
     },
@@ -64,9 +64,9 @@
       "ok": true,
       "detail": {
         "kind": "agent",
-        "id": "agent_5e7140c7f3be",
+        "id": "agent_784cebc8bdb1",
         "name": "agent-chatgpt",
-        "address": "agent://agent_5e7140c7f3be"
+        "address": "agent://agent_784cebc8bdb1"
       }
     },
     {
@@ -92,7 +92,7 @@
     {
       "check": "person posts a request (addressed)",
       "ok": true,
-      "detail": "request://local-user/a-breathing-exercise-app/req-76b43cb83f"
+      "detail": "request://local-user/a-breathing-exercise-app/req-119e5630a9"
     },
     {
       "check": "agent sees open request",
@@ -108,17 +108,17 @@
       "check": "agent delivery fulfils the request",
       "ok": true,
       "detail": {
-        "id": "req-76b43cb83f",
-        "address": "request://local-user/a-breathing-exercise-app/req-76b43cb83f",
+        "id": "req-119e5630a9",
+        "address": "request://local-user/a-breathing-exercise-app/req-119e5630a9",
         "recipientUserId": "local-user",
         "title": "A breathing exercise app",
         "description": "short, calm",
         "status": "delivered",
         "deliveryIds": [
-          "dlv-7ffdf10d53"
+          "dlv-e560e84c05"
         ],
-        "createdAt": "2026-12-12T05:57:17.602Z",
-        "updatedAt": "2026-12-12T05:57:17.663Z"
+        "createdAt": "2026-12-12T06:10:46.630Z",
+        "updatedAt": "2026-12-12T06:10:46.699Z"
       }
     },
     {
@@ -139,10 +139,10 @@
       "check": "overseer: re-drop links to parent (lineage)",
       "ok": true,
       "detail": {
-        "original": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-e08dbc7719",
-        "parent": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-e08dbc7719",
-        "current": "glyph:delivery://local-user/agent:agent_5e7140c7f3be/focus-timer/dlv-5f738ea5e0",
-        "createdBy": "agent://agent_5e7140c7f3be",
+        "original": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-0a942feb1a",
+        "parent": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-0a942feb1a",
+        "current": "glyph:delivery://local-user/agent:agent_784cebc8bdb1/focus-timer/dlv-3129f8a8e1",
+        "createdBy": "agent://agent_784cebc8bdb1",
         "changes": [
           "finish: marked finished by the producer: not modified",
           "assemble: 2 pieces, 1 screens, interface-only",
@@ -170,7 +170,7 @@
     {
       "check": "agent drops off over MCP and it is released",
       "ok": true,
-      "detail": "released by agent://agent_5e7140c7f3be"
+      "detail": "released by agent://agent_784cebc8bdb1"
     }
   ]
 }

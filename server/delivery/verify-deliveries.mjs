@@ -39,7 +39,7 @@ rec('owner drop: personalized composition built', Boolean(x1?.personalization?.c
 rec('owner drop: released automatically (no approval)', x1?.status === 'released', x1?.statusReason);
 const html1 = x1?.assembledSlug ? await call('GET', `/api/assembled/${x1.assembledSlug}/html`) : null;
 rec('released app opens', html1?.status === 200 && /<html/i.test(html1.text), html1?.status);
-rec('app tailored to the recipient (resonance context + For you panel)', x1?.steps?.find((s) => s.step === 'tailor')?.detail?.startsWith('app tailored') && html1?.text?.includes('window.AUTOMIND_RESONANCE') && html1.text.includes('automind-for-you'), x1?.steps?.find((s) => s.step === 'tailor')?.detail);
+rec('app carries the recipient resonance context (no text panel)', x1?.steps?.find((s) => s.step === 'tailor')?.detail?.startsWith('app tailored') && html1?.text?.includes('window.AUTOMIND_RESONANCE') && !html1.text.includes('automind-for-you'), x1?.steps?.find((s) => s.step === 'tailor')?.detail);
 rec('served app uses local runtimes (no unpkg / tailwind CDN)', html1 && !/unpkg\.com|cdn\.tailwindcss\.com/.test(html1.text) && html1.text.includes('/vendor/react.production.min.js'), (html1?.text.match(/src="[^"]*vendor[^"]*"/g) || []).slice(0, 3));
 const vendor = await fetch(BASE + '/vendor/react.production.min.js');
 rec('local React runtime served with CORS for sandboxed apps', vendor.status === 200 && vendor.headers.get('access-control-allow-origin') === '*', vendor.status);
