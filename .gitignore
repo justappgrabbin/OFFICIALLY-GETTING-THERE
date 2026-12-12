@@ -10,3 +10,5 @@ coverage/
 # Integrated Automind- LinuxVM runtime state (local, not source)
 .linuxvm_root/
 .linuxvm_state/
+# GitHub apps cloned into the Linux workspace at runtime (not source)
+runtime-store/linux-vm/workspace/github_apps/
