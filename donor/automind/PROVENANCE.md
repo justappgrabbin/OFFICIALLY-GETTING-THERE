@@ -18,10 +18,23 @@ Donor computer: `justappgrabbin/Automind-` at the commit in `DONOR_COMMIT.txt`. 
 | 7 | External AI provider routing | `server/aiRouter.ts` | `server/donor-automind/aiRouter.ts` | import path only |
 | — | dependencies of the above | `server/browserEngine.ts`, `src/types/linuxvm.ts` | `server/donor-automind/browserEngine.ts`, `src/types/linuxvm.ts` | type additions for preview classification |
 
-Routes: `server/integrations/automindDonorRoutes.ts`, handler bodies following the donor `server.ts`, registered in `server.ts` right after the Autoassembler routes. All paths are namespaced so nothing collides with the primary's routes:
-`/api/linuxvm/*`, `/api/mcp-clients/*`, `/api/mcp-bridge/stdio*`, `/api/ai-router/*`, `/api/github-sync/*`, `/api/os-apps/*`, and `/serve/*` (sandboxed web root for VM apps).
+## Doubles removed (second pass)
 
-Nothing from the primary was replaced: interface, Generative Address System, Autoassembler, Mission Planner, resonance gating, persistent workspaces and the existing `/api/mcp` server are unchanged. The donor's VM keeps its own storage (`.linuxvm_root/`, `.linuxvm_state/`), separate from `runtime-store/`. The AI router lives outside `server/symbolic/`, so the primary's zero-LLM host check still covers the symbolic host. AI calls only happen when a caller supplies a provider key.
+The first pass left some capabilities in two places. Fixed:
+
+* **Two Linux workspaces → one.** The donor VM engine had its own root (`.linuxvm_root/`), separate from the primary terminal's `runtime-store/linux-vm/`. Both use the same `/workspace`, `/etc/gas`, `/mnt/gas` layout, so the donor engine now uses the primary's root. Terminal, GitHub importer, workspace export/import and the canonical `/etc/gas/registry.json` are one place. Only the donor engine writes that registry file, so there is one registry, not two.
+* **Two `/serve` routes → one.** The integration had added its own `/serve/*`, which shadowed the primary's. Removed. The primary `/serve/*` now lets installed apps under `/serve/apps/*` run scripts in an opaque-origin sandbox; other served pages keep the strict no-script policy.
+* **Duplicate file/exec/status routes removed.** `/api/linuxvm/status`, `/api/linuxvm/file` and `/api/linuxvm/exec` duplicated the primary's `/api/terminal/*` on the same files. Only export/import (`/api/linuxvm/export|import`), which the primary lacked, remain. The Hardware VM "clone qemu-wasm" button uses `/api/terminal/exec`.
+* **Two browser engines → one.** The importer's paper-fetch now uses the primary's `navigateYouniverseBrowser` (same contract); the donor `browserEngine.ts` copy was dropped (original kept in `original/`).
+
+Overlaps kept on purpose (different jobs, not copies):
+* Autoassembler `/api/github/import` brings repository files into the assembler workspace. `/api/os-apps/github-install` clones a repo into the Linux workspace as a runnable app.
+* Autoassembler's own Gemini calls are internal to its studio. `/api/ai-router/*` is the general, caller-keyed provider router.
+
+Routes: `server/integrations/automindDonorRoutes.ts`, handler bodies following the donor `server.ts`, registered in `server.ts` right after the Autoassembler routes. All paths are namespaced so nothing collides with the primary's routes:
+`/api/linuxvm/export|import`, `/api/mcp-clients/*`, `/api/mcp-bridge/stdio*`, `/api/ai-router/*`, `/api/github-sync/*`, `/api/os-apps/*`.
+
+Nothing from the primary was replaced: interface, Generative Address System, Autoassembler, Mission Planner, resonance gating, persistent workspaces and the existing `/api/mcp` server are unchanged. The donor VM engine shares the primary's Linux workspace (`runtime-store/linux-vm/`). The AI router lives outside `server/symbolic/`, so the primary's zero-LLM host check still covers the symbolic host. AI calls only happen when a caller supplies a provider key.
 
 ## Security model (replaces the donor's single shared session token)
 
@@ -39,11 +52,11 @@ Nothing from the primary was replaced: interface, Generative Address System, Aut
 
 ## Verification
 
-`verify-integration.mjs` runs against a live server and creates real scoped agents (`read` only, and `read+write+execute`). Receipt: `receipt-integration.json` (40/40).
+`verify-integration.mjs` runs against a live server and creates real scoped agents (`read` only, and `read+write+execute`). Receipt: `receipt-integration.json` (44/45 after removing doubles). The one failure is GitHub's unauthenticated rate limit on the shared sandbox address. The same check returned real commit data in an earlier run.
 
 Checked individually:
 - **Auth:** 401/403 boundaries, plus the admin token never appearing in responses.
-- **Workspace:** write, export, delete, import, restore, and `/serve`.
+- **Workspace:** a file written by the primary Terminal shows up in the donor export; import restores it for the Terminal; the single `/serve` serves it; installed apps get sandboxed scripts and other pages stay strict. The removed duplicate routes are confirmed gone, and no `.linuxvm_root` is created.
 - **MCP clients:** a local stdio starter server connected, one of its tools called by the execute agent, and the primary's own `/api/mcp` connected over local HTTP (40 tools).
 - **Stdio bridge:** the generated script was run as a real process with the read agent token; `initialize` and `tools/list` succeeded against the primary.
 - **GitHub import** (`octocat/Hello-World`):

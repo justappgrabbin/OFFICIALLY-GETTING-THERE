@@ -13,7 +13,11 @@ import type {
 } from '../../src/types/linuxvm.ts';
 
 export const VM_QUOTA_BYTES = 256 * 1024 * 1024; // 256 MiB dedicated editable workspace quota
-export const VM_ROOT = path.resolve(process.cwd(), '.linuxvm_root');
+// PRIMARY-COMPUTER INTEGRATION: one Linux workspace. Same root (runtime-store/linux-vm) and the same
+// /workspace, /etc/gas, /mnt/gas layout as the primary's terminal engine, so the Terminal, the Hardware
+// VM tools, the GitHub importer and the canonical /etc/gas/registry.json are one place, not two.
+import { VM_ROOT as PRIMARY_LINUX_VM_ROOT } from '../linux/terminalEngine.ts';
+export const VM_ROOT = PRIMARY_LINUX_VM_ROOT;
 export const VM_BOOT_TIME = Date.now();
 
 export const vmEvents = new EventEmitter();

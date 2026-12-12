@@ -1603,9 +1603,13 @@ async function startServer(): Promise<void> {
         res.status(404).send('Studio page not found');
         return;
       }
+      // Installed workspace apps (/serve/apps/*, e.g. GitHub-imported web bundles) need their scripts;
+      // they run in an opaque-origin sandbox. Everything else keeps the strict no-script policy.
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
+        rel.startsWith('apps/')
+          ? "sandbox allow-scripts; default-src 'self' 'unsafe-inline' data:;"
+          : "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
       );
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.sendFile(resolved.hostPath);

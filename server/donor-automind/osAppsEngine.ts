@@ -9,7 +9,8 @@ import type {
   PaperToCodeResult,
 } from '../../src/types/linuxvm.ts';
 import { callOutboundAi } from './aiRouter.ts';
-import { navigateBrowserUrl } from './browserEngine.ts';
+// One browser engine: the primary's (same navigateBrowserUrl contract as the donor's browserEngine).
+import { navigateYouniverseBrowser as navigateBrowserUrl } from '../linux/browserStudioEngine.ts';
 import {
   deleteVmFile,
   executeVmCommand,

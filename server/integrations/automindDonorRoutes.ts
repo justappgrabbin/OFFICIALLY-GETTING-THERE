@@ -5,26 +5,18 @@
 //      - individual agent bearer credentials with scoped permissions (Autoassembler workspaceStore), or
 //      - the signed-in owner (verified Firebase ID token)
 //    The administrator token is never returned or embedded anywhere by these routes.
-import fs from 'node:fs';
 import type express from 'express';
 import { workspaceStore } from '../../autoassembler/server/workspaceStore.ts';
 import type { AgentScope } from '../../autoassembler/src/types/automind.ts';
 import { verifyFirebaseIdToken } from '../auth/firebaseTokenVerifier.ts';
 import {
-  deleteVmFile,
-  executeVmCommand,
   exportPortableWorkspaceBundle,
   getVmQuota,
   importPortableWorkspaceBundle,
   initVmFilesystem,
   listServedPages,
   listVmTree,
-  readGasRegistry,
   readGasStateSpace,
-  readSelfUiConfig,
-  readVmFile,
-  resolveServedWebFile,
-  saveSelfUiConfig,
   writeVmFile,
 } from '../donor-automind/vmEngine.ts';
 import {
@@ -91,58 +83,15 @@ export function requireIntegrationAuth(scope: AgentScope): express.RequestHandle
   };
 }
 
-const SERVE_MIME_TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.htm': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.md': 'text/markdown; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.xml': 'application/xml; charset=utf-8',
-  '.csv': 'text/csv; charset=utf-8',
-};
 
 const errMsg = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 export function registerAutomindDonorRoutes(app: express.Express): void {
   initVmFilesystem();
 
-  // ---- Live web root for installed VM apps (donor /serve, sandboxed) ----
-  app.get(['/serve', '/serve/*'], (req, res) => {
-    try {
-      const relPath = req.path.replace(/^\/serve\/?/, '') || 'index.html';
-      const resolved = resolveServedWebFile(relPath);
-      if (!resolved) {
-        res.status(404).type('text/plain').send(`LinuxVM /serve: file not found (${relPath})`);
-        return;
-      }
-      const mime = SERVE_MIME_TYPES[resolved.ext] || 'application/octet-stream';
-      res.setHeader('Content-Type', mime);
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      if (resolved.ext === '.html' || resolved.ext === '.htm' || resolved.ext === '.svg') {
-        res.setHeader('Content-Security-Policy', "sandbox allow-scripts; default-src 'self' 'unsafe-inline' data:;");
-      }
-      res.send(fs.readFileSync(resolved.hostPath));
-    } catch {
-      res.status(400).type('text/plain').send('Invalid /serve path.');
-    }
-  });
-
-  // ---- 4. Portable workspace (vmEngine) — /api/linuxvm/* ----
-  app.get('/api/linuxvm/status', requireIntegrationAuth('read'), (_req, res) => {
-    res.json({
-      quota: getVmQuota(),
-      tree: listVmTree('/', 4),
-      selfUi: readSelfUiConfig(),
-      gasRegistry: readGasRegistry(),
-      gasStateSpace: readGasStateSpace(),
-      servedPages: listServedPages(),
-    });
-  });
-
+  // ---- 4. Portable workspace import/export (vmEngine) — /api/linuxvm/export|import ----
+  // File read/write/exec and /serve are NOT duplicated here: the primary's /api/terminal/* and /serve/*
+  // operate on the same single workspace.
   app.get('/api/linuxvm/export', requireIntegrationAuth('read'), (_req, res) => {
     res.json(exportPortableWorkspaceBundle());
   });
@@ -151,63 +100,6 @@ export function registerAutomindDonorRoutes(app: express.Express): void {
     try {
       const result = importPortableWorkspaceBundle(req.body);
       res.json({ ...result, tree: listVmTree('/', 4), gasStateSpace: readGasStateSpace(), servedPages: listServedPages() });
-    } catch (err) {
-      res.status(400).json({ error: errMsg(err) });
-    }
-  });
-
-  app.get('/api/linuxvm/file', requireIntegrationAuth('read'), (req, res) => {
-    try {
-      const filePath = typeof req.query.path === 'string' ? req.query.path : '';
-      if (!filePath) {
-        res.status(400).json({ error: 'Missing path query parameter.' });
-        return;
-      }
-      res.json(readVmFile(filePath));
-    } catch (err) {
-      res.status(400).json({ error: errMsg(err) });
-    }
-  });
-
-  app.put('/api/linuxvm/file', requireIntegrationAuth('write'), (req, res) => {
-    try {
-      const { path: filePath, content } = req.body as { path?: string; content?: string };
-      if (typeof filePath !== 'string' || typeof content !== 'string') {
-        res.status(400).json({ error: 'Both path and content strings are required.' });
-        return;
-      }
-      if (filePath === '/workspace/self_ui.json') {
-        const saved = saveSelfUiConfig(JSON.parse(content), 'user');
-        res.json({ path: filePath, quota: getVmQuota(), selfUi: saved });
-        return;
-      }
-      res.json(writeVmFile(filePath, content, 'user'));
-    } catch (err) {
-      res.status(400).json({ error: errMsg(err) });
-    }
-  });
-
-  app.delete('/api/linuxvm/file', requireIntegrationAuth('write'), (req, res) => {
-    try {
-      const filePath = typeof req.query.path === 'string' ? req.query.path : '';
-      if (!filePath) {
-        res.status(400).json({ error: 'Missing path query parameter.' });
-        return;
-      }
-      res.json(deleteVmFile(filePath));
-    } catch (err) {
-      res.status(400).json({ error: errMsg(err) });
-    }
-  });
-
-  app.post('/api/linuxvm/exec', requireIntegrationAuth('execute'), async (req, res) => {
-    try {
-      const { command, cwd } = req.body as { command?: string; cwd?: string };
-      if (typeof command !== 'string') {
-        res.status(400).json({ error: 'Command string is required.' });
-        return;
-      }
-      res.json(await executeVmCommand(command, typeof cwd === 'string' ? cwd : '/workspace'));
     } catch (err) {
       res.status(400).json({ error: errMsg(err) });
     }

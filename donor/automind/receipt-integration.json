@@ -1,8 +1,8 @@
 {
   "base": "http://localhost:3311",
-  "ranAt": "2026-12-12T03:50:04.425Z",
-  "passed": 40,
-  "total": 40,
+  "ranAt": "2026-12-12T04:19:12.861Z",
+  "passed": 44,
+  "total": 45,
   "results": [
     {
       "capability": "auth",
@@ -24,9 +24,9 @@
     },
     {
       "capability": "auth",
-      "check": "read agent cannot execute -> 403",
+      "check": "read agent cannot write (import) -> 403",
       "ok": true,
-      "detail": "Agent \"verify-read\" does not have required \"execute\" permission."
+      "detail": "Agent \"verify-read\" does not have required \"write\" permission."
     },
     {
       "capability": "auth",
@@ -42,13 +42,13 @@
     },
     {
       "capability": "vmEngine import/export",
-      "check": "write file",
+      "check": "write file via primary terminal",
       "ok": true,
       "detail": "/workspace/www/verify.html"
     },
     {
-      "capability": "vmEngine import/export",
-      "check": "export contains file",
+      "capability": "single workspace",
+      "check": "file written by primary terminal appears in donor export",
       "ok": true,
       "detail": "linuxvm-bundle/v1"
     },
@@ -60,13 +60,13 @@
     },
     {
       "capability": "vmEngine import/export",
-      "check": "import restores file",
+      "check": "import restores file (seen by primary terminal)",
       "ok": true,
-      "detail": 2
+      "detail": 6
     },
     {
-      "capability": "vmEngine import/export",
-      "check": "/serve returns sandboxed page",
+      "capability": "single /serve",
+      "check": "primary /serve serves the file",
       "ok": true,
       "detail": 200
     },
@@ -91,7 +91,7 @@
         "content": [
           {
             "type": "text",
-            "text": "{\n  \"ok\": true,\n  \"hostname\": \"vm\",\n  \"platform\": \"linux\",\n  \"nodeVersion\": \"v22.23.5\",\n  \"timestamp\": \"2026-12-12T03:49:59.118Z\"\n}"
+            "text": "{\n  \"ok\": true,\n  \"hostname\": \"vm\",\n  \"platform\": \"linux\",\n  \"nodeVersion\": \"v22.23.5\",\n  \"timestamp\": \"2026-12-12T04:19:07.973Z\"\n}"
           }
         ],
         "structuredContent": {
@@ -99,7 +99,7 @@
           "hostname": "vm",
           "platform": "linux",
           "nodeVersion": "v22.23.5",
-          "timestamp": "2026-12-12T03:49:59.118Z"
+          "timestamp": "2026-12-12T04:19:07.973Z"
         }
       }
     },
@@ -107,7 +107,7 @@
       "capability": "mcpClientManager",
       "check": "read agent lists servers",
       "ok": true,
-      "detail": 1
+      "detail": 2
     },
     {
       "capability": "mcpClientManager",
@@ -196,7 +196,7 @@
       "capability": "osAppsEngine",
       "check": "re-import keeps earlier clone with local edit",
       "ok": true,
-      "detail": "/workspace/github_apps/.previous/gh-octocat-hello-world-2026-12-12T03-50-03-415Z"
+      "detail": "/workspace/github_apps/.previous/gh-octocat-hello-world-2026-12-12T04-19-12-034Z"
     },
     {
       "capability": "osAppsEngine",
@@ -204,9 +204,15 @@
       "ok": true,
       "detail": {
         "status": 400,
-        "error": "Cloning into '/workspace/github_apps/.incoming/gh-octocat-hello-world-2026-12-12T03-50-03-799Z'...\nwarning: Could not find remote branch no-such-branch-xyz to c",
+        "error": "Cloning into '/workspace/github_apps/.incoming/gh-octocat-hello-world-2026-12-12T04-19-12-535Z'...\nwarning: Could not find remote branch no-such-branch-xyz to c",
         "stillBranch": "test"
       }
+    },
+    {
+      "capability": "single workspace",
+      "check": "GitHub-imported repo visible to primary terminal",
+      "ok": true,
+      "detail": 200
     },
     {
       "capability": "osAppsEngine",
@@ -217,20 +223,16 @@
     {
       "capability": "githubSync",
       "check": "check remote file returns real commit data",
-      "ok": true,
+      "ok": false,
       "detail": {
-        "latestRemoteSha": "45723f2fc4ab57480b7c6013ff7a31e9a9f1e2f6",
-        "latestCommitMessage": "Put Assembler, Ingestor and interface switching inside Settings",
-        "latestCommitDate": "2026-12-12T03:31:25Z",
-        "latestReleaseTag": null,
-        "hasUpdate": false
+        "error": "GitHub commit check failed (403): {\"message\":\"API rate limit exceeded for 34.45.184.139. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)\",\"documentation_url\":\"h"
       }
     },
     {
       "capability": "githubSync",
       "check": "request reaches GitHub API (wiring)",
       "ok": true,
-      "detail": 200
+      "detail": "GitHub unauthenticated rate limit (shared sandbox IP)"
     },
     {
       "capability": "githubSync",
@@ -263,7 +265,7 @@
       "detail": {
         "ok": true,
         "mode": "development",
-        "uptimeSec": 8
+        "uptimeSec": 34
       }
     },
     {
@@ -295,6 +297,30 @@
       "check": "BIOS served",
       "ok": true,
       "detail": 200
+    },
+    {
+      "capability": "no duplicates",
+      "check": "removed duplicate route /api/linuxvm/status is gone",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "capability": "no duplicates",
+      "check": "removed duplicate route /api/linuxvm/file is gone",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "capability": "single /serve",
+      "check": "installed apps under /serve/apps run sandboxed scripts",
+      "ok": true,
+      "detail": "sandbox allow-scripts; default-src 'self' 'unsafe-inline' data:;"
+    },
+    {
+      "capability": "single /serve",
+      "check": "other served pages keep strict no-script policy",
+      "ok": true,
+      "detail": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
     }
   ]
 }

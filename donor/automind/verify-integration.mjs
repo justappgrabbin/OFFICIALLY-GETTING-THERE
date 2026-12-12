@@ -51,14 +51,14 @@ const workAgent = await makeAgent('verify-work', ['read', 'write', 'execute']);
 
 // ---------------- Auth model ----------------
 {
-  const noTok = await call('GET', '/api/linuxvm/status');
+  const noTok = await call('GET', '/api/linuxvm/export');
   record('auth', 'no credentials -> 401', noTok.status === 401, noTok.status);
-  const bad = await call('GET', '/api/linuxvm/status', 'not-a-real-token');
+  const bad = await call('GET', '/api/linuxvm/export', 'not-a-real-token');
   record('auth', 'unknown token -> 401', bad.status === 401, bad.status);
-  const readOk = await call('GET', '/api/linuxvm/status', readAgent);
+  const readOk = await call('GET', '/api/linuxvm/export', readAgent);
   record('auth', 'read agent can read', readOk.status === 200, readOk.status);
-  const readExec = await call('POST', '/api/linuxvm/exec', readAgent, { command: 'ls' });
-  record('auth', 'read agent cannot execute -> 403', readExec.status === 403, readExec.json?.error);
+  const readExec = await call('POST', '/api/linuxvm/import', readAgent, {});
+  record('auth', 'read agent cannot write (import) -> 403', readExec.status === 403, readExec.json?.error);
   const workConnect = await call('POST', '/api/mcp-clients/connect', workAgent, {
     name: 'x',
     mode: 'local_stdio',
@@ -69,22 +69,22 @@ const workAgent = await makeAgent('verify-work', ['read', 'write', 'execute']);
   record('auth', 'admin token never appears in agent responses', !anyLeak, anyLeak ? 'LEAK' : 'none');
 }
 
-// ---------------- 4. Portable workspace import/export ----------------
+// ---------------- 4. Portable workspace import/export (one workspace with the primary terminal) ----------------
 {
   const marker = `verify-${Date.now()}`;
-  const w = await call('PUT', '/api/linuxvm/file', workAgent, { path: '/workspace/www/verify.html', content: `<p>${marker}</p>` });
-  record('vmEngine import/export', 'write file', w.status === 200, w.json?.path);
+  const w = await call('POST', '/api/terminal/file', null, { path: '/workspace/www/verify.html', content: `<p>${marker}</p>` });
+  record('vmEngine import/export', 'write file via primary terminal', w.status === 200, w.json?.path ?? w.json?.error);
   const exp = await call('GET', '/api/linuxvm/export', readAgent);
   const inBundle = exp.json?.wwwFiles?.some((f) => f.content.includes(marker));
-  record('vmEngine import/export', 'export contains file', exp.json?.format === 'linuxvm-bundle/v1' && inBundle, exp.json?.format);
-  await call('DELETE', '/api/linuxvm/file?path=/workspace/www/verify.html', workAgent);
-  const gone = await call('GET', '/api/linuxvm/file?path=/workspace/www/verify.html', readAgent);
-  record('vmEngine import/export', 'file deleted before import', gone.status === 400, gone.status);
+  record('single workspace', 'file written by primary terminal appears in donor export', exp.json?.format === 'linuxvm-bundle/v1' && inBundle, exp.json?.format);
+  await call('DELETE', '/api/terminal/file?path=/workspace/www/verify.html', null);
+  const gone = await call('GET', '/api/terminal/file?path=/workspace/www/verify.html', null);
+  record('vmEngine import/export', 'file deleted before import', gone.status !== 200, gone.status);
   const imp = await call('POST', '/api/linuxvm/import', workAgent, exp.json);
-  const back = await call('GET', '/api/linuxvm/file?path=/workspace/www/verify.html', readAgent);
-  record('vmEngine import/export', 'import restores file', imp.status === 200 && back.json?.content?.includes(marker), imp.json?.restoredWwwCount);
+  const back = await call('GET', '/api/terminal/file?path=/workspace/www/verify.html', null);
+  record('vmEngine import/export', 'import restores file (seen by primary terminal)', imp.status === 200 && back.json?.content?.includes(marker), imp.json?.restoredWwwCount);
   const served = await call('GET', '/serve/verify.html', null, undefined, true);
-  record('vmEngine import/export', '/serve returns sandboxed page', served.status === 200 && served.text.includes(marker), served.status);
+  record('single /serve', 'primary /serve serves the file', served.status === 200 && served.text.includes(marker), served.status);
 }
 
 // ---------------- 1. External MCP connections ----------------
@@ -174,10 +174,11 @@ const workAgent = await makeAgent('verify-work', ['read', 'write', 'execute']);
     error: second.json?.error,
   });
   if (app2) {
-    const branchCheck = await call('POST', '/api/linuxvm/exec', workAgent, { command: `git rev-parse --abbrev-ref HEAD`, cwd: app2.repoDir });
-    record('osAppsEngine', 'checked-out branch on disk = test', branchCheck.json?.stdout?.trim() === 'test', branchCheck.json?.stdout?.trim() || branchCheck.json?.stderr);
+    const branchCheck = await call('POST', '/api/terminal/exec', null, { command: `git rev-parse --abbrev-ref HEAD`, cwd: app2.repoDir });
+    const out = branchCheck.json?.result ?? branchCheck.json;
+    record('osAppsEngine', 'checked-out branch on disk = test', out?.stdout?.trim() === 'test', out?.stdout?.trim() || out?.stderr);
     const prev = app2.previousRepoDir;
-    const prevEdit = prev ? await call('GET', `/api/linuxvm/file?path=${encodeURIComponent(prev + '/LOCAL_EDIT.txt')}`, readAgent) : null;
+    const prevEdit = prev ? await call('GET', `/api/terminal/file?path=${encodeURIComponent(prev + '/LOCAL_EDIT.txt')}`, null) : null;
     record('osAppsEngine', 're-import keeps earlier clone with local edit', Boolean(prev) && prevEdit?.json?.content === 'my edit', prev);
   }
   const bad = await call('POST', '/api/os-apps/github-install', workAgent, { repo: 'octocat/Hello-World', branch: 'no-such-branch-xyz' });
@@ -189,6 +190,8 @@ const workAgent = await makeAgent('verify-work', ['read', 'write', 'execute']);
     stillBranch: still?.githubBranch,
   });
   if (app2) {
+    const seen = await call('GET', `/api/terminal/file?path=${encodeURIComponent(app2.repoDir + '/README')}`, null);
+    record('single workspace', 'GitHub-imported repo visible to primary terminal', seen.status === 200, seen.status);
     const files = await call('GET', `/api/os-apps/${app2.id}/files`, readAgent);
     record('osAppsEngine', 'file management lists repo files', files.status === 200 && files.json?.files?.length > 0, files.json?.files?.length);
   }
@@ -234,6 +237,20 @@ const workAgent = await makeAgent('verify-work', ['read', 'write', 'execute']);
   record('HardwareVmTab', 'v86 wasm served', wasm.status === 200, `${wasm.status} ${wasm.headers.get('content-length')}`);
   const bios = await fetch(BASE + '/v86/seabios.bin');
   record('HardwareVmTab', 'BIOS served', bios.status === 200, bios.status);
+}
+
+// ---------------- No duplicate routes ----------------
+{
+  for (const dup of ['/api/linuxvm/status', '/api/linuxvm/file?path=/workspace/README.md']) {
+    // No route handles it any more: an unauthenticated GET falls through to the app's HTML page.
+    const r = await call('GET', dup, null);
+    record('no duplicates', `removed duplicate route ${dup.split('?')[0]} is gone`, r.json === null && /<!doctype html/i.test(r.text), r.status);
+  }
+  await call('POST', '/api/terminal/file', null, { path: '/workspace/www/apps/verify-app/index.html', content: '<script>1</script>' });
+  const appServe = await fetch(BASE + '/serve/apps/verify-app/index.html');
+  record('single /serve', 'installed apps under /serve/apps run sandboxed scripts', (appServe.headers.get('content-security-policy') || '').includes('sandbox allow-scripts'), appServe.headers.get('content-security-policy'));
+  const pageServe = await fetch(BASE + '/serve/verify.html');
+  record('single /serve', 'other served pages keep strict no-script policy', (pageServe.headers.get('content-security-policy') || '').startsWith("default-src 'none'"), pageServe.headers.get('content-security-policy'));
 }
 
 const passed = results.filter((r) => r.ok).length;

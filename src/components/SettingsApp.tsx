@@ -306,7 +306,7 @@ export function SettingsApp({
             accentColor="#C084FC"
             onExitToHome={() => setSection('interface')}
             onCloneQemuWasm={async () => {
-              await authFetch('/api/linuxvm/exec', {
+              await authFetch('/api/terminal/exec', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
