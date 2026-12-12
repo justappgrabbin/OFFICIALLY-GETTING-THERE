@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Integrated Automind- LinuxVM runtime state (local, not source)
+.linuxvm_root/
+.linuxvm_state/

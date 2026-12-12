@@ -1,0 +1,300 @@
+{
+  "base": "http://localhost:3311",
+  "ranAt": "2026-12-12T03:50:04.425Z",
+  "passed": 40,
+  "total": 40,
+  "results": [
+    {
+      "capability": "auth",
+      "check": "no credentials -> 401",
+      "ok": true,
+      "detail": 401
+    },
+    {
+      "capability": "auth",
+      "check": "unknown token -> 401",
+      "ok": true,
+      "detail": 401
+    },
+    {
+      "capability": "auth",
+      "check": "read agent can read",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "capability": "auth",
+      "check": "read agent cannot execute -> 403",
+      "ok": true,
+      "detail": "Agent \"verify-read\" does not have required \"execute\" permission."
+    },
+    {
+      "capability": "auth",
+      "check": "non-admin agent cannot spawn local MCP process -> 403",
+      "ok": true,
+      "detail": "Agent \"verify-work\" does not have required \"admin\" permission."
+    },
+    {
+      "capability": "auth",
+      "check": "admin token never appears in agent responses",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "capability": "vmEngine import/export",
+      "check": "write file",
+      "ok": true,
+      "detail": "/workspace/www/verify.html"
+    },
+    {
+      "capability": "vmEngine import/export",
+      "check": "export contains file",
+      "ok": true,
+      "detail": "linuxvm-bundle/v1"
+    },
+    {
+      "capability": "vmEngine import/export",
+      "check": "file deleted before import",
+      "ok": true,
+      "detail": 400
+    },
+    {
+      "capability": "vmEngine import/export",
+      "check": "import restores file",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "capability": "vmEngine import/export",
+      "check": "/serve returns sandboxed page",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "capability": "mcpClientManager",
+      "check": "admin connects starter local stdio MCP server",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "mode": "local_stdio",
+        "tools": [
+          "local_ping",
+          "local_echo_transform"
+        ]
+      }
+    },
+    {
+      "capability": "mcpClientManager",
+      "check": "execute agent calls tool \"local_ping\"",
+      "ok": true,
+      "detail": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"ok\": true,\n  \"hostname\": \"vm\",\n  \"platform\": \"linux\",\n  \"nodeVersion\": \"v22.23.5\",\n  \"timestamp\": \"2026-12-12T03:49:59.118Z\"\n}"
+          }
+        ],
+        "structuredContent": {
+          "ok": true,
+          "hostname": "vm",
+          "platform": "linux",
+          "nodeVersion": "v22.23.5",
+          "timestamp": "2026-12-12T03:49:59.118Z"
+        }
+      }
+    },
+    {
+      "capability": "mcpClientManager",
+      "check": "read agent lists servers",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "capability": "mcpClientManager",
+      "check": "admin connects local HTTP MCP (primary /api/mcp)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "tools": 40
+      }
+    },
+    {
+      "capability": "stdio bridge",
+      "check": "script served",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "capability": "stdio bridge",
+      "check": "targets primary /api/mcp",
+      "ok": true,
+      "detail": "const ENDPOINT = process.env.AUTOMIND_MCP_URL || process.env.LINUXVM_MCP_URL || \"http://localhost:3311/api/mcp\";"
+    },
+    {
+      "capability": "stdio bridge",
+      "check": "no credential embedded",
+      "ok": true,
+      "detail": "checked"
+    },
+    {
+      "capability": "stdio bridge",
+      "check": "initialize via bridge with agent token",
+      "ok": true,
+      "detail": {
+        "name": "automind-autoassembler-mcp",
+        "version": "2.0.0"
+      }
+    },
+    {
+      "capability": "stdio bridge",
+      "check": "tools/list via bridge",
+      "ok": true,
+      "detail": 40
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "import repo (actual default branch recorded)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "branch": "master",
+        "slug": "gh-octocat-hello-world"
+      }
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "repo without web entry is a preview, not a functioning app",
+      "ok": true,
+      "detail": {
+        "entryType": "github_repo_preview",
+        "functional": false,
+        "mountedOnHome": false
+      }
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "slug includes owner (no cross-owner collision)",
+      "ok": true,
+      "detail": "gh-octocat-hello-world"
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "explicit branch actually cloned",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "branch": "test"
+      }
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "checked-out branch on disk = test",
+      "ok": true,
+      "detail": "test"
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "re-import keeps earlier clone with local edit",
+      "ok": true,
+      "detail": "/workspace/github_apps/.previous/gh-octocat-hello-world-2026-12-12T03-50-03-415Z"
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "failed re-import leaves existing install intact",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "error": "Cloning into '/workspace/github_apps/.incoming/gh-octocat-hello-world-2026-12-12T03-50-03-799Z'...\nwarning: Could not find remote branch no-such-branch-xyz to c",
+        "stillBranch": "test"
+      }
+    },
+    {
+      "capability": "osAppsEngine",
+      "check": "file management lists repo files",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "capability": "githubSync",
+      "check": "check remote file returns real commit data",
+      "ok": true,
+      "detail": {
+        "latestRemoteSha": "45723f2fc4ab57480b7c6013ff7a31e9a9f1e2f6",
+        "latestCommitMessage": "Put Assembler, Ingestor and interface switching inside Settings",
+        "latestCommitDate": "2026-12-12T03:31:25Z",
+        "latestReleaseTag": null,
+        "hasUpdate": false
+      }
+    },
+    {
+      "capability": "githubSync",
+      "check": "request reaches GitHub API (wiring)",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "capability": "githubSync",
+      "check": "push without token refused (no silent write)",
+      "ok": true,
+      "detail": "A GitHub Personal Access Token (contents:write) is required to push live edits."
+    },
+    {
+      "capability": "githubSync",
+      "check": "read agent cannot push -> 403",
+      "ok": true,
+      "detail": 403
+    },
+    {
+      "capability": "aiRouter",
+      "check": "routes to provider; without key fails cleanly (502, no crash)",
+      "ok": true,
+      "detail": "Provider 'openai' requires your API key in the model settings panel."
+    },
+    {
+      "capability": "aiRouter",
+      "check": "read agent cannot call AI -> 403",
+      "ok": true,
+      "detail": 403
+    },
+    {
+      "capability": "primary",
+      "check": "health",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "mode": "development",
+        "uptimeSec": 8
+      }
+    },
+    {
+      "capability": "primary",
+      "check": "assembled apps endpoint",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "capability": "primary",
+      "check": "autoassembler routes",
+      "ok": true,
+      "detail": 11
+    },
+    {
+      "capability": "primary",
+      "check": "host settings (resonance gating host)",
+      "ok": true,
+      "detail": "os"
+    },
+    {
+      "capability": "HardwareVmTab",
+      "check": "v86 wasm served",
+      "ok": true,
+      "detail": "200 1994187"
+    },
+    {
+      "capability": "HardwareVmTab",
+      "check": "BIOS served",
+      "ok": true,
+      "detail": 200
+    }
+  ]
+}

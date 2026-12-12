@@ -30,6 +30,7 @@ import { authFetch } from '../lib/firebase.ts';
 import { GoogleSignInButton } from './DriveVaultApp.tsx';
 import { AssemblerStudioApp } from './AssemblerStudioApp.tsx';
 import { FileIngestorApp } from './NativeRuntimeApps.tsx';
+import { HardwareVmTab } from './donor/HardwareVmTab.tsx';
 
 export type SettingsSection =
   | 'interface'
@@ -39,7 +40,8 @@ export type SettingsSection =
   | 'privacy'
   | 'diagnostics'
   | 'assembler'
-  | 'ingestor';
+  | 'ingestor'
+  | 'hardware';
 
 interface SettingsAppProps {
   initialSection?: SettingsSection;
@@ -254,6 +256,7 @@ export function SettingsApp({
     { id: 'interface', label: 'Interface', icon: Monitor },
     { id: 'assembler', label: 'Assembler', icon: Cpu },
     { id: 'ingestor', label: 'Ingestor', icon: FolderInput },
+    { id: 'hardware', label: 'Hardware VM', icon: HardDrive },
     { id: 'profile', label: 'Personal Profile & Birth Chart', icon: UserIcon },
     { id: 'google', label: 'Google Account & Drive', icon: HardDrive },
     { id: 'availability', label: 'Availability & Resonance', icon: CalendarClock },
@@ -297,9 +300,26 @@ export function SettingsApp({
           <FileIngestorApp />
         </div>
       )}
+      {section === 'hardware' && (
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <HardwareVmTab
+            accentColor="#C084FC"
+            onExitToHome={() => setSection('interface')}
+            onCloneQemuWasm={async () => {
+              await authFetch('/api/linuxvm/exec', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  command: 'git clone --depth 1 https://github.com/ktock/qemu-wasm.git /workspace/qemu-wasm',
+                }),
+              });
+            }}
+          />
+        </div>
+      )}
 
       {/* Main Content */}
-      <div className={`${section === 'assembler' || section === 'ingestor' ? 'hidden' : ''} flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 md:p-7 space-y-6`}>
+      <div className={`${section === 'assembler' || section === 'ingestor' || section === 'hardware' ? 'hidden' : ''} flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 md:p-7 space-y-6`}>
         {section === 'interface' && (
           <div className="max-w-3xl space-y-5">
             <div>

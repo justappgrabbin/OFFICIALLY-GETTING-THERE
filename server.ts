@@ -12,6 +12,7 @@ import {
 import { getGasAuthorityCanonAudit } from './server/gas-authority/bridge.ts';
 import { registerAutoassemblerRoutes } from './autoassembler/routes.ts';
 import { AssembledAppStore } from './server/symbolic/assembledApps.ts';
+import { registerAutomindDonorRoutes } from './server/integrations/automindDonorRoutes.ts';
 import {
   analyzeVerbInverseMultiCandidate,
   BODYGRAPH_CENTER_LEDGER,
@@ -269,6 +270,9 @@ async function startServer(): Promise<void> {
   // Registered before the Firebase identity middleware because Autoassembler uses its own
   // studio-session / agent bearer tokens on its routes.
   await registerAutoassemblerRoutes(app);
+  // Integrated Automind- infrastructure (MCP clients, stdio bridge, LinuxVM workspace, GitHub sync,
+  // GitHub app import, AI routing). Own scoped agent/owner auth; namespaced paths.
+  registerAutomindDonorRoutes(app);
   app.use('/api', attachVerifiedIdentity);
 
   function buildOverview(): RuntimeOverviewSnapshot {
