@@ -1,0 +1,157 @@
+{
+  "base": "http://localhost:3311",
+  "ranAt": "2026-12-12T05:26:34.380Z",
+  "passed": 21,
+  "total": 21,
+  "results": [
+    {
+      "check": "owner drop: unfinished + personalized is processed",
+      "ok": true,
+      "detail": "✓address ✓finish ✓assemble ✓personalize ✓overseer ✓safety"
+    },
+    {
+      "check": "owner drop: addressed (who, for whom, what)",
+      "ok": true,
+      "detail": "delivery://local-user/owner:local-user/focus-timer/dlv-fc51b63175"
+    },
+    {
+      "check": "owner drop: finished by ingestor",
+      "ok": true,
+      "detail": "ingestor completed: 1 stub(s) found, 2 test(s) passed, 0 failed"
+    },
+    {
+      "check": "owner drop: personalized composition built",
+      "ok": true,
+      "detail": {
+        "compositionId": "comp-0b5c3daa",
+        "slug": "workflow-complet-alexis-0b5c3d",
+        "dimension": "Movement",
+        "contextKind": "workflow-completion",
+        "profileName": "Alexis"
+      }
+    },
+    {
+      "check": "owner drop: released automatically (no approval)",
+      "ok": true,
+      "detail": "Released automatically: overseer and safety checks passed."
+    },
+    {
+      "check": "released app opens",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "agent drop: producer addressed as agent",
+      "ok": true,
+      "detail": {
+        "kind": "agent",
+        "id": "agent_ead1858ed9a3",
+        "name": "agent-chatgpt",
+        "address": "agent://agent_ead1858ed9a3"
+      }
+    },
+    {
+      "check": "agent drop with remote script is held, not released",
+      "ok": true,
+      "detail": "Loads a script from another website"
+    },
+    {
+      "check": "agent cannot release its own held delivery",
+      "ok": true,
+      "detail": "Only the recipient can release or reject a delivery."
+    },
+    {
+      "check": "recipient can release a held delivery",
+      "ok": true,
+      "detail": "Released by the recipient."
+    },
+    {
+      "check": "read-only agent cannot drop off",
+      "ok": true,
+      "detail": "This agent credential cannot drop off work (needs \"write\")."
+    },
+    {
+      "check": "person posts a request (addressed)",
+      "ok": true,
+      "detail": "request://local-user/a-breathing-exercise-app/req-84d79ffbb4"
+    },
+    {
+      "check": "agent sees open request",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "check": "agent cannot make requests on the person's behalf",
+      "ok": true,
+      "detail": 403
+    },
+    {
+      "check": "agent delivery fulfils the request",
+      "ok": true,
+      "detail": {
+        "id": "req-84d79ffbb4",
+        "address": "request://local-user/a-breathing-exercise-app/req-84d79ffbb4",
+        "recipientUserId": "local-user",
+        "title": "A breathing exercise app",
+        "description": "short, calm",
+        "status": "delivered",
+        "deliveryIds": [
+          "dlv-81b2639e0e"
+        ],
+        "createdAt": "2026-12-12T05:26:34.271Z",
+        "updatedAt": "2026-12-12T05:26:34.329Z"
+      }
+    },
+    {
+      "check": "owner sees all deliveries for them",
+      "ok": true,
+      "detail": [
+        "Breathe:released",
+        "Sketchy Widget:released",
+        "Focus Timer:released"
+      ]
+    },
+    {
+      "check": "agent sees only its own deliveries",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "check": "overseer: re-drop links to parent (lineage)",
+      "ok": true,
+      "detail": {
+        "original": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-fc51b63175",
+        "parent": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-fc51b63175",
+        "current": "glyph:delivery://local-user/agent:agent_ead1858ed9a3/focus-timer/dlv-45b25d41f3",
+        "createdBy": "agent://agent_ead1858ed9a3",
+        "changes": [
+          "finish: marked finished by the producer: not modified",
+          "assemble: 2 pieces, 1 screens, interface-only",
+          "personalize: not requested by the producer"
+        ],
+        "depth": 1
+      }
+    },
+    {
+      "check": "overseer: notes different author",
+      "ok": true,
+      "detail": [
+        "Modified by different author",
+        "Derived from production glyph"
+      ]
+    },
+    {
+      "check": "MCP tools available to agents",
+      "ok": true,
+      "detail": [
+        "delivery_requests",
+        "delivery_dropoff"
+      ]
+    },
+    {
+      "check": "agent drops off over MCP and it is released",
+      "ok": true,
+      "detail": "released by agent://agent_ead1858ed9a3"
+    }
+  ]
+}

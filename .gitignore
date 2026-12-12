@@ -12,3 +12,6 @@ coverage/
 .linuxvm_state/
 # GitHub apps cloned into the Linux workspace at runtime (not source)
 runtime-store/linux-vm/workspace/github_apps/
+# Delivery state and assembled apps written at runtime (not source)
+runtime-store/deliveries/
+runtime-store/assembled-apps/

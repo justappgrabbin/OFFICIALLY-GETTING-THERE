@@ -13,6 +13,8 @@ import { getGasAuthorityCanonAudit } from './server/gas-authority/bridge.ts';
 import { registerAutoassemblerRoutes } from './autoassembler/routes.ts';
 import { AssembledAppStore } from './server/symbolic/assembledApps.ts';
 import { registerAutomindDonorRoutes } from './server/integrations/automindDonorRoutes.ts';
+import { DeliveryEngine } from './server/delivery/deliveryEngine.ts';
+import { registerDeliveryRoutes } from './server/delivery/deliveryRoutes.ts';
 import {
   analyzeVerbInverseMultiCandidate,
   BODYGRAPH_CENTER_LEDGER,
@@ -273,6 +275,9 @@ async function startServer(): Promise<void> {
   // Integrated Automind- infrastructure (MCP clients, stdio bridge, LinuxVM workspace, GitHub sync,
   // GitHub app import, AI routing). Own scoped agent/owner auth; namespaced paths.
   registerAutomindDonorRoutes(app);
+  // Drop-off → finish → assemble → personalize → overseer → auto-release (2 routes + MCP tools).
+  const deliveryEngine = new DeliveryEngine({ ingestor, personalizedConstructor, assembledApps, rnStore });
+  registerDeliveryRoutes(app, deliveryEngine);
   app.use('/api', attachVerifiedIdentity);
 
   function buildOverview(): RuntimeOverviewSnapshot {

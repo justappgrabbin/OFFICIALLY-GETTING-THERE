@@ -16,6 +16,7 @@ import {
   Wrench,
   Gamepad2,
   FolderInput,
+  Inbox,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type {
@@ -31,6 +32,7 @@ import { GoogleSignInButton } from './DriveVaultApp.tsx';
 import { AssemblerStudioApp } from './AssemblerStudioApp.tsx';
 import { FileIngestorApp } from './NativeRuntimeApps.tsx';
 import { HardwareVmTab } from './donor/HardwareVmTab.tsx';
+import { DeliveriesPanel } from './DeliveriesPanel.tsx';
 
 export type SettingsSection =
   | 'interface'
@@ -41,6 +43,7 @@ export type SettingsSection =
   | 'diagnostics'
   | 'assembler'
   | 'ingestor'
+  | 'deliveries'
   | 'hardware';
 
 interface SettingsAppProps {
@@ -256,6 +259,7 @@ export function SettingsApp({
     { id: 'interface', label: 'Interface', icon: Monitor },
     { id: 'assembler', label: 'Assembler', icon: Cpu },
     { id: 'ingestor', label: 'Ingestor', icon: FolderInput },
+    { id: 'deliveries', label: 'Drop-off & Deliveries', icon: Inbox },
     { id: 'hardware', label: 'Hardware VM', icon: HardDrive },
     { id: 'profile', label: 'Personal Profile & Birth Chart', icon: UserIcon },
     { id: 'google', label: 'Google Account & Drive', icon: HardDrive },
@@ -300,6 +304,11 @@ export function SettingsApp({
           <FileIngestorApp />
         </div>
       )}
+      {section === 'deliveries' && (
+        <div className="flex-1 min-h-0">
+          <DeliveriesPanel />
+        </div>
+      )}
       {section === 'hardware' && (
         <div className="flex-1 min-h-0 overflow-y-auto">
           <HardwareVmTab
@@ -319,7 +328,7 @@ export function SettingsApp({
       )}
 
       {/* Main Content */}
-      <div className={`${section === 'assembler' || section === 'ingestor' || section === 'hardware' ? 'hidden' : ''} flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 md:p-7 space-y-6`}>
+      <div className={`${section === 'assembler' || section === 'ingestor' || section === 'deliveries' || section === 'hardware' ? 'hidden' : ''} flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 md:p-7 space-y-6`}>
         {section === 'interface' && (
           <div className="max-w-3xl space-y-5">
             <div>

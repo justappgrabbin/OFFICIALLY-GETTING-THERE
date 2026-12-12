@@ -326,6 +326,21 @@ function buildAssemblyManifest(workspaceId: string, name: string, revision: numb
   };
 }
 
+// ---- AutoMind extension hook (added in the primary computer; not in the original Autoassembler) ----
+// Lets other AutoMind subsystems (e.g. deliveries) add MCP tools to every agent session, using the
+// session's authenticated agent. Tools added here are subject to the same per-agent credentials.
+export interface McpToolExtensionContext {
+  agent: AuthenticatedAgent;
+  countCall: () => void;
+  ok: (payload: unknown) => ReturnType<typeof formatToolResult>;
+  fail: (err: unknown) => ReturnType<typeof formatToolError>;
+}
+export type McpToolExtension = (server: McpServer, ctx: McpToolExtensionContext) => void;
+const mcpToolExtensions: McpToolExtension[] = [];
+export function registerMcpToolExtension(extension: McpToolExtension): void {
+  mcpToolExtensions.push(extension);
+}
+
 function formatToolResult(payload: unknown) {
   return {
     content: [
@@ -1845,6 +1860,17 @@ class AutoMindMcpHost {
         }
       }
     );
+
+    for (const extension of mcpToolExtensions) {
+      extension(server, {
+        agent,
+        countCall: () => {
+          this.totalCalls++;
+        },
+        ok: formatToolResult,
+        fail: formatToolError,
+      });
+    }
 
     // MCP Resources scoped to the active session's authorized workspace
     server.registerResource(

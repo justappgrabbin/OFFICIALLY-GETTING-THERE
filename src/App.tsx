@@ -501,6 +501,7 @@ function AutoMindComputer() {
         'diagnostics',
         'assembler',
         'ingestor',
+        'deliveries',
         'hardware',
       ];
       const nextSec = validSections.includes(section as SettingsSection)
