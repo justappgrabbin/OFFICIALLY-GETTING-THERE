@@ -15,6 +15,7 @@ import { AssembledAppStore } from './server/symbolic/assembledApps.ts';
 import { registerAutomindDonorRoutes } from './server/integrations/automindDonorRoutes.ts';
 import { DeliveryEngine } from './server/delivery/deliveryEngine.ts';
 import { registerDeliveryRoutes } from './server/delivery/deliveryRoutes.ts';
+import { localizeRuntime, registerOfflineRuntime } from './server/delivery/offlineRuntime.ts';
 import {
   analyzeVerbInverseMultiCandidate,
   BODYGRAPH_CENTER_LEDGER,
@@ -278,6 +279,7 @@ async function startServer(): Promise<void> {
   // Drop-off → finish → assemble → personalize → overseer → auto-release (2 routes + MCP tools).
   const deliveryEngine = new DeliveryEngine({ ingestor, personalizedConstructor, assembledApps, rnStore });
   registerDeliveryRoutes(app, deliveryEngine);
+  registerOfflineRuntime(app);
   app.use('/api', attachVerifiedIdentity);
 
   function buildOverview(): RuntimeOverviewSnapshot {
@@ -382,7 +384,7 @@ async function startServer(): Promise<void> {
       res.status(404).json({ error: 'Assembled app or version not found' });
       return;
     }
-    res.type('html').send(html);
+    res.type('html').send(localizeRuntime(html, `${req.protocol}://${req.get('host')}`));
   });
 
   app.get('/api/assembled/:slug/files', (req, res) => {

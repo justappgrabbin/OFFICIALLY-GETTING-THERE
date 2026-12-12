@@ -140,6 +140,27 @@ export class AssembledAppStore {
     return this.writeVersion(rec, [...byPath.values()], reason || 'Self-edit');
   }
 
+  /**
+   * New version whose page is a transform of the current page (same source files), e.g. tailoring a
+   * delivered app to its recipient. Earlier versions stay restorable.
+   */
+  transformHtml(slug: string, transform: (html: string) => string, reason: string): AssembledAppRecord {
+    const rec = this.apps.get(slug);
+    if (!rec) throw new Error(`Unknown assembled app: ${slug}`);
+    const html = this.getHtml(slug);
+    const files = this.getFiles(slug) ?? [];
+    if (html === null) throw new Error(`No page for ${slug}`);
+    const prev = rec.versions[rec.versions.length - 1];
+    const version = rec.versions.length + 1;
+    atomicWriteFile(this.versionPath(slug, version, 'html'), transform(html));
+    atomicWriteFile(this.versionPath(slug, version, 'files'), JSON.stringify(files));
+    rec.versions.push({ ...prev, version, createdAt: new Date().toISOString(), reason });
+    rec.currentVersion = version;
+    rec.updatedAt = new Date().toISOString();
+    this.persist();
+    return rec;
+  }
+
   /** Back button: make an earlier version current again (stored as a new version, nothing lost). */
   rollback(slug: string, toVersion: number): AssembledAppRecord {
     const files = this.getFiles(slug, toVersion);

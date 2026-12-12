@@ -7,6 +7,7 @@ import type { AssembledAppStore } from '../symbolic/assembledApps.ts';
 import type { ResonanceNetworkStore } from '../resonance-network/nodeRuntimeBridge.ts';
 import { review, type Glyph, type Review } from '../foundry/overseer.ts';
 import { checkCodeSafety } from './codeSafety.ts';
+import { buildResonanceContext, tailorHtml } from './resonanceTailoring.ts';
 
 /**
  * Drop-off → deliver pipeline.
@@ -281,18 +282,38 @@ export class DeliveryEngine {
             ? `composition ${composition.slug} built from ${profile.name}'s profile (dimension ${composition.dimension})`
             : `composition ${composition.slug} built without a birth profile (recipient has none registered)`
         );
+        if (profile && record.assembledSlug) {
+          const ctx = buildResonanceContext(profile, live.gatesByPlanet.Sun?.gate ?? null, {
+            slug: composition.slug,
+            dimension: String(composition.dimension),
+          });
+          const tailored = this.deps.assembledApps.transformHtml(
+            record.assembledSlug,
+            (page) => tailorHtml(page, ctx),
+            `Tailored to ${profile.name} (${ctx.type}, ${ctx.authority})`
+          );
+          record.assembledVersion = tailored.currentVersion;
+          step(
+            'tailor',
+            true,
+            `app tailored to ${profile.name}: ${ctx.type} · ${ctx.strategy} · ${ctx.authority} authority (version ${tailored.currentVersion}; earlier version kept)`
+          );
+        } else {
+          step('tailor', true, 'no birth profile registered for the recipient: app left untailored');
+        }
       } else {
         step('personalize', true, 'not requested by the producer');
       }
 
-      // 5. overseer + safety
+      // 5. overseer + safety (on the final page)
+      const finalHtml = record.assembledSlug ? this.deps.assembledApps.getHtml(record.assembledSlug) ?? html : html;
       const previous = this.state.deliveries.find(
         (d) => d.recipientUserId === input.recipientUserId && d.name === name && d.glyphId
       );
       const glyph: Glyph = {
         id: `glyph:${record.address}`,
-        contentHash: sha(html),
-        contentSize: html.length,
+        contentHash: sha(finalHtml),
+        contentSize: finalHtml.length,
         quality: 'draft',
         origin: {
           type: input.settings.personalize ? 'derived' : input.settings.finished ? 'imported' : 'assembled',

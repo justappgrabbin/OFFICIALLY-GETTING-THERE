@@ -1,18 +1,18 @@
 {
   "base": "http://localhost:3311",
-  "ranAt": "2026-12-12T05:26:34.380Z",
-  "passed": 21,
-  "total": 21,
+  "ranAt": "2026-12-12T05:57:17.739Z",
+  "passed": 24,
+  "total": 24,
   "results": [
     {
       "check": "owner drop: unfinished + personalized is processed",
       "ok": true,
-      "detail": "✓address ✓finish ✓assemble ✓personalize ✓overseer ✓safety"
+      "detail": "✓address ✓finish ✓assemble ✓personalize ✓tailor ✓overseer ✓safety"
     },
     {
       "check": "owner drop: addressed (who, for whom, what)",
       "ok": true,
-      "detail": "delivery://local-user/owner:local-user/focus-timer/dlv-fc51b63175"
+      "detail": "delivery://local-user/owner:local-user/focus-timer/dlv-e08dbc7719"
     },
     {
       "check": "owner drop: finished by ingestor",
@@ -23,8 +23,8 @@
       "check": "owner drop: personalized composition built",
       "ok": true,
       "detail": {
-        "compositionId": "comp-0b5c3daa",
-        "slug": "workflow-complet-alexis-0b5c3d",
+        "compositionId": "comp-a5b3fae8",
+        "slug": "workflow-complet-alexis-a5b3fa",
         "dimension": "Movement",
         "contextKind": "workflow-completion",
         "profileName": "Alexis"
@@ -41,13 +41,32 @@
       "detail": 200
     },
     {
+      "check": "app tailored to the recipient (resonance context + For you panel)",
+      "ok": true,
+      "detail": "app tailored to Alexis: Projector · Wait for recognition and invitation · Emotional authority (version 2; earlier version kept)"
+    },
+    {
+      "check": "served app uses local runtimes (no unpkg / tailwind CDN)",
+      "ok": true,
+      "detail": [
+        "src=\"http://localhost:3311/vendor/tailwind-browser.js\"",
+        "src=\"http://localhost:3311/vendor/react.production.min.js\"",
+        "src=\"http://localhost:3311/vendor/react-dom.production.min.js\""
+      ]
+    },
+    {
+      "check": "local React runtime served with CORS for sandboxed apps",
+      "ok": true,
+      "detail": 200
+    },
+    {
       "check": "agent drop: producer addressed as agent",
       "ok": true,
       "detail": {
         "kind": "agent",
-        "id": "agent_ead1858ed9a3",
+        "id": "agent_5e7140c7f3be",
         "name": "agent-chatgpt",
-        "address": "agent://agent_ead1858ed9a3"
+        "address": "agent://agent_5e7140c7f3be"
       }
     },
     {
@@ -73,7 +92,7 @@
     {
       "check": "person posts a request (addressed)",
       "ok": true,
-      "detail": "request://local-user/a-breathing-exercise-app/req-84d79ffbb4"
+      "detail": "request://local-user/a-breathing-exercise-app/req-76b43cb83f"
     },
     {
       "check": "agent sees open request",
@@ -89,17 +108,17 @@
       "check": "agent delivery fulfils the request",
       "ok": true,
       "detail": {
-        "id": "req-84d79ffbb4",
-        "address": "request://local-user/a-breathing-exercise-app/req-84d79ffbb4",
+        "id": "req-76b43cb83f",
+        "address": "request://local-user/a-breathing-exercise-app/req-76b43cb83f",
         "recipientUserId": "local-user",
         "title": "A breathing exercise app",
         "description": "short, calm",
         "status": "delivered",
         "deliveryIds": [
-          "dlv-81b2639e0e"
+          "dlv-7ffdf10d53"
         ],
-        "createdAt": "2026-12-12T05:26:34.271Z",
-        "updatedAt": "2026-12-12T05:26:34.329Z"
+        "createdAt": "2026-12-12T05:57:17.602Z",
+        "updatedAt": "2026-12-12T05:57:17.663Z"
       }
     },
     {
@@ -120,10 +139,10 @@
       "check": "overseer: re-drop links to parent (lineage)",
       "ok": true,
       "detail": {
-        "original": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-fc51b63175",
-        "parent": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-fc51b63175",
-        "current": "glyph:delivery://local-user/agent:agent_ead1858ed9a3/focus-timer/dlv-45b25d41f3",
-        "createdBy": "agent://agent_ead1858ed9a3",
+        "original": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-e08dbc7719",
+        "parent": "glyph:delivery://local-user/owner:local-user/focus-timer/dlv-e08dbc7719",
+        "current": "glyph:delivery://local-user/agent:agent_5e7140c7f3be/focus-timer/dlv-5f738ea5e0",
+        "createdBy": "agent://agent_5e7140c7f3be",
         "changes": [
           "finish: marked finished by the producer: not modified",
           "assemble: 2 pieces, 1 screens, interface-only",
@@ -151,7 +170,7 @@
     {
       "check": "agent drops off over MCP and it is released",
       "ok": true,
-      "detail": "released by agent://agent_ead1858ed9a3"
+      "detail": "released by agent://agent_5e7140c7f3be"
     }
   ]
 }
