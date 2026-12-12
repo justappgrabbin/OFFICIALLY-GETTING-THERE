@@ -14,6 +14,7 @@ import {
   Trash2,
   User as UserIcon,
   Wrench,
+  Gamepad2,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type {
@@ -233,6 +234,14 @@ export function SettingsApp({
       description:
         'The nine geometrically arranged centers, 64 Gates, 36 channels, and Personality/Design planetary activations directly interactive on screen.',
       icon: Sparkles,
+    },
+    {
+      id: 'gaming',
+      title: 'Gaming Computer',
+      subtitle: 'Always-On Indiverse World',
+      description:
+        'The Indiverse generative world runs the whole time with your twin agent, and every installed app opens on top of it.',
+      icon: Gamepad2,
     },
   ];
 

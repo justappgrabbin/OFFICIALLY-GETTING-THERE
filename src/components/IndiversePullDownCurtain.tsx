@@ -30,9 +30,13 @@ interface IndiversePullDownCurtainProps {
   profile: PersonalResonanceProfile | null;
   activeAppTitle?: string | null;
   activeAppCount?: number;
+  /** Gaming Computer interface: world always running, no Pull Up / close controls. */
+  persistent?: boolean;
+  /** Extra overlay rendered above the world (e.g. the shared app rail). */
+  children?: React.ReactNode;
 }
 
-function toGenerativeBirth(profile: PersonalResonanceProfile | null): BirthInput {
+export function toGenerativeBirth(profile: PersonalResonanceProfile | null): BirthInput {
   if (!profile?.birthData?.date) {
     return {
       date: '1994-07-18',
@@ -55,6 +59,8 @@ export function IndiversePullDownCurtain({
   profile,
   activeAppTitle,
   activeAppCount = 0,
+  persistent = false,
+  children,
 }: IndiversePullDownCurtainProps) {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const worldRef = useRef<HarmonicWorldScene | null>(null);
@@ -194,7 +200,7 @@ export function IndiversePullDownCurtain({
           <Sparkles className="w-4 h-4 text-[#C084FC] shrink-0" />
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-[#F7F1FC] truncate">
-              Indiverse · Generative Reality
+              {persistent ? 'Gaming Computer · Indiverse' : 'Indiverse · Generative Reality'}
             </h2>
             <p className="text-[11px] text-[#B8A4CF] truncate">
               {selectedAgent
@@ -205,6 +211,7 @@ export function IndiversePullDownCurtain({
           </div>
         </div>
 
+        {!persistent && (
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -223,7 +230,10 @@ export function IndiversePullDownCurtain({
             <X className="w-4 h-4" />
           </button>
         </div>
+        )}
       </div>
+
+      {children ? <div className="relative z-20">{children}</div> : null}
 
       {/* 100% Unobstructed Center 3D Viewport Spacer */}
       <div className="flex-1 pointer-events-none" />

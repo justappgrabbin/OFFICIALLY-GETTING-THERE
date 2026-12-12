@@ -1,4 +1,4 @@
-export type HostInterfaceView = 'os' | 'notebook' | 'bodygraph';
+export type HostInterfaceView = 'os' | 'notebook' | 'bodygraph' | 'gaming';
 
 export type ZodiacSystemKey = 'tropical' | 'sidereal' | 'draconic' | 'heliocentric';
 

@@ -10,6 +10,8 @@ import {
   type AuthenticatedRequest,
 } from './server/auth/firebaseTokenVerifier.ts';
 import { getGasAuthorityCanonAudit } from './server/gas-authority/bridge.ts';
+import { registerAutoassemblerRoutes } from './autoassembler/routes.ts';
+import { AssembledAppStore } from './server/symbolic/assembledApps.ts';
 import {
   analyzeVerbInverseMultiCandidate,
   BODYGRAPH_CENTER_LEDGER,
@@ -134,6 +136,7 @@ async function startServer(): Promise<void> {
       summaryNote: `Assembled composite microservice '${payload.slug}' (${payload.orderedValencyFormula}) mounted as executable resident`,
     });
   });
+  const assembledApps = new AssembledAppStore();
   const rnStore = new ResonanceNetworkStore();
   const socialBridge = new SocialBridge(rnStore);
   const personalizedConstructor = new PersonalizedConstructor({
@@ -260,7 +263,12 @@ async function startServer(): Promise<void> {
   }
 
   const app = express();
-  app.use(express.json({ limit: '2mb' }));
+  // Body limit raised for the ported Autoassembler (workspace/ZIP uploads); same env knob it uses.
+  app.use(express.json({ limit: process.env.MAX_JSON_BODY_LIMIT || '1gb' }));
+  // Full Autoassembler (assembler studio, paper-to-code, morphology, generative systems, MCP, solver).
+  // Registered before the Firebase identity middleware because Autoassembler uses its own
+  // studio-session / agent bearer tokens on its routes.
+  await registerAutoassemblerRoutes(app);
   app.use('/api', attachVerifiedIdentity);
 
   function buildOverview(): RuntimeOverviewSnapshot {
@@ -334,9 +342,87 @@ async function startServer(): Promise<void> {
         name: body.name,
         files: validFiles,
       });
-      res.json({ project: record, overview: buildOverview() });
+      // Automatic assembly: every ingested project is run through the ported Autoassembler.
+      let assembled: ReturnType<AssembledAppStore['assemble']> | null = null;
+      let assemblyError: string | null = null;
+      try {
+        assembled = assembledApps.assemble({
+          name: body.name,
+          files: validFiles,
+          sourceOrigin: 'ingest',
+          sourceProjectId: record.id,
+        });
+      } catch (assembleErr) {
+        assemblyError = assembleErr instanceof Error ? assembleErr.message : String(assembleErr);
+      }
+      res.json({ project: record, assembled, assemblyError, overview: buildOverview() });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // ---- Assembled apps (ported Autoassembler pipeline): list, open, assemble, self-edit, back button ----
+  app.get('/api/assembled', (_req, res) => {
+    res.json({ apps: assembledApps.list() });
+  });
+
+  app.get('/api/assembled/:slug/html', (req, res) => {
+    const v = req.query.version !== undefined ? Number(req.query.version) : undefined;
+    const html = assembledApps.getHtml(req.params.slug, Number.isFinite(v) ? v : undefined);
+    if (!html) {
+      res.status(404).json({ error: 'Assembled app or version not found' });
+      return;
+    }
+    res.type('html').send(html);
+  });
+
+  app.get('/api/assembled/:slug/files', (req, res) => {
+    const files = assembledApps.getFiles(req.params.slug);
+    if (!files) {
+      res.status(404).json({ error: 'Assembled app not found' });
+      return;
+    }
+    res.json({ files });
+  });
+
+  app.post('/api/assembled', (req, res) => {
+    try {
+      const body = req.body as { name?: string; files?: Array<{ path?: string; content?: string }> };
+      const files = (body.files ?? []).filter(
+        (f): f is { path: string; content: string } => typeof f.path === 'string' && typeof f.content === 'string'
+      );
+      if (!body.name || files.length === 0) {
+        res.status(400).json({ error: 'name and non-empty files array required' });
+        return;
+      }
+      res.json({ app: assembledApps.assemble({ name: body.name, files, sourceOrigin: 'manual' }) });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/assembled/:slug/edit', (req, res) => {
+    try {
+      const body = req.body as { reason?: string; files?: Array<{ path?: string; content?: string }> };
+      const files = (body.files ?? []).filter(
+        (f): f is { path: string; content: string } => typeof f.path === 'string' && typeof f.content === 'string'
+      );
+      if (files.length === 0) {
+        res.status(400).json({ error: 'files array with path/content required' });
+        return;
+      }
+      res.json({ app: assembledApps.edit(req.params.slug, files, body.reason ?? 'Self-edit') });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/assembled/:slug/rollback', (req, res) => {
+    try {
+      const body = req.body as { version?: number };
+      res.json({ app: assembledApps.rollback(req.params.slug, Number(body.version)) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -663,7 +749,7 @@ async function startServer(): Promise<void> {
   app.post('/api/runtime/settings', (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as {
       userId?: string;
-      activeInterfaceView?: 'os' | 'bodygraph' | 'notebook';
+      activeInterfaceView?: 'os' | 'bodygraph' | 'notebook' | 'gaming';
       baseConvention?: string;
       houseSideMode?: '12-house' | '8-house';
       timeGateEnforced?: boolean;
@@ -693,10 +779,11 @@ async function startServer(): Promise<void> {
       ownerUid
     );
     if (body.activeInterfaceView) {
-      const mapSpace: Record<'os' | 'bodygraph' | 'notebook', string> = {
+      const mapSpace: Record<'os' | 'bodygraph' | 'notebook' | 'gaming', string> = {
         os: 'sst-os',
         bodygraph: 'sst-bodygraph',
         notebook: 'sst-notebook',
+        gaming: 'sst-indiverse',
       };
       phaseSpaces.enterNestedPhaseSpace({
         spaceId: mapSpace[settings.activeInterfaceView],

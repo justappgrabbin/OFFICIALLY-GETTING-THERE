@@ -321,7 +321,7 @@ export interface ResonanceLinkDoc {
   createdAt?: unknown;
 }
 
-export type HostInterfaceView = 'os' | 'bodygraph' | 'notebook';
+export type HostInterfaceView = 'os' | 'bodygraph' | 'notebook' | 'gaming';
 
 export interface HostSettings {
   activeInterfaceView: HostInterfaceView;

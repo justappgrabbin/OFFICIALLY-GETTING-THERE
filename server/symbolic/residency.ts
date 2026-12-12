@@ -10,7 +10,7 @@ export const EPHEMERAL_DIR = path.resolve(RUNTIME_ROOT, 'ephemeral');
 export const HOST_SETTINGS_FILE = resolveConfinedPath(RUNTIME_ROOT, 'host-settings.json');
 export const USER_SETTINGS_FILE = resolveConfinedPath(RUNTIME_ROOT, 'user-settings.json');
 
-export type HostInterfaceView = 'os' | 'bodygraph' | 'notebook';
+export type HostInterfaceView = 'os' | 'bodygraph' | 'notebook' | 'gaming';
 
 export interface LegacyAuditEntry {
   recordedAt: string;
@@ -29,6 +29,8 @@ export interface HostSettings {
   defaultZodiac?: ZodiacSystemKey;
   clockStyle?: 'mandala' | 'compact';
   showDesktopIcons?: boolean;
+  /** One-time marker: desktop icons restored after an unrequested hidden-by-default change. */
+  desktopIconsRestored?: boolean;
   autonomousMaintenanceEnabled?: boolean;
   updatedAt: string;
   legacyAuditRecords?: LegacyAuditEntry[];
@@ -283,7 +285,7 @@ export class ResidencyManager {
         }
         const migrated: HostSettings = {
           activeInterfaceView:
-            parsed.activeInterfaceView === 'bodygraph' || parsed.activeInterfaceView === 'notebook'
+            parsed.activeInterfaceView === 'bodygraph' || parsed.activeInterfaceView === 'notebook' || parsed.activeInterfaceView === 'gaming'
               ? parsed.activeInterfaceView
               : 'os',
           houseSideMode: parsed.houseSideMode === '8-house' ? '8-house' : '12-house',
@@ -295,13 +297,19 @@ export class ResidencyManager {
               ? parsed.defaultZodiac
               : 'tropical',
           clockStyle: parsed.clockStyle === 'compact' ? 'compact' : 'mandala',
-          showDesktopIcons: typeof parsed.showDesktopIcons === 'boolean' ? parsed.showDesktopIcons : false,
+          showDesktopIcons:
+            parsed.desktopIconsRestored !== true
+              ? true
+              : typeof parsed.showDesktopIcons === 'boolean'
+              ? parsed.showDesktopIcons
+              : true,
+          desktopIconsRestored: true,
           autonomousMaintenanceEnabled:
             typeof parsed.autonomousMaintenanceEnabled === 'boolean' ? parsed.autonomousMaintenanceEnabled : true,
           updatedAt: parsed.updatedAt ?? new Date().toISOString(),
           legacyAuditRecords,
         };
-        if (parsed.baseConvention !== undefined) {
+        if (parsed.baseConvention !== undefined || parsed.desktopIconsRestored !== true) {
           atomicWriteFile(HOST_SETTINGS_FILE, JSON.stringify(migrated, null, 2));
         }
         return migrated;
@@ -315,7 +323,8 @@ export class ResidencyManager {
       timeGateEnforced: true,
       defaultZodiac: 'tropical',
       clockStyle: 'mandala',
-      showDesktopIcons: false,
+      showDesktopIcons: true,
+      desktopIconsRestored: true,
       autonomousMaintenanceEnabled: true,
       updatedAt: new Date().toISOString(),
       legacyAuditRecords,
@@ -332,7 +341,7 @@ export class ResidencyManager {
         if (uid && s) {
           this.userSettings.set(uid, {
             activeInterfaceView:
-              s.activeInterfaceView === 'bodygraph' || s.activeInterfaceView === 'notebook'
+              s.activeInterfaceView === 'bodygraph' || s.activeInterfaceView === 'notebook' || s.activeInterfaceView === 'gaming'
                 ? s.activeInterfaceView
                 : 'os',
             houseSideMode: s.houseSideMode === '8-house' ? '8-house' : '12-house',
@@ -344,7 +353,13 @@ export class ResidencyManager {
                 ? s.defaultZodiac
                 : 'tropical',
             clockStyle: s.clockStyle === 'compact' ? 'compact' : 'mandala',
-            showDesktopIcons: typeof s.showDesktopIcons === 'boolean' ? s.showDesktopIcons : false,
+            showDesktopIcons:
+              s.desktopIconsRestored !== true
+                ? true
+                : typeof s.showDesktopIcons === 'boolean'
+                ? s.showDesktopIcons
+                : true,
+            desktopIconsRestored: true,
             autonomousMaintenanceEnabled:
               typeof s.autonomousMaintenanceEnabled === 'boolean' ? s.autonomousMaintenanceEnabled : true,
             updatedAt: s.updatedAt ?? new Date().toISOString(),
@@ -394,7 +409,8 @@ export class ResidencyManager {
       activeInterfaceView:
         patch.activeInterfaceView === 'os' ||
         patch.activeInterfaceView === 'bodygraph' ||
-        patch.activeInterfaceView === 'notebook'
+        patch.activeInterfaceView === 'notebook' ||
+        patch.activeInterfaceView === 'gaming'
           ? patch.activeInterfaceView
           : base.activeInterfaceView,
       houseSideMode:
@@ -416,7 +432,8 @@ export class ResidencyManager {
       showDesktopIcons:
         typeof patch.showDesktopIcons === 'boolean'
           ? patch.showDesktopIcons
-          : base.showDesktopIcons ?? false,
+          : base.showDesktopIcons ?? true,
+      desktopIconsRestored: true,
       autonomousMaintenanceEnabled:
         typeof patch.autonomousMaintenanceEnabled === 'boolean'
           ? patch.autonomousMaintenanceEnabled

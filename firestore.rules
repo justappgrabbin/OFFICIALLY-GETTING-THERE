@@ -39,7 +39,7 @@ service cloud.firestore {
         && data.uid is string && data.uid == userId && data.uid == request.auth.uid
         && data.email is string && data.email.size() <= 160
         && data.displayName is string && data.displayName.size() <= 80
-        && data.activeInterfaceView in ['os', 'bodygraph', 'notebook']
+        && data.activeInterfaceView in ['os', 'bodygraph', 'notebook', 'gaming']
         && data.houseSideMode in ['12-house', '8-house']
         && data.timeGateEnforced is bool
         && data.driveConnected is bool

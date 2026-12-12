@@ -25,7 +25,7 @@ interface ConstructedAppExperienceProps {
   profile: PersonalResonanceProfile | null;
   installedRecord?: InstalledSharedAppRecord | null;
   onSaveToNotebook: (title: string, body: string, gate?: number) => Promise<void>;
-  onOpenInterface?: (view: 'os' | 'notebook' | 'bodygraph') => void;
+  onOpenInterface?: (view: 'os' | 'notebook' | 'bodygraph' | 'gaming') => void;
   onRefreshSharedApps?: () => Promise<void>;
 }
 

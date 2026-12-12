@@ -16,6 +16,8 @@ import {
   ResonanceGatedWorkspace,
   type RestoredPhaseSpaceBookmark,
 } from './components/ResonanceGatedWorkspace.tsx';
+import { AssemblerStudioApp } from './components/AssemblerStudioApp.tsx';
+import { InterfaceAppRail } from './components/InterfaceAppRail.tsx';
 import { IndiversePullDownCurtain } from './components/IndiversePullDownCurtain.tsx';
 import { ConstructedAppExperience } from './components/ConstructedAppExperience.tsx';
 import { SettingsApp, type SettingsSection } from './components/SettingsApp.tsx';
@@ -688,7 +690,7 @@ function AutoMindComputer() {
           return <FileIngestorApp onOverviewChanged={() => void refreshAllState()} />;
         case 'app-assembler':
         case 'app-auto-assembler':
-          return <AutoAssemblerApp />;
+          return <AssemblerStudioApp />;
         case 'app-drive-vault':
           return (
             <DriveVaultApp
@@ -851,7 +853,7 @@ function AutoMindComputer() {
     />
   );
 
-  // Three presentations of the exact SAME computer (switched exclusively in Settings → Interface)
+  // Four presentations of the exact SAME computer (switched exclusively in Settings → Interface)
   if (settings.activeInterfaceView === 'notebook') {
     return (
       <div className="h-[100dvh] w-full overflow-hidden bg-[#0E0A17] flex flex-col">
@@ -877,6 +879,17 @@ function AutoMindComputer() {
             onOpenSettings={handleOpenSettings}
             onQuickOpenApp={(appId) => setStandaloneModalAppId(appId)}
             draftSeed={notebookDraftSeed}
+          />
+        </div>
+        <div className="shrink-0 bg-[#0C0815] border-t border-[#261B3D]">
+          <InterfaceAppRail
+            mode="notebook"
+            apps={appsAvailability}
+            profile={profile}
+            userId={effectiveUserId}
+            onOpenApp={(appId) => setStandaloneModalAppId(appId)}
+            onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+            onSendGateToNotebook={handleSendGateToNotebook}
           />
         </div>
         {renderStandaloneSettingsModal()}
@@ -910,9 +923,47 @@ function AutoMindComputer() {
             onSendGateToNotebook={handleSendGateToNotebook}
           />
         </div>
+        <div className="shrink-0 bg-[#0C0815] border-t border-[#261B3D]">
+          <InterfaceAppRail
+            mode="bodygraph"
+            apps={appsAvailability}
+            profile={profile}
+            userId={effectiveUserId}
+            onOpenApp={(appId) => setStandaloneModalAppId(appId)}
+            onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+            onSendGateToNotebook={handleSendGateToNotebook}
+          />
+        </div>
         {renderStandaloneSettingsModal()}
         {renderStandaloneAppModal()}
         {renderIndiverseCurtain()}
+      </div>
+    );
+  }
+
+  // Fourth interface: Gaming Computer — the Indiverse world runs the whole time, same apps on top
+  if (settings.activeInterfaceView === 'gaming') {
+    return (
+      <div className="h-[100dvh] w-full overflow-hidden bg-[#0A0712]">
+        <IndiversePullDownCurtain
+          open
+          persistent
+          onClose={() => undefined}
+          profile={profile}
+          activeAppTitle={activeWinTitle}
+          activeAppCount={windows.length}
+        >
+          <InterfaceAppRail
+            mode="gaming"
+            apps={appsAvailability}
+            profile={profile}
+            userId={effectiveUserId}
+            onOpenApp={(appId) => setStandaloneModalAppId(appId)}
+            onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
+          />
+        </IndiversePullDownCurtain>
+        {renderStandaloneSettingsModal()}
+        {renderStandaloneAppModal()}
       </div>
     );
   }
@@ -938,6 +989,7 @@ function AutoMindComputer() {
         onCloseWindow={handleCloseWindow}
         onOpenSettings={handleOpenSettings}
         onOpenIndiverseCurtain={() => setIndiverseCurtainOpen(true)}
+        onSwitchInterface={(view) => void handleUpdateSettings({ activeInterfaceView: view })}
         renderWindowContent={renderAppContent}
       />
       {renderIndiverseCurtain()}

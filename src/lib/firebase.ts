@@ -160,7 +160,7 @@ export interface CloudPersonalConfigDoc {
   uid: string;
   email: string;
   displayName: string;
-  activeInterfaceView: 'os' | 'bodygraph' | 'notebook';
+  activeInterfaceView: 'os' | 'bodygraph' | 'notebook' | 'gaming';
   houseSideMode: '12-house' | '8-house';
   timeGateEnforced: boolean;
   driveConnected: boolean;

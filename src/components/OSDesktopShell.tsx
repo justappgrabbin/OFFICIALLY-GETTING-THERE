@@ -28,6 +28,8 @@ import type {
 } from '../types/automind.ts';
 import { AppIconArtwork, WALLPAPER_URL } from './AppIcons.tsx';
 import { MandalaClockWidget } from './MandalaClock.tsx';
+import { InterfaceSwitcher } from './InterfaceAppRail.tsx';
+import type { HostInterfaceView } from '../types/automind.ts';
 
 export interface OSWindowItem {
   appId: string;
@@ -56,6 +58,7 @@ interface OSDesktopShellProps {
   onCloseWindow: (appId: string) => Promise<void>;
   onOpenSettings: (section?: string) => void;
   onOpenIndiverseCurtain?: () => void;
+  onSwitchInterface?: (view: HostInterfaceView) => void;
   renderWindowContent: (appId: string) => React.ReactNode;
 }
 
@@ -89,6 +92,7 @@ export function OSDesktopShell({
   onCloseWindow,
   onOpenSettings,
   onOpenIndiverseCurtain,
+  onSwitchInterface,
   renderWindowContent,
 }: OSDesktopShellProps) {
   const [launcherOpen, setLauncherOpen] = useState(false);
@@ -117,12 +121,15 @@ export function OSDesktopShell({
     [apps]
   );
 
+  // Dock order matches the original AutoMind icon dock (Resonance, Notebook, BodyGraph,
+  // Clock, Indiverse, Drive Vault) — artwork icons, not text tabs.
   const pinnedDockIds = [
     'app-resonance-network',
     'app-notebook',
     'app-bodygraph',
-    'app-youniverse-browser',
-    'app-terminal',
+    'app-availability',
+    'app-indiverse',
+    'app-drive-vault',
   ];
 
   const dockApps = useMemo(() => {
@@ -316,6 +323,12 @@ export function OSDesktopShell({
               >
                 Personal Setup
               </button>
+            </div>
+          )}
+
+          {onSwitchInterface && (
+            <div className="mb-3 flex justify-center md:justify-start">
+              <InterfaceSwitcher current="os" onSwitch={onSwitchInterface} />
             </div>
           )}
 
@@ -674,77 +687,21 @@ export function OSDesktopShell({
         )}
       </main>
 
-      {/* PHONE-FIRST BOTTOM TAB BAR (< md) — thumb-zone ergonomics, 5 evenly spaced 56px targets */}
-      <footer className="relative z-40 shrink-0 md:px-3 md:pb-2.5 md:pt-1.5 md:flex md:justify-center md:pointer-events-none">
-        <nav
-          aria-label="AutoMind Phone Navigation"
-          className="md:hidden grid grid-cols-5 items-center bg-[#120C1F]/95 backdrop-blur-xl border-t border-[#32234F] pb-safe"
-        >
-          {(
-            [
-              { id: 'home', label: 'Home', icon: Home, active: !activeWin },
-              {
-                id: 'app-resonance-network',
-                label: 'Network',
-                icon: Radio,
-                active: activeWin?.appId === 'app-resonance-network',
-              },
-              {
-                id: 'app-notebook',
-                label: 'Notebook',
-                icon: BookOpen,
-                active: activeWin?.appId === 'app-notebook',
-              },
-              {
-                id: 'app-bodygraph',
-                label: 'Chart',
-                icon: Compass,
-                active: activeWin?.appId === 'app-bodygraph',
-              },
-              {
-                id: 'app-youniverse-browser',
-                label: 'Studio',
-                icon: Globe,
-                active: activeWin?.appId === 'app-youniverse-browser',
-              },
-            ] as const
-          ).map(({ id, label, icon: Icon, active }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                if (id === 'home') {
-                  returnToPhoneHome();
-                } else {
-                  setLauncherOpen(false);
-                  void onLaunchApp(id);
-                }
-              }}
-              className={`min-h-[56px] py-1.5 flex flex-col items-center justify-center gap-1 transition-colors ${
-                active ? 'text-[#E0AAFF]' : 'text-[#9E8AB5] active:text-[#F4EEFA]'
-              }`}
-            >
-              <Icon className={`w-5 h-5 ${active ? 'text-[#C084FC]' : ''}`} />
-              <span className="text-[11px] font-medium leading-none">{label}</span>
-              {active && <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />}
-            </button>
-          ))}
-        </nav>
-
-        {/* DESKTOP FLOATING GLASS DOCK (md+) */}
+      {/* ICON DOCK (phone + desktop): original artwork icons in a glass dock */}
+      <footer className="relative z-40 shrink-0 px-2.5 pb-2.5 pt-1.5 flex justify-center pointer-events-none pb-safe">
         <nav
           aria-label="AutoMind Dock"
-          className="hidden md:flex pointer-events-auto items-center gap-2 px-3 py-2 rounded-2xl bg-[#130D21]/90 backdrop-blur-xl border border-[#392859] shadow-[0_12px_40px_rgba(4,2,10,0.85)] overflow-x-auto max-w-full"
+          className="flex pointer-events-auto items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-2 rounded-3xl md:rounded-2xl bg-[#130D21]/90 backdrop-blur-xl border border-[#392859] shadow-[0_12px_40px_rgba(4,2,10,0.85)] overflow-x-auto max-w-full"
         >
           <button
             type="button"
             onClick={() => setLauncherOpen((v) => !v)}
             title="All Installed Applications (⌘K)"
-            className="p-2 rounded-xl bg-[#221638] hover:bg-[#312050] border border-[#442F6B] text-[#E0AAFF] transition-transform hover:-translate-y-1 shrink-0"
+            className="hidden md:inline-flex p-2 rounded-xl bg-[#221638] hover:bg-[#312050] border border-[#442F6B] text-[#E0AAFF] transition-transform hover:-translate-y-1 shrink-0"
           >
             <LayoutGrid className="w-4 h-4" />
           </button>
-          <span className="w-px h-6 bg-[#32234F] mx-0.5 shrink-0" />
+          <span className="hidden md:inline-block w-px h-6 bg-[#32234F] mx-0.5 shrink-0" />
           {dockApps.map((app) => {
             const win = windows.find((w) => w.appId === app.appId);
             const isActive = win && !win.minimized && activeWin?.appId === app.appId;
@@ -786,6 +743,16 @@ export function OSDesktopShell({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => onOpenSettings('interface')}
+            title="AutoMind Settings"
+            className="relative p-1 rounded-xl transition-transform hover:-translate-y-1 shrink-0"
+          >
+            <span className="w-9 h-9 rounded-xl bg-[#1A122B] border border-[#3A2A5C] flex items-center justify-center text-[#DFC8F7]">
+              <Settings className="w-4 h-4" />
+            </span>
+          </button>
         </nav>
       </footer>
     </div>

@@ -28,6 +28,16 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        // Two pages: the AutoMind host, and the full ported Autoassembler studio
+        // (served at /autoassembler/index.html and opened inside the Assembler app).
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          autoassembler: path.resolve(__dirname, 'autoassembler/index.html'),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
